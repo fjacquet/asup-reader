@@ -11,10 +11,21 @@ export interface AnnexEntry {
 
 /** Excel-safe, unique tab name (max 31 chars); registers the result in `used`. */
 export function sheetName(raw: string, used: Set<string>): string {
-  const base = raw.replace(/[/\\?*[\]:]/g, '-').trim()
-  let name = base.slice(0, 31)
-  for (let n = 2; used.has(name); n++) name = `${base.slice(0, 28)}~${n}`
-  used.add(name)
+  const base = raw.replace(/[/\\?*[\]:]/g, '-')
+  // Excel forbids leading/trailing apostrophes; trim after cutting (a cut can expose a space).
+  const cut = (max: number) =>
+    base
+      .slice(0, max)
+      .trim()
+      .replace(/^'+|'+$/g, '')
+      .trim()
+  let name = cut(31)
+  // Excel sheet names are case-insensitive: `used` holds lowercased keys.
+  for (let n = 2; used.has(name.toLowerCase()); n++) {
+    const suffix = `~${n}`
+    name = cut(31 - suffix.length) + suffix
+  }
+  used.add(name.toLowerCase())
   return name
 }
 

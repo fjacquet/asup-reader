@@ -35,6 +35,43 @@ describe('sheetName', () => {
   })
 })
 
+describe('sheetName edge cases', () => {
+  it('treats names case-insensitively', () => {
+    const used = new Set<string>()
+    const a = sheetName('Foo', used)
+    const b = sheetName('FOO', used)
+    expect(a).toBe('Foo')
+    expect(b.toLowerCase()).not.toBe(a.toLowerCase())
+  })
+  it('strips edge apostrophes and spaces left by the cut', () => {
+    expect(sheetName("'abc'", new Set())).toBe('abc')
+    const n = sheetName(`${'x'.repeat(30)} y`, new Set())
+    expect(n).toBe('x'.repeat(30))
+  })
+  it('stays within 31 chars for any suffix', () => {
+    const used = new Set<string>()
+    const long = 'y'.repeat(40)
+    for (let i = 0; i < 120; i++) expect(sheetName(long, used).length).toBeLessThanOrEqual(31)
+    expect(used.size).toBe(120)
+  })
+})
+
+describe('planAnnex boundaries', () => {
+  it('fits at exactly 30 lines and 160 cols, not beyond', () => {
+    const line = (n: number) => 'a'.repeat(n)
+    const plan = planAnnex(
+      snap({
+        l30: Array.from({ length: 30 }, () => 'a'),
+        l31: Array.from({ length: 31 }, () => 'a'),
+        c160: [line(160)],
+        c161: [line(161)],
+      }),
+      0,
+    )
+    expect(plan.map((e) => e.fits)).toEqual([true, false, true, false])
+  })
+})
+
 describe('planAnnex', () => {
   it('yields one entry per section in order for the rich fixture', () => {
     const latest = richSystem().history.latest
