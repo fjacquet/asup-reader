@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import * as XLSX from 'xlsx'
+import { createT } from '@/i18n'
+import { minimalSystem, richSystem } from '@/test/deck'
+import type { DeckInput } from '@/types/deck'
+import { planAnnex } from '../annex'
+import { buildWorkbook } from './build'
+
+const TABS = [
+  'Systems',
+  'Alerts',
+  'Disks',
+  'Enclosures',
+  'Ports',
+  'Licenses',
+  'MTrees',
+  'Capacity history',
+  'Performance',
+  'Replication',
+  'Certificates',
+  'Attention',
+]
+const input = (systems: DeckInput['systems']): DeckInput => ({
+  systems,
+  failedFiles: [],
+  customer: 'X',
+  lang: 'en',
+  annex: true,
+  now: new Date('2026-12-11T12:00:00'),
+})
+const aoa = (wb: XLSX.WorkBook, n: string) =>
+  XLSX.utils.sheet_to_json<string[]>(wb.Sheets[n] as XLSX.WorkSheet, { header: 1, blankrows: true })
+
+describe('buildWorkbook', () => {
+  const rich = richSystem()
+  const read = (sys: DeckInput['systems'], lang: 'en' | 'fr' = 'en') =>
+    XLSX.read(buildWorkbook(input(sys), createT(lang)), { type: 'array' })
+
+  it('has the 12 fixed tabs first, valid unique names', () => {
+    const wb = read([rich, minimalSystem()])
+    expect(wb.SheetNames.slice(0, 12)).toEqual(TABS)
+    expect(wb.SheetNames.every((n) => n.length <= 31)).toBe(true)
+    expect(new Set(wb.SheetNames).size).toBe(wb.SheetNames.length)
+  })
+
+  it('lists every disk and translates headers', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      const rows = aoa(read([rich], lang), 'Disks')
+      expect(rows.length).toBe(rich.analysis.facts.disks.length + 1)
+      expect(rows[0]?.[0]).toBe(createT(lang)('xlsx.system'))
+      expect(rows[0]?.[0]).not.toBe('xlsx.system')
+    }
+  })
+
+  it('writes non-fitting annex sections as raw tabs', () => {
+    const wb = read([rich])
+    for (const e of planAnnex(rich.history.latest, 0).filter((x) => !x.fits)) {
+      expect(aoa(wb, e.sheet ?? '').length).toBe(e.lines.length)
+    }
+  })
+})
