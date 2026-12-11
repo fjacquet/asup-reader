@@ -1,7 +1,7 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { unzipSync } from 'fflate'
+import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runCli } from './deck'
 
@@ -33,8 +33,6 @@ describe('asup-deck', () => {
     ['bad --out', ['--out', 'x.txt']],
     ['bad --xlsx', ['--xlsx', 'x.csv']],
     ['bad --lang', ['--lang', 'de']],
-    ['--out equals input', ['--out', fixture]],
-    ['--xlsx equals input', ['--xlsx', fixture]],
   ])('refuses %s with exit 2', async (_n, args) => {
     expect(await runCli([fixture, ...args])).toBe(2)
   })
@@ -44,6 +42,47 @@ describe('asup-deck', () => {
     expect(vi.mocked(process.stderr.write).mock.calls.join('')).toContain(
       'unknown option: --output',
     )
+  })
+
+  it.each([
+    ['--out', 'in.pptx'],
+    ['--xlsx', 'in.xlsx'],
+  ])('refuses %s equal to an input, without writing', async (flag, name) => {
+    const f = join(dir, name)
+    copyFileSync(fixture, f)
+    const before = readFileSync(f)
+    expect(await runCli([f, flag, f])).toBe(2)
+    expect(vi.mocked(process.stderr.write).mock.calls.join('')).toContain(
+      `output would overwrite input: ${f}`,
+    )
+    expect(readFileSync(f).equals(before)).toBe(true)
+  })
+
+  it('defaults --out to <dir of first input>/<basename>_deck.pptx', async () => {
+    const f = join(dir, 'sys.txt')
+    copyFileSync(fixture, f)
+    expect(await runCli([f])).toBe(0)
+    expect(existsSync(join(dir, 'sys_deck.pptx'))).toBe(true)
+  })
+
+  const slides = (p: string) =>
+    Object.keys(unzipSync(new Uint8Array(readFileSync(p)))).filter((n) =>
+      /^ppt\/slides\/slide\d+\.xml$/.test(n),
+    )
+
+  it('--no-annex yields fewer slides', async () => {
+    const a = join(dir, 'a.pptx')
+    const b = join(dir, 'b.pptx')
+    expect(await runCli([fixture, '--out', a])).toBe(0)
+    expect(await runCli([fixture, '--out', b, '--no-annex'])).toBe(0)
+    expect(slides(b).length).toBeLessThan(slides(a).length)
+  })
+
+  it('--customer puts the name on the title slide', async () => {
+    const p = join(dir, 'c.pptx')
+    expect(await runCli([fixture, '--out', p, '--customer', 'Acme Corp'])).toBe(0)
+    const files = unzipSync(new Uint8Array(readFileSync(p)))
+    expect(strFromU8(files['ppt/slides/slide1.xml'] as Uint8Array)).toContain('Acme Corp')
   })
 
   it('refuses no files', async () => {
