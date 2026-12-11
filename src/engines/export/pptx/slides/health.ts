@@ -67,7 +67,7 @@ export function addErrorsSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideC
     alerts.map((a) => [a.id, a.severity, a.class, a.object, a.message]),
     {
       y: 1.3,
-      maxRows: TABLE_MAX_ROWS,
+      maxRows: 6,
       note: note(ctx, 'Alerts'),
       colors: alerts.map((a) => colorOf(sys, ['alerts.active'], a.id)),
     },
@@ -190,7 +190,7 @@ export function addAttentionSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Sli
     ]),
     {
       y: 1.3,
-      maxRows: TABLE_MAX_ROWS,
+      maxRows: 6,
       note: note(ctx, 'Attention'),
       colors: findings.map((f) => LEVEL_COLOR[f.level]),
     },

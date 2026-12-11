@@ -102,6 +102,7 @@ const COLUMNS: Record<string, string[]> = {
   ],
   Certificates: ['system', 'kind', 'subject', 'validUntil'],
   Attention: ['system', 'level', 'category', 'focus', 'rule', 'subject', 'value', 'source'],
+  'Failed files': ['file', 'reason'],
 }
 
 function tabRows(
@@ -244,6 +245,7 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
     for (const e of planAnnex(history.latest, i))
       if (!e.fits && e.sheet) raw.push([e.sheet, e.lines])
   })
+  data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
   const wb = XLSX.utils.book_new()
   for (const [name, keys] of Object.entries(COLUMNS)) {
     const aoa = [keys.map((k) => t(`xlsx.${k}`)), ...(data[name] ?? [])]

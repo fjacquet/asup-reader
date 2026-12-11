@@ -3,6 +3,11 @@ import type { DeckInput, SlideCtx } from '@/types/deck'
 import { addTable, addTitledSlide, TABLE_MAX_ROWS, worstLevel } from '../primitives'
 import { FONT, LEVEL_COLOR, SLIDE_H, SLIDE_W, THEME } from '../theme'
 
+// The overview column is narrow; the full uptime is on the identity slide.
+const shortUptime = (u?: string) => (u && u.length > 24 ? `${u.trim().slice(0, 23)}…` : u)
+const FAILED_MAX = 3
+const OVERVIEW_MAX = 8
+
 export function addTitleSlide(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx): void {
   const { t, fmt } = ctx
   const slide = addTitledSlide(
@@ -43,7 +48,7 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
       id.hostname,
       id.model,
       id.ddosVersion,
-      id.uptime ?? t('common.notAvailable'),
+      shortUptime(id.uptime) ?? t('common.notAvailable'),
       fmt.pct(s.analysis.facts.capacity?.usedPct),
       fmt.factor(s.analysis.facts.compression?.totalFactor),
       String(s.analysis.facts.alerts.length),
@@ -56,14 +61,26 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
     rows,
     {
       y: 1.3,
-      maxRows: TABLE_MAX_ROWS,
+      maxRows: OVERVIEW_MAX,
       note: (shown, total) => t('common.truncated', { shown, total, sheet: 'Systems' }),
       colors: levels.map((l) => LEVEL_COLOR[l]),
     },
   )
-  if (input.failedFiles.length)
+  const failed = input.failedFiles
+  if (failed.length) {
+    const shown = failed.slice(0, FAILED_MAX)
+    const cut = failed.length > shown.length
+    const noteLine = t('common.truncated', {
+      shown: shown.length,
+      total: failed.length,
+      sheet: 'Failed files',
+    })
     slide.addText(
-      `${t('fleet.failedFiles')}\n${input.failedFiles.map((f) => `${f.file}: ${f.reason}`).join('\n')}`,
+      [
+        t('fleet.failedFiles'),
+        ...shown.map((f) => `${f.file}: ${f.reason}`),
+        ...(cut ? [noteLine] : []),
+      ].join('\n'),
       {
         x: 0.5,
         y: SLIDE_H - 1.6,
@@ -75,6 +92,7 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
         valign: 'top',
       },
     )
+  }
 }
 
 export function addFleetAttention(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx): void {

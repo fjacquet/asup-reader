@@ -41,6 +41,14 @@ describe('fleet slides', () => {
     const color = LEVEL_COLOR[worstLevel(rich.analysis.findings)]
     expect(xml[1]).toContain(`<a:srgbClr val="${color}"/>`)
   })
+  it('caps the failed-files footer and cites the Failed files tab', async () => {
+    const failedFiles = Array.from({ length: 10 }, (_, i) => ({ file: `bad${i}.txt`, reason: 'r' }))
+    const xml = (await build(input({ failedFiles })))[1] ?? ''
+    expect(xml).toContain('bad0.txt: r')
+    expect(xml).not.toContain('bad9.txt')
+    expect(xml).toContain('Truncated: 3 of 10')
+    expect(xml).toContain('sheet Failed files')
+  })
   it('does not throw on a minimal-only fleet without failures', async () => {
     expect(await build(input({ systems: [minimal], failedFiles: [] }))).toHaveLength(3)
   })

@@ -35,8 +35,9 @@ describe('health slides', () => {
     const att = xml[4] ?? ''
     const findings = sys.analysis.findings
     expect(findings.length).toBeGreaterThan(0)
-    if (findings.length > 12) expect(att).toContain('Attention')
-    else for (const f of findings) expect(att).toContain(f.value.replace(/&/g, '&amp;'))
+    if (findings.length > 6) expect(att).toContain('Attention')
+    else
+      for (const f of findings) expect(att).toContain(f.value.slice(0, 59).replace(/&/g, '&amp;'))
     for (const f of findings.filter((x) => x.ruleId === 'security.certificate'))
       expect(xml[3]).toContain(f.subject)
   })
@@ -63,6 +64,27 @@ describe('health slides', () => {
     const xml = (await build(custom))[1] ?? ''
     expect(xml.split(LEVEL_COLOR.orange)).toHaveLength(2)
     expect(xml).not.toContain(LEVEL_COLOR.red)
+  })
+
+  it('caps alerts at 6 and attention at 6 rows', async () => {
+    const sys = richSystem()
+    const alerts = Array.from({ length: 15 }, (_, i) => ({
+      id: `A${i}`,
+      severity: 'WARNING',
+      postTime: '',
+      class: 'c',
+      object: 'o',
+      message: 'm',
+    }))
+    const finding = sys.analysis.findings[0] as Finding
+    const findings = Array.from({ length: 15 }, (_, i) => ({ ...finding, subject: `S${i}` }))
+    const custom = {
+      ...sys,
+      analysis: { ...sys.analysis, facts: { ...sys.analysis.facts, alerts }, findings },
+    }
+    const xml = await build(custom)
+    expect(xml[1]).toContain('Truncated: 6 of 15')
+    expect(xml[4]).toContain('Truncated: 6 of 15')
   })
 
   it('does not throw on the minimal system', async () => {

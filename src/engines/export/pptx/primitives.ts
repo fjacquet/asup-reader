@@ -3,6 +3,9 @@ import type { Finding, FindingLevel } from '@/types/facts'
 import { FONT, SLIDE_H, SLIDE_W, THEME } from './theme'
 
 export const TABLE_MAX_ROWS = 12
+/** Long cells are cut so a row stays at about 3 lines; the workbook holds the full text. */
+const CELL_MAX_CHARS = 60
+const clip = (s: string) => (s.length > CELL_MAX_CHARS ? `${s.slice(0, CELL_MAX_CHARS - 1)}…` : s)
 
 export function addTitledSlide(pptx: PptxGenJS, title: string, subtitle?: string): PptxGenJS.Slide {
   const slide = pptx.addSlide()
@@ -44,7 +47,7 @@ export function addTable(
 ): void {
   const shown = rows.slice(0, opts.maxRows)
   const cell = (text: string, o: PptxGenJS.TableCellProps = {}): PptxGenJS.TableCell => ({
-    text,
+    text: clip(text),
     options: { fontFace: FONT, fontSize: 11, color: THEME.darkText, ...o },
   })
   const header = columns.map((c) =>

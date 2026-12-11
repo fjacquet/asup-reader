@@ -16,7 +16,14 @@ read on a slide; the Excel workbook can hold them in full.
 - **Preview.** A section that does not fit shows its first `ANNEX.previewLines` (5) lines plus a
   cut note (key `annex.cut`) pointing to the workbook tab.
 - **Pagination.** Annex warnings are paginated over several slides, `TABLE_MAX_ROWS` (12) lines
-  each; tables never overflow a slide.
+  each.
+- **Row caps and long cells.** Row caps are sized for rows of at most 2-3 lines; any table cell
+  longer than 60 characters is cut with an ellipsis (the workbook holds the full text). Slides
+  cap alerts and attention rows at 6 and the fleet overview at 8; each cut ends with the
+  `common.truncated` note naming the Excel tab. Annex preview lines are also cut at
+  `ANNEX.maxCols`.
+- **Failed files.** The fleet overview footer lists at most 3 failed files, then a note naming
+  the `Failed files` tab (columns file, reason), which holds all of them.
 - **Tab naming.** The tab of a cut section is `S<system index> <section name>`: characters
   `/ \ ? * [ ] :` become `-`, cut to 31 characters, apostrophes trimmed, made unique
   case-insensitively with a `~n` suffix.

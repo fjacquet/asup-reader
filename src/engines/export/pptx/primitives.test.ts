@@ -24,6 +24,17 @@ describe('addTable', () => {
     expect(xml).toContain('row-12-x')
     expect(xml).not.toContain('row-13-x')
   })
+  it('cuts long cells with an ellipsis', async () => {
+    const pptx = new PptxGenJS()
+    addTable(addTitledSlide(pptx, 'T'), ['A'], [['x'.repeat(200)]], {
+      y: 1.5,
+      maxRows: 12,
+      note: () => '',
+    })
+    const xml = slideXml((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer).join('')
+    expect(xml).not.toContain('x'.repeat(100))
+    expect(xml).toContain('…')
+  })
   it('adds no note when everything fits', async () => {
     expect(await render(3)).not.toContain('NOTE')
   })

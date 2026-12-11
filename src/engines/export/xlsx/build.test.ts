@@ -19,6 +19,7 @@ const TABS = [
   'Replication',
   'Certificates',
   'Attention',
+  'Failed files',
 ]
 const input = (systems: DeckInput['systems']): DeckInput => ({
   systems,
@@ -40,9 +41,9 @@ describe('buildWorkbook', () => {
     expect(buildWorkbook(input([rich]), createT('en'))).toBeInstanceOf(Uint8Array)
   })
 
-  it('has the 12 fixed tabs first, valid unique names', () => {
+  it('has the 13 fixed tabs first, valid unique names', () => {
     const wb = read([rich, minimalSystem()])
-    expect(wb.SheetNames.slice(0, 12)).toEqual(TABS)
+    expect(wb.SheetNames.slice(0, 13)).toEqual(TABS)
     expect(wb.SheetNames.every((n) => n.length <= 31)).toBe(true)
     expect(new Set(wb.SheetNames).size).toBe(wb.SheetNames.length)
   })
@@ -72,6 +73,16 @@ describe('buildWorkbook', () => {
     expect(col('uptime')).toBe(rich.history.latest.identity.uptime)
     expect(col('totalFactor')).toBe(rich.analysis.facts.compression?.totalFactor)
     expect(['ok', 'orange', 'red']).toContain(col('status'))
+  })
+
+  it('Failed files tab lists every failed file', () => {
+    const failedFiles = Array.from({ length: 10 }, (_, i) => ({ file: `bad${i}.txt`, reason: 'r' }))
+    const wb = XLSX.read(buildWorkbook({ ...input([rich]), failedFiles }, createT('en')), {
+      type: 'array',
+    })
+    const rows = aoa(wb, 'Failed files')
+    expect(rows).toHaveLength(11)
+    expect(rows[10]).toEqual(['bad9.txt', 'r'])
   })
 
   it('writes non-fitting annex sections as raw tabs', () => {

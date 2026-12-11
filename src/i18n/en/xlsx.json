@@ -80,5 +80,7 @@
   "source": "Source",
   "factor7d": "7-day total factor",
   "uptime": "Uptime",
-  "totalFactor": "Total reduction factor"
+  "totalFactor": "Total reduction factor",
+  "file": "File",
+  "reason": "Reason"
 }
