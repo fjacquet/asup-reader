@@ -79,5 +79,6 @@ describe('fleet slides', () => {
     expect((await build(withUptime(up)))[1]).toContain('<a:t>148 days</a:t>')
     expect((await build(withUptime(up)))[1]).not.toContain('load average')
     expect((await build(withUptime('up 3:21, 1 user')))[1]).toContain('up 3:21, 1 user')
+    expect((await build(withUptime(' 09:00 up 1 day, 2:00, 1 user')))[1]).toContain('<a:t>1 day</a:t>')
   })
 })

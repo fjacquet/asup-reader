@@ -14,7 +14,8 @@ read on a slide; the Excel workbook can hold them in full.
 - **Fit rule.** A section fits on slides when it has at most `ANNEX.maxLines` (30) lines and no
   line longer than `ANNEX.maxCols` (160) characters, trailing blank lines ignored.
 - **Preview.** A section that does not fit shows its first `ANNEX.previewLines` (5) lines plus a
-  cut note (key `annex.cut`) pointing to the workbook tab.
+  cut note (key `annex.cut`, or `annex.cutCols` when a preview line also exceeds `ANNEX.maxCols`)
+  pointing to the workbook tab.
 - **Pagination.** Annex warnings are paginated over several slides, `TABLE_MAX_ROWS` (12) lines
   each.
 - **Row caps and long cells.** Row caps are sized for rows of at most 2-3 lines; any table cell

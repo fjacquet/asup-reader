@@ -46,7 +46,7 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
   const { t, fmt } = ctx
   const uptimeDays = (u?: string) => {
     const n = /\bup\s+(\d+)\s+days?\b/.exec(u ?? '')?.[1]
-    return n ? t('fleet.uptimeDays', { count: n }) : undefined
+    return n ? t('fleet.uptimeDays', { count: Number(n) }) : undefined
   }
   const slide = addTitledSlide(pptx, t('fleet.overviewTitle'))
   const levels = input.systems.map((s) => worstLevel(s.analysis.findings))
