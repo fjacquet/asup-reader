@@ -40,6 +40,7 @@ describe('value slides', () => {
     expect(chart).toContain('Size (TiB)')
     const pre = (sys.analysis.facts.compression?.preCompGiB ?? 0) / 1024
     expect(chart).toContain(`<c:v>${pre}</c:v>`)
+    expect(chart).toContain('formatCode="#,##0.0"')
   })
   it('does not throw on a minimal system', async () => {
     expect(slideXml(await build(minimalSystem()))).toHaveLength(4)

@@ -77,6 +77,8 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
         valAxisLabelFontFace: FONT,
         showValAxisTitle: true,
         valAxisTitle: t('value.value.chartSize'),
+        dataLabelFormatCode: '#,##0.0',
+        valAxisLabelFormatCode: '#,##0.0',
       },
     )
   }

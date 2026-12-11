@@ -82,6 +82,7 @@ export function addCapacityTrendSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx:
         showLegend: false,
         showValAxisTitle: true,
         valAxisTitle: t('capacity.usedSeries'),
+        valAxisLabelFormatCode: '#,##0.0',
       },
     )
   if (!projection) {

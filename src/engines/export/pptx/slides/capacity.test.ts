@@ -66,6 +66,7 @@ describe('capacity slides', () => {
     const size = sys.analysis.projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB ?? 0
     const tib = (size - (first?.availableGiB ?? 0)) / 1024
     expect(chart).toContain(`<c:v>${tib}</c:v>`)
+    expect(chart).toContain('formatCode="#,##0.0"')
   })
 
   it('does not throw on a minimal system', async () => {
