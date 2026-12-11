@@ -14,7 +14,7 @@ const FAILED_MAX = 3
 const OVERVIEW_MAX = 8
 
 export function addTitleSlide(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx): void {
-  const { t, fmt } = ctx
+  const { t } = ctx
   const slide = addTitledSlide(
     pptx,
     t('fleet.titleSlide'),
@@ -26,8 +26,8 @@ export function addTitleSlide(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx):
     const sorted = [...ids].sort((a, b) => a.generatedEpoch - b.generatedEpoch)
     lines.push(
       t('fleet.period', {
-        from: fmt.date(sorted[0]?.generatedOn),
-        to: fmt.date(sorted[sorted.length - 1]?.generatedOn),
+        from: localDate(new Date((sorted[0]?.generatedEpoch ?? 0) * 1000)),
+        to: localDate(new Date((sorted[sorted.length - 1]?.generatedEpoch ?? 0) * 1000)),
       }),
     )
   }
@@ -44,6 +44,10 @@ export function addTitleSlide(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx):
 
 export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx): void {
   const { t, fmt } = ctx
+  const uptimeDays = (u?: string) => {
+    const n = /\bup\s+(\d+)\s+days?\b/.exec(u ?? '')?.[1]
+    return n ? t('fleet.uptimeDays', { count: n }) : undefined
+  }
   const slide = addTitledSlide(pptx, t('fleet.overviewTitle'))
   const levels = input.systems.map((s) => worstLevel(s.analysis.findings))
   const rows = input.systems.map((s, i) => {
@@ -53,7 +57,7 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
       id.hostname,
       id.model,
       id.ddosVersion,
-      shortUptime(id.uptime) ?? t('common.notAvailable'),
+      uptimeDays(id.uptime) ?? shortUptime(id.uptime) ?? t('common.notAvailable'),
       fmt.pct(s.analysis.facts.capacity?.usedPct),
       fmt.factor(s.analysis.facts.compression?.totalFactor),
       String(s.analysis.facts.alerts.length),

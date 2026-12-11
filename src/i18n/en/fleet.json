@@ -2,6 +2,7 @@
   "titleSlide": "ASUP analysis",
   "subtitle": "{{customer}} - {{date}}",
   "systems": "{{count}} system(s)",
+  "uptimeDays": "{{count}} days",
   "period": "Period: {{from}} to {{to}}",
   "overviewTitle": "Fleet overview",
   "attentionTitle": "Attention summary",

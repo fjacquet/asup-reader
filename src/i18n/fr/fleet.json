@@ -2,6 +2,7 @@
   "titleSlide": "Analyse ASUP",
   "subtitle": "{{customer}} - {{date}}",
   "systems": "{{count}} système(s)",
+  "uptimeDays": "{{count}} jours",
   "period": "Période : du {{from}} au {{to}}",
   "overviewTitle": "Vue d'ensemble du parc",
   "attentionTitle": "Synthèse des points d'attention",

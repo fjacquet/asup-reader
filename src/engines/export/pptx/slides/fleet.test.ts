@@ -64,4 +64,20 @@ describe('fleet slides', () => {
     const xml = await build(input({ now: new Date(2026, 11, 11, 0, 30) }))
     expect(xml[0]).toContain('Acme Corp - 2026-12-11')
   })
+  it('title period prints YYYY-MM-DD from generatedEpoch (M4)', async () => {
+    const xml = (await build(input()))[0] ?? ''
+    expect(xml).toMatch(/Period: \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}/)
+    expect(xml).not.toContain('CET')
+  })
+  it('overview uptime shows only the days part (M4)', async () => {
+    const withUptime = (u: string): DeckInput => {
+      const s = structuredClone(rich)
+      s.history.latest.identity.uptime = u
+      return input({ systems: [s] })
+    }
+    const up = ' 17:49:21 up 148 days, 3:21, 2 users, load average: 0.10'
+    expect((await build(withUptime(up)))[1]).toContain('<a:t>148 days</a:t>')
+    expect((await build(withUptime(up)))[1]).not.toContain('load average')
+    expect((await build(withUptime('up 3:21, 1 user')))[1]).toContain('up 3:21, 1 user')
+  })
 })
