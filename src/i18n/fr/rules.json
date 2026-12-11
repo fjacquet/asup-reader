@@ -1,1 +1,127 @@
-{}
+{
+  "category": {
+    "security": "Sécurité",
+    "configuration": "Configuration",
+    "operations": "Exploitation"
+  },
+  "capacity": {
+    "used": {
+      "label": "Capacité utilisée",
+      "condition": "Utilisation ≥ 80 % (orange), ≥ 90 % (rouge)"
+    },
+    "projection": {
+      "label": "Saturation prévue",
+      "condition": "Saturation projetée sous 365 jours (orange), sous 182 jours (rouge)"
+    },
+    "license": {
+      "label": "Licence de capacité",
+      "condition": "Capacité utilisable supérieure au palier de licence actif (orange)"
+    }
+  },
+  "reduction": {
+    "mtree": {
+      "label": "Réduction de données",
+      "condition": "Facteur de réduction total sur 7 jours inférieur à 2x pour un MTree contenant des données (orange)"
+    }
+  },
+  "replication": {
+    "state": {
+      "label": "État de la réplication",
+      "condition": "Contexte actif en erreur (rouge) ou dans un état autre que normal (orange)"
+    },
+    "disabled": {
+      "label": "Réplication désactivée",
+      "condition": "Au moins un contexte de réplication désactivé (orange)"
+    }
+  },
+  "alerts": {
+    "active": {
+      "label": "Alertes actives",
+      "condition": "Alerte de sévérité CRITICAL, ALERT ou EMERGENCY (rouge), WARNING (orange)"
+    }
+  },
+  "disk": {
+    "reallocated": {
+      "label": "Secteurs réalloués",
+      "condition": "Au moins un secteur réalloué sur un disque (orange)"
+    },
+    "failed": {
+      "label": "Disques en échec",
+      "condition": "Au moins un disque en échec (rouge)"
+    },
+    "temperature": {
+      "label": "Température des disques",
+      "condition": "Température ≥ 45 °C (orange), ≥ 55 °C (rouge)"
+    }
+  },
+  "stability": {
+    "crash": {
+      "label": "Crashs depuis le démarrage",
+      "condition": "Au moins un crash depuis le dernier démarrage (orange)"
+    },
+    "kernel": {
+      "label": "Erreurs noyau et PCI",
+      "condition": "Au moins une ligne d'erreur noyau ou PCI (orange)"
+    },
+    "readErrors": {
+      "label": "Erreurs de lecture récupérées",
+      "condition": "Au moins une erreur de lecture récupérée sur un périphérique (orange)"
+    }
+  },
+  "hardware": {
+    "nvram": {
+      "label": "NVRAM",
+      "condition": "Batterie NVRAM hors état OK ou erreurs mémoire, PCI ou contrôleur (orange)"
+    }
+  },
+  "network": {
+    "drops": {
+      "label": "Paquets perdus",
+      "condition": "Paquets perdus > 0,01 % du trafic (ou > 1000 sans compteur de paquets), ou toute erreur (orange)"
+    },
+    "linkDown": {
+      "label": "Lien réseau coupé",
+      "condition": "Port configuré actif dont le lien est coupé (orange)"
+    },
+    "mtu": {
+      "label": "MTU non standard",
+      "condition": "MTU différent de 1500 et 9000 (orange)"
+    }
+  },
+  "time": {
+    "ntp": {
+      "label": "Synchronisation NTP",
+      "condition": "NTP désactivé (orange)"
+    }
+  },
+  "security": {
+    "retentionLock": {
+      "label": "Retention Lock",
+      "condition": "Retention Lock inactif sur certains MTrees (orange), sur tous (rouge)"
+    },
+    "encryption": {
+      "label": "Chiffrement du système de fichiers",
+      "condition": "Chiffrement désactivé (orange)"
+    },
+    "ddboostReplEncryption": {
+      "label": "Chiffrement de la réplication DDBoost",
+      "condition": "Chiffrement de la réplication de fichiers DDBoost désactivé (orange)"
+    },
+    "mfa": {
+      "label": "Authentification multifacteur",
+      "condition": "MFA non imposée (orange)"
+    },
+    "insecureServices": {
+      "label": "Services non sécurisés",
+      "condition": "Service scp, telnet, ftp ou http activé (orange)"
+    },
+    "tls": {
+      "label": "Version TLS",
+      "condition": "Version TLS minimale inférieure à 1.2 (rouge)"
+    },
+    "certificate": {
+      "label": "Certificats",
+      "condition": "Expiration sous 90 jours (orange), sous 30 jours (rouge)"
+    }
+  }
+}

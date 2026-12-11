@@ -1,1 +1,127 @@
-{}
+{
+  "category": {
+    "security": "Security",
+    "configuration": "Configuration",
+    "operations": "Operations"
+  },
+  "capacity": {
+    "used": {
+      "label": "Capacity used",
+      "condition": "Usage ≥ 80 % (orange), ≥ 90 % (red)"
+    },
+    "projection": {
+      "label": "Projected full date",
+      "condition": "Projected full within 365 days (orange), within 182 days (red)"
+    },
+    "license": {
+      "label": "Capacity license",
+      "condition": "Usable capacity above the active license tier (orange)"
+    }
+  },
+  "reduction": {
+    "mtree": {
+      "label": "Data reduction",
+      "condition": "7-day total reduction factor below 2x for an MTree holding data (orange)"
+    }
+  },
+  "replication": {
+    "state": {
+      "label": "Replication state",
+      "condition": "Active context with an error (red) or in a state other than normal (orange)"
+    },
+    "disabled": {
+      "label": "Replication disabled",
+      "condition": "At least one replication context disabled (orange)"
+    }
+  },
+  "alerts": {
+    "active": {
+      "label": "Active alerts",
+      "condition": "Alert of severity CRITICAL, ALERT or EMERGENCY (red), WARNING (orange)"
+    }
+  },
+  "disk": {
+    "reallocated": {
+      "label": "Reallocated sectors",
+      "condition": "At least one reallocated sector on a disk (orange)"
+    },
+    "failed": {
+      "label": "Failed disks",
+      "condition": "At least one failed disk (red)"
+    },
+    "temperature": {
+      "label": "Disk temperature",
+      "condition": "Temperature ≥ 45 °C (orange), ≥ 55 °C (red)"
+    }
+  },
+  "stability": {
+    "crash": {
+      "label": "Crashes since boot",
+      "condition": "At least one crash since the last boot (orange)"
+    },
+    "kernel": {
+      "label": "Kernel and PCI errors",
+      "condition": "At least one kernel or PCI error line (orange)"
+    },
+    "readErrors": {
+      "label": "Recovered read errors",
+      "condition": "At least one recovered read error on a device (orange)"
+    }
+  },
+  "hardware": {
+    "nvram": {
+      "label": "NVRAM",
+      "condition": "NVRAM battery not OK, or memory, PCI or controller errors (orange)"
+    }
+  },
+  "network": {
+    "drops": {
+      "label": "Dropped packets",
+      "condition": "Dropped packets > 0.01 % of traffic (or > 1000 without packet counters), or any error (orange)"
+    },
+    "linkDown": {
+      "label": "Network link down",
+      "condition": "Configured port that is administratively up but whose link is down (orange)"
+    },
+    "mtu": {
+      "label": "Non-standard MTU",
+      "condition": "MTU other than 1500 and 9000 (orange)"
+    }
+  },
+  "time": {
+    "ntp": {
+      "label": "NTP synchronisation",
+      "condition": "NTP disabled (orange)"
+    }
+  },
+  "security": {
+    "retentionLock": {
+      "label": "Retention Lock",
+      "condition": "Retention Lock off on some MTrees (orange), on all of them (red)"
+    },
+    "encryption": {
+      "label": "Filesystem encryption",
+      "condition": "Encryption disabled (orange)"
+    },
+    "ddboostReplEncryption": {
+      "label": "DDBoost replication encryption",
+      "condition": "DDBoost file-replication encryption disabled (orange)"
+    },
+    "mfa": {
+      "label": "Multi-factor authentication",
+      "condition": "MFA not enforced (orange)"
+    },
+    "insecureServices": {
+      "label": "Insecure services",
+      "condition": "scp, telnet, ftp or http service enabled (orange)"
+    },
+    "tls": {
+      "label": "TLS version",
+      "condition": "Minimum TLS version below 1.2 (red)"
+    },
+    "certificate": {
+      "label": "Certificates",
+      "condition": "Expires within 90 days (orange), within 30 days (red)"
+    }
+  }
+}
