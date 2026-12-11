@@ -27,6 +27,10 @@ export async function runCli(argv: string[]): Promise<number> {
     else if (a === '--no-annex') annex = false
     else if (a === '--quiet') quiet = true
     else if (!a.startsWith('-')) files.push(a)
+    else {
+      process.stderr.write(`unknown option: ${a}\n${USAGE}`)
+      return 2
+    }
   }
   const first = files[0]
   if (first !== undefined && out === undefined) {
@@ -39,12 +43,16 @@ export async function runCli(argv: string[]): Promise<number> {
     first === undefined ||
     !out?.endsWith('.pptx') ||
     (xlsx !== undefined && !xlsx.endsWith('.xlsx')) ||
-    clobbers(out) ||
-    clobbers(xlsx) ||
     (lang !== 'fr' && lang !== 'en')
   ) {
     process.stderr.write(USAGE)
     return 2
+  }
+  for (const p of [out, xlsx]) {
+    if (clobbers(p)) {
+      process.stderr.write(`output would overwrite input: ${p}\n`)
+      return 2
+    }
   }
   try {
     const unreadable: string[] = []

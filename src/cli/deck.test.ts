@@ -39,6 +39,13 @@ describe('asup-deck', () => {
     expect(await runCli([fixture, ...args])).toBe(2)
   })
 
+  it('rejects an unknown flag, naming it', async () => {
+    expect(await runCli([fixture, '--output', 'x.pptx'])).toBe(2)
+    expect(vi.mocked(process.stderr.write).mock.calls.join('')).toContain(
+      'unknown option: --output',
+    )
+  })
+
   it('refuses no files', async () => {
     expect(await runCli([])).toBe(2)
   })
