@@ -2,6 +2,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { minimalSystem, richSystem, slideXml, testCtx } from '../../../../test/deck'
+import { LEVEL_COLOR } from '../theme'
 import { addCyberSlide, addIdentitySlide, addMtreeSlide, addValueSlide } from './value'
 
 const adders = [addIdentitySlide, addValueSlide, addMtreeSlide, addCyberSlide]
@@ -31,6 +32,16 @@ describe('value slides', () => {
   })
   it('does not throw on a minimal system', async () => {
     expect(slideXml(await build(minimalSystem()))).toHaveLength(4)
+  })
+  it('minimal system: no zero bars, no green on unknown cyber data', async () => {
+    const sys = minimalSystem()
+    expect(sys.analysis.facts.compression?.preCompGiB).toBeUndefined()
+    const buf = await build(sys)
+    const files = unzipSync(new Uint8Array(buf))
+    expect(Object.keys(files).filter((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n))).toHaveLength(0)
+    const xml = slideXml(buf)
+    expect(xml[1]).toContain(testCtx().t('common.notAvailable'))
+    expect(xml[3]).not.toContain(LEVEL_COLOR.ok)
   })
   it('keeps MTrees without a 7-day factor, shown as N/A', async () => {
     const sys = richSystem()

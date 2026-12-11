@@ -42,28 +42,42 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
   const { t, fmt } = ctx
   const c = sys.analysis.facts.compression
   const slide = titled(pptx, sys, ctx, 'value.value.title')
-  slide.addChart(
-    pptx.ChartType.bar,
-    [
-      {
-        name: t('value.value.chartSize'),
-        labels: [t('value.value.preComp'), t('value.value.postComp')],
-        values: [c?.preCompGiB ?? 0, c?.postCompGiB ?? 0],
-      },
-    ],
-    {
+  const pre = c?.preCompGiB
+  const post = c?.postCompGiB
+  if (pre === undefined || post === undefined)
+    slide.addText(t('common.notAvailable'), {
       x: 0.5,
-      y: 1.2,
+      y: 1.5,
       w: 12.3,
-      h: 3.0,
-      barDir: 'col',
-      chartColors: [THEME.navy, THEME.teal],
-      showValue: true,
-      showLegend: false,
-      catAxisLabelFontFace: FONT,
-      valAxisLabelFontFace: FONT,
-    },
-  )
+      h: 0.5,
+      fontFace: FONT,
+      fontSize: 14,
+      color: THEME.grey,
+    })
+  else {
+    slide.addChart(
+      pptx.ChartType.bar,
+      [
+        {
+          name: t('value.value.chartSize'),
+          labels: [t('value.value.preComp'), t('value.value.postComp')],
+          values: [pre, post],
+        },
+      ],
+      {
+        x: 0.5,
+        y: 1.2,
+        w: 12.3,
+        h: 3.0,
+        barDir: 'col',
+        chartColors: [THEME.navy, THEME.teal],
+        showValue: true,
+        showLegend: false,
+        catAxisLabelFontFace: FONT,
+        valAxisLabelFontFace: FONT,
+      },
+    )
+  }
   const win = (label: string, w?: CompWindow) => [
     label,
     fmt.factor(w?.totalFactor),
@@ -158,8 +172,11 @@ export const addCyberSlide: Add = (pptx, sys, ctx) => {
   const { mtrees, security } = sys.analysis.facts
   const withInfo = mtrees.filter((m) => m.retentionLockEnabled !== undefined)
   const locked = withInfo.filter((m) => m.retentionLockEnabled).length
-  const level = (rule: string) =>
-    LEVEL_COLOR[worstLevel(sys.analysis.findings.filter((f) => f.ruleId === rule))]
+  // Unknown data is grey: green would signal compliance we cannot see.
+  const level = (rule: string, known: boolean) =>
+    known
+      ? LEVEL_COLOR[worstLevel(sys.analysis.findings.filter((f) => f.ruleId === rule))]
+      : THEME.grey
   const slide = titled(pptx, sys, ctx, 'value.cyber.title')
   const na = t('common.notAvailable')
   const enc =
@@ -180,9 +197,13 @@ export const addCyberSlide: Add = (pptx, sys, ctx) => {
   line(
     t('value.cyber.retentionLock', { locked, total: withInfo.length }),
     1.2,
-    level('security.retentionLock'),
+    level('security.retentionLock', withInfo.length > 0),
   )
-  line(t('value.cyber.encryption', { state: enc }), 1.65, level('security.encryption'))
+  line(
+    t('value.cyber.encryption', { state: enc }),
+    1.65,
+    level('security.encryption', security.encryptionEnabled !== undefined),
+  )
   addTable(
     slide,
     [t('value.cyber.path'), t('value.cyber.mode'), t('value.cyber.snapshots')],
