@@ -1,0 +1,45 @@
+import PptxGenJS from 'pptxgenjs'
+import { describe, expect, it } from 'vitest'
+import { minimalSystem, richSystem, slideXml, testCtx } from '@/test/deck'
+import type { SystemDeckData } from '@/types/deck'
+import {
+  addAttentionSlide,
+  addErrorsSlide,
+  addHardwareSlide,
+  addReplicationSlide,
+  addSecuritySlide,
+} from './health'
+
+const adders = [
+  addReplicationSlide,
+  addErrorsSlide,
+  addHardwareSlide,
+  addSecuritySlide,
+  addAttentionSlide,
+]
+const build = async (sys: SystemDeckData) => {
+  const pptx = new PptxGenJS()
+  for (const a of adders) a(pptx, sys, testCtx())
+  return slideXml((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer)
+}
+
+describe('health slides', () => {
+  it('builds 5 slides with hostname; attention lists every finding value or truncates', async () => {
+    const sys = richSystem()
+    const xml = await build(sys)
+    expect(xml).toHaveLength(5)
+    const host = sys.history.latest.identity.hostname
+    for (const x of xml) expect(x).toContain(host)
+    const att = xml[4] ?? ''
+    const findings = sys.analysis.findings
+    expect(findings.length).toBeGreaterThan(0)
+    if (findings.length > 12) expect(att).toContain('Attention')
+    else for (const f of findings) expect(att).toContain(f.value.replace(/&/g, '&amp;'))
+    for (const f of findings.filter((x) => x.ruleId === 'security.certificate'))
+      expect(xml[3]).toContain(f.subject)
+  })
+
+  it('does not throw on the minimal system', async () => {
+    expect(await build(minimalSystem())).toHaveLength(5)
+  })
+})

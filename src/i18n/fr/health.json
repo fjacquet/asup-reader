@@ -1,1 +1,64 @@
-{}
+{
+  "level": { "red": "Critique", "orange": "Attention" },
+  "replication": {
+    "title": "Réplication",
+    "col": {
+      "ctx": "Contexte",
+      "mode": "Mode",
+      "destination": "Destination",
+      "enabled": "Activé",
+      "state": "État",
+      "error": "Erreur"
+    }
+  },
+  "errors": {
+    "title": "Erreurs et alertes",
+    "col": {
+      "id": "Id",
+      "severity": "Sévérité",
+      "class": "Classe",
+      "object": "Objet",
+      "message": "Message"
+    },
+    "history": "Alertes dans l'historique : {{count}}",
+    "stability": "Redémarrages : {{reboots}} | Crashs : {{lifetime}} au total, {{sinceBoot}} depuis le démarrage | Lignes d'erreur noyau : {{kernel}} | Lignes d'erreur PCI : {{pci}}"
+  },
+  "hardware": {
+    "title": "Matériel",
+    "col": {
+      "id": "Étagère",
+      "model": "Modèle",
+      "serial": "N° de série",
+      "state": "État",
+      "capacity": "Capacité",
+      "name": "Port",
+      "speed": "Débit",
+      "link": "Lien",
+      "mtu": "MTU"
+    },
+    "up": "Actif",
+    "down": "Inactif",
+    "disks": "Disques : {{inUse}} utilisés, {{spare}} de rechange, {{failed}} en échec, {{total}} au total",
+    "nvram": "NVRAM : {{errors}} | Batteries : {{batteries}}"
+  },
+  "security": {
+    "title": "Sécurité",
+    "col": { "kind": "Type", "subject": "Sujet", "validUntil": "Valide jusqu'au" },
+    "ntp": "NTP activé : {{enabled}} (dernière synchro : {{server}})",
+    "tls": "Version TLS : {{tls}}",
+    "mfa": "MFA imposée : {{mfa}}",
+    "services": "Services activés : {{services}}"
+  },
+  "attention": {
+    "title": "Points d'attention",
+    "legend": "Légende",
+    "col": {
+      "level": "Niveau",
+      "category": "Catégorie",
+      "rule": "Règle",
+      "subject": "Sujet",
+      "value": "Valeur",
+      "source": "Source"
+    }
+  }
+}

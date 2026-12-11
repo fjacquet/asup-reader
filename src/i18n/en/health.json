@@ -1,1 +1,64 @@
-{}
+{
+  "level": { "red": "Critical", "orange": "Warning" },
+  "replication": {
+    "title": "Replication",
+    "col": {
+      "ctx": "Context",
+      "mode": "Mode",
+      "destination": "Destination",
+      "enabled": "Enabled",
+      "state": "State",
+      "error": "Error"
+    }
+  },
+  "errors": {
+    "title": "Errors and alerts",
+    "col": {
+      "id": "Id",
+      "severity": "Severity",
+      "class": "Class",
+      "object": "Object",
+      "message": "Message"
+    },
+    "history": "Alerts in history: {{count}}",
+    "stability": "Reboots: {{reboots}} | Crashes: {{lifetime}} lifetime, {{sinceBoot}} since boot | Kernel error lines: {{kernel}} | PCI error lines: {{pci}}"
+  },
+  "hardware": {
+    "title": "Hardware",
+    "col": {
+      "id": "Enclosure",
+      "model": "Model",
+      "serial": "Serial",
+      "state": "State",
+      "capacity": "Capacity",
+      "name": "Port",
+      "speed": "Speed",
+      "link": "Link",
+      "mtu": "MTU"
+    },
+    "up": "Up",
+    "down": "Down",
+    "disks": "Disks: {{inUse}} in use, {{spare}} spare, {{failed}} failed, {{total}} total",
+    "nvram": "NVRAM: {{errors}} | Batteries: {{batteries}}"
+  },
+  "security": {
+    "title": "Security",
+    "col": { "kind": "Kind", "subject": "Subject", "validUntil": "Valid until" },
+    "ntp": "NTP enabled: {{enabled}} (last sync: {{server}})",
+    "tls": "TLS version: {{tls}}",
+    "mfa": "MFA enforced: {{mfa}}",
+    "services": "Enabled services: {{services}}"
+  },
+  "attention": {
+    "title": "Points of attention",
+    "legend": "Legend",
+    "col": {
+      "level": "Level",
+      "category": "Category",
+      "rule": "Rule",
+      "subject": "Subject",
+      "value": "Value",
+      "source": "Source"
+    }
+  }
+}
