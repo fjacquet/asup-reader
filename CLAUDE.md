@@ -3,6 +3,8 @@
 Turns Dell Data Domain ASUP files (`Telemetry-Format: hrf`) into a customer deck (PPTX) and an
 Excel workbook. 100% client-side: no network call ever carries ASUP content. Modeled on vsizer.
 
+Pipeline: parse → facts → analytics → findings (`analyzeSystem` in `src/engines/analyze.ts`).
+
 ## Commands
 
 - `npm run typecheck` — tsc on app, test and node configs
