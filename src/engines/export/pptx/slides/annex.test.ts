@@ -48,6 +48,8 @@ describe('addAnnexSlides', () => {
     expect(xml[i]).toContain(plan[i]?.sheet)
     expect(xml[i]).toContain('>big-line-5<')
     expect(xml[i]).not.toContain('>big-line-6<')
+    expect(xml[i]).toContain('5 of 50 lines shown')
+    expect(xml[i]).not.toContain('characters')
   })
   it('shows noWarnings on a single warnings slide when there are none', async () => {
     const sys = minimalSystem()

@@ -29,11 +29,13 @@ export function addAnnexSlides(
     const slide = addTitledSlide(pptx, t('annex.title', { section: e.section }), identity.hostname)
     if (e.fits) addMono(slide, e.lines)
     else {
-      const shown = e.lines.slice(0, ANNEX.previewLines).map((l) => l.slice(0, ANNEX.maxCols))
+      const preview = e.lines.slice(0, ANNEX.previewLines)
+      const colsCut = preview.some((l) => l.length > ANNEX.maxCols)
+      const shown = preview.map((l) => l.slice(0, ANNEX.maxCols))
       addMono(slide, [
         ...shown,
         '',
-        t('annex.cut', {
+        t(colsCut ? 'annex.cutCols' : 'annex.cut', {
           shown: shown.length,
           total: e.lines.length,
           cols: ANNEX.maxCols,

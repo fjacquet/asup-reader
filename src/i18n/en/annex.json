@@ -2,5 +2,6 @@
   "title": "Annex — {{section}}",
   "warningsTitle": "Parser warnings",
   "noWarnings": "No parser warnings",
-  "cut": "{{shown}} of {{total}} lines shown, lines cut at {{cols}} characters — full text in Excel tab \"{{sheet}}\""
+  "cut": "{{shown}} of {{total}} lines shown — full text in Excel tab \"{{sheet}}\"",
+  "cutCols": "{{shown}} of {{total}} lines shown, lines cut at {{cols}} characters — full text in Excel tab \"{{sheet}}\""
 }

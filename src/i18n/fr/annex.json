@@ -2,5 +2,6 @@
   "title": "Annexe — {{section}}",
   "warningsTitle": "Avertissements d'analyse",
   "noWarnings": "Aucun avertissement d'analyse",
-  "cut": "{{shown}} sur {{total}} lignes affichées, lignes coupées à {{cols}} caractères — texte complet dans l'onglet Excel « {{sheet}} »"
+  "cut": "{{shown}} sur {{total}} lignes affichées — texte complet dans l'onglet Excel « {{sheet}} »",
+  "cutCols": "{{shown}} sur {{total}} lignes affichées, lignes coupées à {{cols}} caractères — texte complet dans l'onglet Excel « {{sheet}} »"
 }
