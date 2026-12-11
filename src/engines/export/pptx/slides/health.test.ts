@@ -97,6 +97,24 @@ describe('health slides', () => {
     expect(xml).not.toContain(LEVEL_COLOR.orange)
   })
 
+  it('colours a subject by its worst finding, whatever the order', async () => {
+    const sys = richSystem()
+    const certificates = [{ kind: 'host', subject: 'cn=x', validUntil: '2027-01-01' }]
+    const base = sys.analysis.findings[0] as Finding
+    const f = (level: string) =>
+      ({ ...base, ruleId: 'security.certificate', level, subject: 'cn=x', value: 'v' }) as Finding
+    const custom = {
+      ...sys,
+      analysis: {
+        ...sys.analysis,
+        facts: { ...sys.analysis.facts, certificates },
+        findings: [f('orange'), f('red')],
+      },
+    }
+    const xml = (await build(custom))[3] ?? ''
+    expect(xml).toContain(LEVEL_COLOR.red)
+  })
+
   it('caps alerts at 6 and attention at 6 rows', async () => {
     const sys = richSystem()
     const alerts = Array.from({ length: 15 }, (_, i) => ({
