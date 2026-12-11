@@ -36,6 +36,10 @@ describe('buildWorkbook', () => {
   const read = (sys: DeckInput['systems'], lang: 'en' | 'fr' = 'en') =>
     XLSX.read(buildWorkbook(input(sys), createT(lang)), { type: 'array' })
 
+  it('returns a real Uint8Array', () => {
+    expect(buildWorkbook(input([rich]), createT('en'))).toBeInstanceOf(Uint8Array)
+  })
+
   it('has the 12 fixed tabs first, valid unique names', () => {
     const wb = read([rich, minimalSystem()])
     expect(wb.SheetNames.slice(0, 12)).toEqual(TABS)

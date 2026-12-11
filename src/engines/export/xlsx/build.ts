@@ -243,5 +243,5 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   for (const [name, lines] of raw) {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lines.map((l) => [l])), name)
   }
-  return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as Uint8Array
+  return new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }))
 }
