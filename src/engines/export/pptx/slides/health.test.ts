@@ -42,6 +42,14 @@ describe('health slides', () => {
       expect(xml[3]).toContain(f.subject)
   })
 
+  it('titles read "host - X" like the value and capacity slides', async () => {
+    const sys = richSystem()
+    const host = sys.history.latest.identity.hostname
+    const xml = await build(sys)
+    for (const [i, title] of ['Replication', 'Errors and alerts', 'Hardware', 'Security', 'Points of attention'].entries())
+      expect(xml[i]).toContain(`${host} - ${title}`)
+  })
+
   it('colours an alert only when a finding flags it (INFO stays plain)', async () => {
     const sys = richSystem()
     const alert = (id: string, severity: string) => ({

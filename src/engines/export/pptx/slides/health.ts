@@ -35,7 +35,7 @@ function colorOf(sys: SystemDeckData, ruleIds: string[], subject: string): strin
 }
 
 export function addReplicationSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
-  const slide = addTitledSlide(pptx, `${ctx.t('health.replication.title')} - ${hostOf(sys)}`)
+  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${ctx.t('health.replication.title')}`)
   const repl = sys.analysis.facts.replication
   addTable(
     slide,
@@ -60,7 +60,7 @@ export function addReplicationSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: S
 export function addErrorsSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
   const { alerts, alertsHistory, stability: s } = sys.analysis.facts
-  const slide = addTitledSlide(pptx, `${t('health.errors.title')} - ${hostOf(sys)}`)
+  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.errors.title')}`)
   addTable(
     slide,
     cols(ctx, 'errors', ['id', 'severity', 'class', 'object', 'message']),
@@ -92,7 +92,7 @@ export function addErrorsSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideC
 export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
   const { enclosures, ports, diskStates: d, nvram } = sys.analysis.facts
-  const slide = addTitledSlide(pptx, `${t('health.hardware.title')} - ${hostOf(sys)}`)
+  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.hardware.title')}`)
   const encMax = 3
   // Sliced here (no addTable note) so the two tables' notes do not collide at the slide bottom.
   addTable(
@@ -139,7 +139,7 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
 export function addSecuritySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
   const { certificates, security: sec, ntp } = sys.analysis.facts
-  const slide = addTitledSlide(pptx, `${t('health.security.title')} - ${hostOf(sys)}`)
+  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.security.title')}`)
   addTable(
     slide,
     cols(ctx, 'security', ['kind', 'subject', 'validUntil']),
@@ -173,7 +173,7 @@ const CATEGORIES: FindingCategory[] = ['security', 'configuration', 'operations'
 
 export function addAttentionSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
-  const slide = addTitledSlide(pptx, `${t('health.attention.title')} - ${hostOf(sys)}`)
+  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.attention.title')}`)
   const findings: Finding[] = CATEGORIES.flatMap((c) =>
     sys.analysis.findings.filter((f) => f.category === c),
   )
