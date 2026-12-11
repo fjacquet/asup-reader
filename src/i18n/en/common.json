@@ -1,0 +1,6 @@
+{
+  "notAvailable": "n/a",
+  "truncated": "Truncated: {{shown}} of {{total}} rows, see Excel, sheet {{sheet}}",
+  "yes": "Yes",
+  "no": "No"
+}
