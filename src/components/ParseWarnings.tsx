@@ -1,0 +1,25 @@
+import { useT } from '@/hooks/useT'
+import type { DeckInput } from '@/types/deck'
+
+export function ParseWarnings({ deck }: { deck: DeckInput }) {
+  const t = useT()
+  const lines = [
+    ...deck.failedFiles.map((f) => `${f.file}: ${t(`ui.failedReason.${f.reason}`)}`),
+    ...deck.systems
+      .filter(({ history }) => history.latest.warnings.length > 0)
+      .map(({ history }) =>
+        t('ui.warnings.parse', {
+          host: history.latest.identity.hostname,
+          count: history.latest.warnings.length,
+        }),
+      ),
+  ]
+  if (lines.length === 0) return <p className="text-grey">{t('ui.warnings.none')}</p>
+  return (
+    <ul className="list-disc pl-5 text-sm">
+      {lines.map((l) => (
+        <li key={l}>{l}</li>
+      ))}
+    </ul>
+  )
+}
