@@ -47,6 +47,28 @@ describe('App', () => {
     expect(screen.getByText('Drop your ASUP files')).toBeInTheDocument()
   })
 
+  it('keeps one system and one point when the same file is dropped twice', async () => {
+    render(<App />)
+    await userEvent.upload(screen.getByTestId('drop-input'), fixture('asup-rich.txt'))
+    await screen.findAllByText('ddtest-0001-b')
+    await userEvent.upload(screen.getByTestId('drop-input'), fixture('asup-rich.txt'))
+    const { systems } = useAsupStore.getState().result ?? { systems: [] }
+    expect(systems).toHaveLength(1)
+    expect(systems[0]?.snapshots).toHaveLength(1)
+    expect(screen.getByText('TST00000000002').closest('tr')).toHaveTextContent(/TST00000000002\s*1/)
+    expect(screen.getAllByText('TST00000000002')).toHaveLength(1)
+  })
+
+  it('merges a distinct second file into the dashboard', async () => {
+    render(<App />)
+    await userEvent.upload(screen.getByTestId('drop-input'), fixture('asup-rich.txt'))
+    await screen.findAllByText('ddtest-0001-b')
+    await userEvent.upload(screen.getByTestId('drop-input'), fixture('asup-minimal.txt'))
+    expect((await screen.findAllByText('dd-test-a')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('ddtest-0001-b').length).toBeGreaterThan(0)
+    expect(useAsupStore.getState().result?.systems).toHaveLength(2)
+  })
+
   it('never calls fetch while ingesting and exporting', async () => {
     const f = vi.spyOn(globalThis, 'fetch')
     render(<App />)

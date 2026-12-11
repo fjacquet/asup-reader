@@ -1,4 +1,5 @@
-import { Component, type ReactNode, useEffect } from 'react'
+import { useEffect } from 'react'
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 import { Toaster } from 'sonner'
 import { Dashboard } from '@/components/Dashboard'
 import { DropZone } from '@/components/DropZone'
@@ -6,24 +7,14 @@ import { useIngest } from '@/hooks/useIngest'
 import { useT } from '@/hooks/useT'
 import { useAsupStore } from '@/store/asupStore'
 
-class ErrorBoundary extends Component<
-  { title: string; children: ReactNode },
-  { error: Error | null }
-> {
-  state: { error: Error | null } = { error: null }
-  static getDerivedStateFromError(error: Error) {
-    return { error }
-  }
-  render() {
-    const { error } = this.state
-    if (!error) return this.props.children
-    return (
-      <div role="alert" className="p-6">
-        <h2 className="font-semibold text-red">{this.props.title}</h2>
-        <p>{error.message}</p>
-      </div>
-    )
-  }
+function Fallback({ error }: FallbackProps) {
+  const t = useT()
+  return (
+    <div role="alert" className="p-6">
+      <h2 className="font-semibold text-red">{t('ui.error.title')}</h2>
+      <p>{error instanceof Error ? error.message : String(error)}</p>
+    </div>
+  )
 }
 
 function Shell() {
@@ -55,9 +46,8 @@ function Shell() {
 }
 
 export default function App() {
-  const t = useT()
   return (
-    <ErrorBoundary title={t('ui.error.title')}>
+    <ErrorBoundary FallbackComponent={Fallback}>
       <Shell />
       <Toaster richColors />
     </ErrorBoundary>
