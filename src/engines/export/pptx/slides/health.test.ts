@@ -46,7 +46,13 @@ describe('health slides', () => {
     const sys = richSystem()
     const host = sys.history.latest.identity.hostname
     const xml = await build(sys)
-    for (const [i, title] of ['Replication', 'Errors and alerts', 'Hardware', 'Security', 'Points of attention'].entries())
+    for (const [i, title] of [
+      'Replication',
+      'Errors and alerts',
+      'Hardware',
+      'Security',
+      'Points of attention',
+    ].entries())
       expect(xml[i]).toContain(`${host} - ${title}`)
   })
 
@@ -72,6 +78,23 @@ describe('health slides', () => {
     const xml = (await build(custom))[1] ?? ''
     expect(xml.split(LEVEL_COLOR.orange)).toHaveLength(2)
     expect(xml).not.toContain(LEVEL_COLOR.red)
+  })
+
+  it('colours a flagged port with its finding level, not a fixed orange', async () => {
+    const sys = richSystem()
+    const ports = [{ name: 'eth0', speed: '10G', linkUp: false, mtu: 1500 }]
+    const finding = { ruleId: 'network.linkDown', level: 'red', subject: 'eth0', value: 'down' }
+    const custom = {
+      ...sys,
+      analysis: {
+        ...sys.analysis,
+        facts: { ...sys.analysis.facts, ports },
+        findings: [{ ...sys.analysis.findings[0], ...finding } as Finding],
+      },
+    }
+    const xml = (await build(custom))[2] ?? ''
+    expect(xml).toContain(LEVEL_COLOR.red)
+    expect(xml).not.toContain(LEVEL_COLOR.orange)
   })
 
   it('caps alerts at 6 and attention at 6 rows', async () => {

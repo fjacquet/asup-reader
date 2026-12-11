@@ -131,7 +131,7 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
       y: 3.9,
       maxRows: 6,
       note: note(ctx, 'Ports'),
-      colors: ports.map((p) => (colorOf(sys, flagged, p.name) ? LEVEL_COLOR.orange : undefined)),
+      colors: ports.map((p) => colorOf(sys, flagged, p.name)),
     },
   )
 }
