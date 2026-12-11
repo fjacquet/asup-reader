@@ -10,6 +10,11 @@ Excel workbook. 100% client-side: no network call ever carries ASUP content. Mod
 - `npm run test:run` — Vitest once; `npm test` watch; `npm run test:coverage` (gate 75%)
 - `npm run dump -- <file>` — CLI (`src/cli/dump.ts`)
 
+## Dependencies
+
+Up-to-date packages only. Before every PR: `npm outdated` must be empty (bump everything, then
+typecheck + lint + tests) and `npm audit` clean.
+
 ## Private data rule
 
 `private/` holds real customer ASUPs. It is git-ignored: never read it into docs, never commit,
