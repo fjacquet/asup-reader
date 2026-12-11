@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { planAnnex } from '../annex'
+import { worstLevel } from '../pptx/primitives'
 
 type Cell = string | number | boolean | undefined
 type Rows = Cell[][]
@@ -18,6 +19,9 @@ const COLUMNS: Record<string, string[]> = {
     'usedGiB',
     'usedPct',
     'findings',
+    'uptime',
+    'totalFactor',
+    'status',
   ],
   Alerts: ['system', 'scope', 'id', 'postTime', 'severity', 'class', 'object', 'message', 'code'],
   Disks: [
@@ -226,6 +230,9 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         f.capacity?.usedGiB,
         f.capacity?.usedPct,
         analysis.findings.length,
+        identity.uptime,
+        f.compression?.totalFactor,
+        worstLevel(analysis.findings),
       ],
     ]
     for (const [tab, rows] of Object.entries({

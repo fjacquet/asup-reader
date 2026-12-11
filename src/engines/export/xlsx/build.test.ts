@@ -64,6 +64,16 @@ describe('buildWorkbook', () => {
     expect(rows.some((r) => r[i] === m?.comp7d?.totalFactor)).toBe(true)
   })
 
+  it('Systems tab carries uptime, total factor and status', () => {
+    const t = createT('en')
+    const rows = aoa(read([rich]), 'Systems')
+    for (const k of ['uptime', 'totalFactor', 'status']) expect(rows[0]).toContain(t(`xlsx.${k}`))
+    const col = (k: string) => rows[1]?.[rows[0]?.indexOf(t(`xlsx.${k}`)) ?? -1]
+    expect(col('uptime')).toBe(rich.history.latest.identity.uptime)
+    expect(col('totalFactor')).toBe(rich.analysis.facts.compression?.totalFactor)
+    expect(['ok', 'orange', 'red']).toContain(col('status'))
+  })
+
   it('writes non-fitting annex sections as raw tabs', () => {
     const wb = read([rich])
     for (const e of planAnnex(rich.history.latest, 0).filter((x) => !x.fits)) {

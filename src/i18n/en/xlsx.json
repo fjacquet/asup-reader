@@ -78,5 +78,7 @@
   "rule": "Rule",
   "value": "Value",
   "source": "Source",
-  "factor7d": "7-day total factor"
+  "factor7d": "7-day total factor",
+  "uptime": "Uptime",
+  "totalFactor": "Total reduction factor"
 }
