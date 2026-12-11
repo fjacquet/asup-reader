@@ -33,7 +33,7 @@ export function AttentionSummary({ deck }: { deck: DeckInput }) {
                   data-level={f.level}
                   className={`rounded px-2 py-0.5 text-xs text-white ${f.level === 'red' ? 'bg-red' : 'bg-orange'}`}
                 >
-                  {f.level}
+                  {t(`health.level.${f.level}`)}
                 </span>
               </td>
               <td className="px-2 py-1">{t(`rules.${f.ruleId}.label`)}</td>

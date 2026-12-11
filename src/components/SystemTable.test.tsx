@@ -16,5 +16,10 @@ it('shows hostname and snapshot count', () => {
   render(<SystemTable deck={deck} />)
   const host = deck.systems[0]?.history.latest.identity.hostname ?? ''
   expect(screen.getByText(host)).toBeInTheDocument()
-  expect(screen.getAllByRole('cell')[4]).toHaveTextContent('1')
+  const cells = screen.getAllByRole('cell')
+  const fs = deck.systems[0]?.analysis.findings ?? []
+  expect(cells[4]).toHaveTextContent('1')
+  expect(cells[5]?.textContent).toMatch(/^\d{4}-\d{2}-\d{2} → \d{4}-\d{2}-\d{2}$/)
+  expect(cells[6]).toHaveTextContent(String(fs.filter((f) => f.level === 'red').length))
+  expect(cells[7]).toHaveTextContent(String(fs.filter((f) => f.level === 'orange').length))
 })

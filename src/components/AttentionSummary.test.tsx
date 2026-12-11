@@ -15,14 +15,36 @@ const deck = () => {
   )
 }
 
-it('lists every finding, red first', () => {
+it('lists every finding, red first, with translated level', () => {
+  const d = deck()
+  const base = {
+    ruleId: 'x',
+    category: 'security',
+    focus: 'f',
+    subject: 's',
+    value: 'v',
+    source: '',
+  } as const
+  const sys = d.systems[0]
+  if (!sys) throw new Error('no system')
+  sys.analysis.findings = [
+    { ...base, level: 'orange' },
+    { ...base, level: 'red' },
+  ]
+  render(<AttentionSummary deck={d} />)
+  const rows = screen.getAllByRole('row').slice(1)
+  expect(rows).toHaveLength(2)
+  expect(rows[0]?.querySelector('[data-level]')?.getAttribute('data-level')).toBe('red')
+  expect(rows[0]).toHaveTextContent('Critical')
+  expect(rows[1]).toHaveTextContent('Warning')
+  expect(screen.queryByText('red')).toBeNull()
+})
+
+it('has one row per fixture finding', () => {
   const d = deck()
   const all = d.systems.flatMap((s) => s.analysis.findings)
   render(<AttentionSummary deck={d} />)
-  const rows = screen.getAllByRole('row').slice(1)
-  expect(rows).toHaveLength(all.length)
-  if (all.some((f) => f.level === 'red'))
-    expect(rows[0]?.querySelector('[data-level]')?.getAttribute('data-level')).toBe('red')
+  expect(screen.queryAllByRole('row').length - 1).toBe(all.length)
 })
 
 it('shows the empty message', () => {
