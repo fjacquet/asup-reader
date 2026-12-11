@@ -60,6 +60,7 @@ const COLUMNS: Record<string, string[]> = {
     'retentionLock',
     'snapshots',
     'snapshotsNotExpired',
+    'factor7d',
   ],
   'Capacity history': [
     'system',
@@ -168,6 +169,7 @@ function tabRows(
       m.retentionLock,
       m.snapshots?.total,
       m.snapshots?.notExpired,
+      m.comp7d?.totalFactor,
     ]),
     'Capacity history': [
       ...f.consumptionDaily.map(cap('daily')),

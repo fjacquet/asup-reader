@@ -77,5 +77,6 @@
   "focus": "Focus",
   "rule": "Rule",
   "value": "Value",
-  "source": "Source"
+  "source": "Source",
+  "factor7d": "7-day total factor"
 }

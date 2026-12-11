@@ -56,6 +56,14 @@ describe('buildWorkbook', () => {
     }
   })
 
+  it('MTrees tab carries the 7-day factor', () => {
+    const rows = aoa(read([rich]), 'MTrees')
+    expect(rows[0]).toContain(createT('en')('xlsx.factor7d'))
+    const i = rows[0]?.indexOf(createT('en')('xlsx.factor7d')) ?? -1
+    const m = rich.analysis.facts.mtrees.find((x) => x.comp7d?.totalFactor !== undefined)
+    expect(rows.some((r) => r[i] === m?.comp7d?.totalFactor)).toBe(true)
+  })
+
   it('writes non-fitting annex sections as raw tabs', () => {
     const wb = read([rich])
     for (const e of planAnnex(rich.history.latest, 0).filter((x) => !x.fits)) {
