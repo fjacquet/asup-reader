@@ -15,6 +15,9 @@ export const THEME = {
   teal: '02889C',
 } as const
 
+/** Light tint of `THEME.ice` for zebra table rows. */
+export const ZEBRA = 'EEF2FB'
+
 /** PowerPoint widescreen layout: 13.333 x 7.5 inches. */
 export const SLIDE_W = 13.333
 export const SLIDE_H = 7.5

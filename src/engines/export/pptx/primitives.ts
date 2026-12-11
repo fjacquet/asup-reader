@@ -1,6 +1,6 @@
 import type PptxGenJS from 'pptxgenjs'
 import type { Finding, FindingLevel } from '@/types/facts'
-import { FONT, SLIDE_H, SLIDE_W, THEME } from './theme'
+import { FONT, SLIDE_H, SLIDE_W, THEME, ZEBRA } from './theme'
 
 export const TABLE_MAX_ROWS = 12
 /** Long cells are cut so a row stays at about 3 lines; the workbook holds the full text. */
@@ -43,12 +43,19 @@ export function addTable(
     maxRows: number
     note: (shown: number, total: number) => string
     colors?: (string | undefined)[]
+    x?: number
+    w?: number
+    fontSize?: number
+    zebra?: boolean
+    noteY?: number
   },
 ): void {
   const shown = rows.slice(0, opts.maxRows)
+  const x = opts.x ?? 0.5
+  const w = opts.w ?? SLIDE_W - 1
   const cell = (text: string, o: PptxGenJS.TableCellProps = {}): PptxGenJS.TableCell => ({
     text: clip(text),
-    options: { fontFace: FONT, fontSize: 11, color: THEME.darkText, ...o },
+    options: { fontFace: FONT, fontSize: opts.fontSize ?? 11, color: THEME.darkText, ...o },
   })
   const header = columns.map((c) =>
     cell(c, { bold: true, color: THEME.white, fill: { color: THEME.navy } }),
@@ -56,12 +63,12 @@ export function addTable(
   const body = shown.map((r, i) =>
     r.map((c, j) => {
       const fill = j === 0 ? opts.colors?.[i] : undefined
-      return cell(c, fill ? { fill: { color: fill }, color: THEME.white, bold: true } : {})
+      if (fill) return cell(c, { fill: { color: fill }, color: THEME.white, bold: true })
+      return cell(c, (opts.zebra ?? true) && i % 2 === 1 ? { fill: { color: ZEBRA } } : {})
     }),
   )
-  const w = SLIDE_W - 1
   slide.addTable([header, ...body], {
-    x: 0.5,
+    x,
     y: opts.y,
     w,
     colW: columns.map(() => w / columns.length),
@@ -69,8 +76,8 @@ export function addTable(
   })
   if (rows.length > shown.length)
     slide.addText(opts.note(shown.length, rows.length), {
-      x: 0.5,
-      y: SLIDE_H - 0.6,
+      x,
+      y: opts.noteY ?? SLIDE_H - 0.6,
       w,
       h: 0.4,
       fontFace: FONT,

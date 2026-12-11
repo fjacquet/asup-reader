@@ -1,0 +1,71 @@
+{
+  "status": {
+    "ok": "OK",
+    "orange": "Attention",
+    "red": "Critique",
+    "unknown": "n/d"
+  },
+  "summary": {
+    "title": "{{host}} — {{status}}",
+    "subtitle": "{{model}} · DD OS {{ddos}} · ASUP {{date}}",
+    "tile": {
+      "capacity": "Capacité",
+      "compression": "Compression",
+      "alerts": "Alertes",
+      "hardware": "Matériel",
+      "replication": "Réplication",
+      "security": "Sécurité"
+    },
+    "value": {
+      "alerts": "{{red}} / {{orange}}",
+      "disks": "{{failed}} / {{total}}",
+      "contexts": "{{error}} / {{total}}",
+      "locks": "{{locked}} / {{total}}"
+    },
+    "noneConfigured": "aucune configurée",
+    "fullBy": "{{date}}",
+    "topFindings": "Constats prioritaires",
+    "noFindings": "Aucun constat",
+    "encryption": "{{state}}"
+  },
+  "title": {
+    "identity": "{{model}}, DD OS {{ddos}}",
+    "value": "{{factor}}",
+    "mtree": "{{count}} MTrees, {{flagged}}",
+    "cyber": "{{locked}} / {{total}} verrouillés",
+    "capacityNow": "{{pct}} utilisé",
+    "trendFull": "plein estimé {{date}}",
+    "trendNone": "historique insuffisant",
+    "perf": "pic {{peak}}",
+    "diskPerf": "max {{max}}",
+    "replication": "{{ok}} / {{total}} contextes sains",
+    "errors": "{{count}} erreur(s)",
+    "hardware": "{{failed}} disque(s) en panne / {{total}}",
+    "security": "{{count}} point(s) à traiter",
+    "attention": "{{red}} rouge(s), {{orange}} orange(s)"
+  },
+  "chart": {
+    "locked": "Verrouillé",
+    "unlocked": "Non verrouillé",
+    "used": "Utilisé",
+    "cleanable": "Récupérable",
+    "free": "Libre",
+    "inUse": "En service",
+    "spare": "Spare",
+    "failed": "En panne",
+    "latency": "Latence (ms)",
+    "thresholdOrange": "Seuil orange",
+    "thresholdRed": "Seuil rouge"
+  },
+  "perf": {
+    "metric": "Métrique",
+    "peak": "Pic",
+    "average": "Moyenne",
+    "read": "Lecture",
+    "write": "Écriture",
+    "ops": "Opérations"
+  },
+  "badge": {
+    "sheet": "Suite dans l'onglet Excel « {{sheet}} »"
+  }
+}

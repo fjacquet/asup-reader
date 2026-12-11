@@ -18,4 +18,8 @@ describe('i18n', () => {
     expect(s).toContain('40')
     expect(s).toContain('S1 X')
   })
+  it('has deck keys', () => {
+    expect(createT('fr')('deck.title.capacityNow', { pct: '78 %' })).toContain('78 %')
+    expect(createT('en')('deck.badge.sheet', { sheet: 'S1 X' })).toContain('S1 X')
+  })
 })

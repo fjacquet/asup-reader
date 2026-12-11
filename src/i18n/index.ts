@@ -3,6 +3,7 @@ import type { Lang, Translate } from '@/types/deck'
 import enAnnex from './en/annex.json'
 import enCapacity from './en/capacity.json'
 import enCommon from './en/common.json'
+import enDeck from './en/deck.json'
 import enFleet from './en/fleet.json'
 import enHealth from './en/health.json'
 import enRules from './en/rules.json'
@@ -12,6 +13,7 @@ import enXlsx from './en/xlsx.json'
 import frAnnex from './fr/annex.json'
 import frCapacity from './fr/capacity.json'
 import frCommon from './fr/common.json'
+import frDeck from './fr/deck.json'
 import frFleet from './fr/fleet.json'
 import frHealth from './fr/health.json'
 import frRules from './fr/rules.json'
@@ -24,6 +26,7 @@ export const resources = {
   fr: {
     translation: {
       common: frCommon,
+      deck: frDeck,
       fleet: frFleet,
       value: frValue,
       capacity: frCapacity,
@@ -37,6 +40,7 @@ export const resources = {
   en: {
     translation: {
       common: enCommon,
+      deck: enDeck,
       fleet: enFleet,
       value: enValue,
       capacity: enCapacity,

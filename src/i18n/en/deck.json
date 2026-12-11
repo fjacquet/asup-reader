@@ -1,0 +1,71 @@
+{
+  "status": {
+    "ok": "OK",
+    "orange": "Warning",
+    "red": "Critical",
+    "unknown": "n/a"
+  },
+  "summary": {
+    "title": "{{host}} — {{status}}",
+    "subtitle": "{{model}} · DD OS {{ddos}} · ASUP {{date}}",
+    "tile": {
+      "capacity": "Capacity",
+      "compression": "Compression",
+      "alerts": "Alerts",
+      "hardware": "Hardware",
+      "replication": "Replication",
+      "security": "Security"
+    },
+    "value": {
+      "alerts": "{{red}} / {{orange}}",
+      "disks": "{{failed}} / {{total}}",
+      "contexts": "{{error}} / {{total}}",
+      "locks": "{{locked}} / {{total}}"
+    },
+    "noneConfigured": "none configured",
+    "fullBy": "{{date}}",
+    "topFindings": "Top findings",
+    "noFindings": "No findings",
+    "encryption": "{{state}}"
+  },
+  "title": {
+    "identity": "{{model}}, DD OS {{ddos}}",
+    "value": "{{factor}}",
+    "mtree": "{{count}} MTrees, {{flagged}}",
+    "cyber": "{{locked}} / {{total}} locked",
+    "capacityNow": "{{pct}} used",
+    "trendFull": "estimated full {{date}}",
+    "trendNone": "not enough history",
+    "perf": "peak {{peak}}",
+    "diskPerf": "max {{max}}",
+    "replication": "{{ok}} / {{total}} contexts healthy",
+    "errors": "{{count}} error(s)",
+    "hardware": "{{failed}} failed disk(s) / {{total}}",
+    "security": "{{count}} item(s) to address",
+    "attention": "{{red}} red, {{orange}} orange"
+  },
+  "chart": {
+    "locked": "Locked",
+    "unlocked": "Unlocked",
+    "used": "Used",
+    "cleanable": "Cleanable",
+    "free": "Free",
+    "inUse": "In use",
+    "spare": "Spare",
+    "failed": "Failed",
+    "latency": "Latency (ms)",
+    "thresholdOrange": "Orange threshold",
+    "thresholdRed": "Red threshold"
+  },
+  "perf": {
+    "metric": "Metric",
+    "peak": "Peak",
+    "average": "Average",
+    "read": "Read",
+    "write": "Write",
+    "ops": "Operations"
+  },
+  "badge": {
+    "sheet": "Continued in Excel tab “{{sheet}}”"
+  }
+}
