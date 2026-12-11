@@ -15,7 +15,6 @@
   "date90": "90 % atteint le : {{date}}",
   "dateFull": "Plein le : {{date}}",
   "historyNote": "Historique complet : voir Excel, feuille {{sheet}}",
-  "historySheet": "Capacity history",
   "perfTitle": "{{host}} - Performance",
   "readMBs": "Lecture (Mo/s)",
   "writeMBs": "Écriture (Mo/s)",
@@ -25,6 +24,5 @@
   "colDisk": "Disque",
   "colType": "Type",
   "colLatency": "Latence (ms)",
-  "colBusy": "Occupation %",
-  "disksSheet": "Disks"
+  "colBusy": "Occupation %"
 }

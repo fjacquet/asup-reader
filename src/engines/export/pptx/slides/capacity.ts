@@ -98,7 +98,7 @@ export function addCapacityTrendSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx:
     projection.dateFull && t('capacity.dateFull', { date: fmt.date(projection.dateFull) }),
   ].filter((l): l is string => !!l)
   text(slide, lines.join('   |   '), 5.9, { fontSize: 13 })
-  text(slide, t('capacity.historyNote', { sheet: t('capacity.historySheet') }), 6.5, {
+  text(slide, t('capacity.historyNote', { sheet: 'Capacity history' }), 6.5, {
     fontSize: 11,
     italic: true,
     color: THEME.grey,
@@ -157,8 +157,7 @@ export function addDiskPerfSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
     {
       y: 1.3,
       maxRows: Math.min(TOP_DISKS, TABLE_MAX_ROWS),
-      note: (shown, total) =>
-        t('common.truncated', { shown, total, sheet: t('capacity.disksSheet') }),
+      note: (shown, total) => t('common.truncated', { shown, total, sheet: 'Disks' }),
     },
   )
 }
