@@ -76,13 +76,16 @@ describe('buildWorkbook', () => {
   })
 
   it('Failed files tab lists every failed file', () => {
-    const failedFiles = Array.from({ length: 10 }, (_, i) => ({ file: `bad${i}.txt`, reason: 'r' }))
+    const failedFiles = Array.from({ length: 10 }, (_, i) => ({
+      file: `bad${i}.txt`,
+      reason: 'not-asup' as const,
+    }))
     const wb = XLSX.read(buildWorkbook({ ...input([rich]), failedFiles }, createT('en')), {
       type: 'array',
     })
     const rows = aoa(wb, 'Failed files')
     expect(rows).toHaveLength(11)
-    expect(rows[10]).toEqual(['bad9.txt', 'r'])
+    expect(rows[10]).toEqual(['bad9.txt', 'not-asup'])
   })
 
   it('writes non-fitting annex sections as raw tabs', () => {

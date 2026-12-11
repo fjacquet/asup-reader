@@ -42,9 +42,12 @@ describe('fleet slides', () => {
     expect(xml[1]).toContain(`<a:srgbClr val="${color}"/>`)
   })
   it('caps the failed-files footer and cites the Failed files tab', async () => {
-    const failedFiles = Array.from({ length: 10 }, (_, i) => ({ file: `bad${i}.txt`, reason: 'r' }))
+    const failedFiles = Array.from({ length: 10 }, (_, i) => ({
+      file: `bad${i}.txt`,
+      reason: 'not-asup' as const,
+    }))
     const xml = (await build(input({ failedFiles })))[1] ?? ''
-    expect(xml).toContain('bad0.txt: r')
+    expect(xml).toContain('bad0.txt: not-asup')
     expect(xml).not.toContain('bad9.txt')
     expect(xml).toContain('Truncated: 3 of 10')
     expect(xml).toContain('sheet Failed files')
