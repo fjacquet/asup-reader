@@ -6,7 +6,6 @@
   "overviewTitle": "Fleet overview",
   "attentionTitle": "Attention summary",
   "failedFiles": "Files not analysed",
-  "sheet": "Fleet",
   "col": {
     "status": "Status",
     "hostname": "Hostname",

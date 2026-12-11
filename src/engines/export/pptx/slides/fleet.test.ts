@@ -44,4 +44,9 @@ describe('fleet slides', () => {
   it('does not throw on a minimal-only fleet without failures', async () => {
     expect(await build(input({ systems: [minimal], failedFiles: [] }))).toHaveLength(3)
   })
+  it('truncation notes cite the Systems and Attention tabs', async () => {
+    const xml = await build(input({ systems: Array.from({ length: 13 }, () => minimal) }))
+    expect(xml[1]).toContain('sheet Systems')
+    expect(xml[2]).toContain('sheet Attention')
+  })
 })

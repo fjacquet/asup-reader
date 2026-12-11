@@ -6,7 +6,6 @@
   "overviewTitle": "Vue d'ensemble du parc",
   "attentionTitle": "Synthèse des points d'attention",
   "failedFiles": "Fichiers non analysés",
-  "sheet": "Fleet",
   "col": {
     "status": "Statut",
     "hostname": "Nom d'hôte",

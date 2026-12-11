@@ -57,7 +57,7 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
     {
       y: 1.3,
       maxRows: TABLE_MAX_ROWS,
-      note: (shown, total) => t('common.truncated', { shown, total, sheet: t('fleet.sheet') }),
+      note: (shown, total) => t('common.truncated', { shown, total, sheet: 'Systems' }),
       colors: levels.map((l) => LEVEL_COLOR[l]),
     },
   )
@@ -91,7 +91,7 @@ export function addFleetAttention(pptx: PptxGenJS, input: DeckInput, ctx: SlideC
     {
       y: 1.3,
       maxRows: TABLE_MAX_ROWS,
-      note: (shown, total) => t('common.truncated', { shown, total, sheet: t('fleet.sheet') }),
+      note: (shown, total) => t('common.truncated', { shown, total, sheet: 'Attention' }),
     },
   )
 }
