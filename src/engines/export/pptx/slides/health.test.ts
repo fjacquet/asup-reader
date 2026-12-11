@@ -2,6 +2,8 @@ import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { minimalSystem, richSystem, slideXml, testCtx } from '@/test/deck'
 import type { SystemDeckData } from '@/types/deck'
+import type { Finding } from '@/types/facts'
+import { LEVEL_COLOR } from '../theme'
 import {
   addAttentionSlide,
   addErrorsSlide,
@@ -37,6 +39,30 @@ describe('health slides', () => {
     else for (const f of findings) expect(att).toContain(f.value.replace(/&/g, '&amp;'))
     for (const f of findings.filter((x) => x.ruleId === 'security.certificate'))
       expect(xml[3]).toContain(f.subject)
+  })
+
+  it('colours an alert only when a finding flags it (INFO stays plain)', async () => {
+    const sys = richSystem()
+    const alert = (id: string, severity: string) => ({
+      id,
+      severity,
+      postTime: '',
+      class: 'c',
+      object: 'o',
+      message: 'm',
+    })
+    const finding = { ruleId: 'alerts.active', level: 'orange', subject: 'W1', value: 'm' }
+    const custom = {
+      ...sys,
+      analysis: {
+        ...sys.analysis,
+        facts: { ...sys.analysis.facts, alerts: [alert('I1', 'INFO'), alert('W1', 'WARNING')] },
+        findings: [{ ...sys.analysis.findings[0], ...finding } as Finding],
+      },
+    }
+    const xml = (await build(custom))[1] ?? ''
+    expect(xml.split(LEVEL_COLOR.orange)).toHaveLength(2)
+    expect(xml).not.toContain(LEVEL_COLOR.red)
   })
 
   it('does not throw on the minimal system', async () => {

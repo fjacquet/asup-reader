@@ -1,4 +1,4 @@
-import { RULES, THRESHOLDS } from '@engines/findings/rules'
+import { RULES } from '@engines/findings/rules'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding, FindingCategory } from '@/types/facts'
@@ -61,8 +61,6 @@ export function addErrorsSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideC
   const { t } = ctx
   const { alerts, alertsHistory, stability: s } = sys.analysis.facts
   const slide = addTitledSlide(pptx, `${t('health.errors.title')} - ${hostOf(sys)}`)
-  const red = (sev: string) =>
-    (THRESHOLDS.redAlertSeverities as readonly string[]).includes(sev.toUpperCase())
   addTable(
     slide,
     cols(ctx, 'errors', ['id', 'severity', 'class', 'object', 'message']),
@@ -71,7 +69,7 @@ export function addErrorsSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideC
       y: 1.3,
       maxRows: TABLE_MAX_ROWS,
       note: note(ctx, 'Alerts'),
-      colors: alerts.map((a) => (red(a.severity) ? LEVEL_COLOR.red : LEVEL_COLOR.orange)),
+      colors: alerts.map((a) => colorOf(sys, ['alerts.active'], a.id)),
     },
   )
   lines(
