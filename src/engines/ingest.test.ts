@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import type { SystemHistory } from '../types/asup'
 import { ingestAsups } from './ingest'
 
 const base = readFileSync('src/test/fixtures/asup-minimal.txt', 'utf8')
@@ -23,13 +24,13 @@ describe('ingestAsups', () => {
   it('dedupes the same ASUP dropped twice', () => {
     const r = ingestAsups([file('a.txt', base), file('a2.txt', base)])
     expect(r.systems).toHaveLength(1)
-    expect(r.systems[0].snapshots).toHaveLength(1)
+    expect(r.systems[0]?.snapshots).toHaveLength(1)
   })
 
   it('dedupes an ASUP present loose and inside a zip', () => {
     const zip = zipSync({ 'a.txt': strToU8(base) })
     const r = ingestAsups([file('a.txt', base), { name: 'x.zip', bytes: zip }])
-    expect(r.systems[0].snapshots).toHaveLength(1)
+    expect(r.systems[0]?.snapshots).toHaveLength(1)
   })
 
   it('sorts snapshots and picks latest', () => {
@@ -37,8 +38,8 @@ describe('ingestAsups', () => {
       file('n.txt', base),
       file('o.txt', variant('TST0000000001', 'dd-test-a', 1796000000)),
     ])
-    const s = r.systems[0]
-    expect(s.snapshots[0].identity.generatedEpoch).toBe(1796000000)
+    const s = r.systems[0] as SystemHistory
+    expect(s.snapshots[0]?.identity.generatedEpoch).toBe(1796000000)
     expect(s.latest.identity.generatedEpoch).toBe(1796967999)
   })
 

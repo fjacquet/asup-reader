@@ -26,17 +26,25 @@ export function ingestAsups(files: { name: string; bytes: Uint8Array }[]): Inges
         if (!group.has(snap.identity.generatedEpoch)) group.set(snap.identity.generatedEpoch, snap)
         bySerial.set(snap.identity.serial, group)
       } catch (e) {
-        if (!(e instanceof AsupParseError)) throw e
-        failedFiles.push({ file: d.name, reason: e.reason })
+        failedFiles.push(
+          e instanceof AsupParseError
+            ? { file: d.name, reason: e.reason }
+            : {
+                file: d.name,
+                reason: 'unreadable',
+                detail: e instanceof Error ? e.message : String(e),
+              },
+        )
       }
     }
   }
 
-  const systems = [...bySerial].map(([serial, g]) => {
+  const systems = [...bySerial].flatMap(([serial, g]) => {
     const snapshots = [...g.values()].sort(
       (a, b) => a.identity.generatedEpoch - b.identity.generatedEpoch,
     )
-    return { serial, snapshots, latest: snapshots[snapshots.length - 1] }
+    const latest = snapshots.at(-1)
+    return latest ? [{ serial, snapshots, latest }] : []
   })
   systems.sort((a, b) => a.latest.identity.hostname.localeCompare(b.latest.identity.hostname))
   return { systems, failedFiles }
