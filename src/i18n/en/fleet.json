@@ -1,1 +1,27 @@
-{}
+{
+  "titleSlide": "ASUP analysis",
+  "subtitle": "{{customer}} - {{date}}",
+  "systems": "{{count}} system(s)",
+  "period": "Period: {{from}} to {{to}}",
+  "overviewTitle": "Fleet overview",
+  "attentionTitle": "Attention summary",
+  "failedFiles": "Files not analysed",
+  "sheet": "Fleet",
+  "col": {
+    "status": "Status",
+    "hostname": "Hostname",
+    "model": "Model",
+    "ddos": "DD OS",
+    "uptime": "Uptime",
+    "used": "Used",
+    "factor": "Total factor",
+    "alerts": "Active alerts",
+    "red": "Red findings",
+    "orange": "Orange findings"
+  },
+  "level": {
+    "ok": "OK",
+    "orange": "Warning",
+    "red": "Critical"
+  }
+}
