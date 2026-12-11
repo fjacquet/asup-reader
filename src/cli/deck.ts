@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve } from 'node:path'
-import { analyzeSystem } from '@engines/analyze'
+import { assembleDeckInput } from '@engines/assemble'
 import { buildDeck } from '@engines/export/pptx/build'
 import { buildWorkbook } from '@engines/export/xlsx/build'
 import { ingestAsups } from '@engines/ingest'
@@ -85,17 +85,7 @@ export async function runCli(argv: string[]): Promise<number> {
     }
     if (result.systems.length === 0) return 1
     const now = new Date()
-    const input = {
-      systems: result.systems.map((history) => ({
-        history,
-        analysis: analyzeSystem(history, now),
-      })),
-      failedFiles: result.failedFiles,
-      customer,
-      lang: lang as Lang,
-      annex,
-      now,
-    }
+    const input = assembleDeckInput(result, { customer, lang: lang as Lang, annex }, now)
     const t = createT(input.lang)
     await writeFile(out, new Uint8Array(await buildDeck(input, t)))
     if (!quiet) process.stdout.write(`${out}\n`)
