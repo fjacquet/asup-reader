@@ -1,4 +1,4 @@
-import { planAnnex } from '@engines/export/annex'
+import { ANNEX, planAnnex } from '@engines/export/annex'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import type { SystemDeckData } from '@/types/deck'
@@ -46,11 +46,39 @@ describe('addAnnexSlides', () => {
     const xml = await render(sys)
     expect(plan[i]?.sheet).toBeDefined()
     expect(xml[i]).toContain(plan[i]?.sheet)
-    expect(xml[i]).toContain('big-line-5')
-    expect(xml[i]).not.toContain('big-line-6<')
+    expect(xml[i]).toContain('>big-line-5<')
+    expect(xml[i]).not.toContain('>big-line-6<')
   })
-  it('shows noWarnings and does not throw on a minimal system', async () => {
-    const xml = await render(minimalSystem())
-    expect(xml.length).toBeGreaterThan(0)
+  it('shows noWarnings on a single warnings slide when there are none', async () => {
+    const sys = minimalSystem()
+    const latest = { ...sys.history.latest, warnings: [] }
+    const xml = await render({ ...sys, history: { ...sys.history, latest } })
+    const title = testCtx().t('annex.warningsTitle')
+    const warn = xml.filter((x) => x.includes(title))
+    expect(warn).toHaveLength(1)
+    expect(warn[0]).toContain(testCtx().t('annex.noWarnings'))
+  })
+  it('paginates 30 warnings over 3 slides, none dropped', async () => {
+    const sys = richSystem()
+    const warnings = Array.from({ length: 30 }, (_, i) => ({ message: `warn-${i + 1}` }))
+    const latest = { ...sys.history.latest, warnings }
+    const xml = await render({ ...sys, history: { ...sys.history, latest } })
+    const warn = xml.filter((x) => x.includes(testCtx().t('annex.warningsTitle')))
+    expect(warn).toHaveLength(3)
+    for (let i = 1; i <= 30; i++) expect(warn.join('')).toContain(`>warn-${i}<`)
+  })
+  it('uses the line-based cut note for a section cut only by long lines', async () => {
+    const sys = richSystem()
+    const long = 'x'.repeat(ANNEX.maxCols + 40)
+    const latest = {
+      ...sys.history.latest,
+      sections: [{ name: 'WIDE', startLine: 0, subsections: [], lines: ['a', long, 'b'] }],
+    }
+    const s = { ...sys, history: { ...sys.history, latest } }
+    const xml = await render(s)
+    const sheet = planAnnex(latest, 0)[0]?.sheet ?? ''
+    expect(xml[0]).toContain(`3 of 3 lines shown, lines cut at ${ANNEX.maxCols} characters`)
+    expect(xml[0]).toContain(sheet)
+    expect(xml[0]).not.toContain('x'.repeat(ANNEX.maxCols + 1))
   })
 })

@@ -2,5 +2,6 @@
   "title": "Annexe — {{section}}",
   "warningsTitle": "Avertissements d'analyse",
   "noWarnings": "Aucun avertissement d'analyse",
-  "failedFiles": "Fichiers illisibles"
+  "failedFiles": "Fichiers illisibles",
+  "cut": "{{shown}} sur {{total}} lignes affichées, lignes coupées à {{cols}} caractères — texte complet dans l'onglet Excel « {{sheet}} »"
 }

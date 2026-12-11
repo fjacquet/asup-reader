@@ -1,7 +1,7 @@
 import { ANNEX, planAnnex } from '@engines/export/annex'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
-import { addTitledSlide } from '../primitives'
+import { addTitledSlide, TABLE_MAX_ROWS } from '../primitives'
 import { MONO, SLIDE_H, SLIDE_W, THEME } from '../theme'
 
 function addMono(slide: PptxGenJS.Slide, lines: string[]): void {
@@ -33,15 +33,21 @@ export function addAnnexSlides(
       addMono(slide, [
         ...shown,
         '',
-        t('common.truncated', { shown: shown.length, total: e.lines.length, sheet: e.sheet ?? '' }),
+        t('annex.cut', {
+          shown: shown.length,
+          total: e.lines.length,
+          cols: ANNEX.maxCols,
+          sheet: e.sheet ?? '',
+        }),
       ])
     }
   }
-  const slide = addTitledSlide(pptx, t('annex.warningsTitle'), identity.hostname)
-  addMono(
-    slide,
+  const lines =
     warnings.length > 0
       ? warnings.map((w) => (w.section ? `${w.section}: ${w.message}` : w.message))
-      : [t('annex.noWarnings')],
-  )
+      : [t('annex.noWarnings')]
+  for (let i = 0; i < lines.length; i += TABLE_MAX_ROWS) {
+    const slide = addTitledSlide(pptx, t('annex.warningsTitle'), identity.hostname)
+    addMono(slide, lines.slice(i, i + TABLE_MAX_ROWS))
+  }
 }

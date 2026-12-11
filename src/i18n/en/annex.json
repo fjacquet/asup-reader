@@ -2,5 +2,6 @@
   "title": "Annex — {{section}}",
   "warningsTitle": "Parser warnings",
   "noWarnings": "No parser warnings",
-  "failedFiles": "Files that could not be read"
+  "failedFiles": "Files that could not be read",
+  "cut": "{{shown}} of {{total}} lines shown, lines cut at {{cols}} characters — full text in Excel tab \"{{sheet}}\""
 }
