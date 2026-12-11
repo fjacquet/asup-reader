@@ -45,9 +45,13 @@ describe('hardware facts', () => {
       rxErrors: 0,
       rxDropped: 262081,
       txDropped: 0,
+      adminUp: true,
+      rxPackets: 71992822947,
+      txPackets: 15344314359,
     })
     expect(p.find((x) => x.name === 'ethMb')?.rxDropped).toBe(170222)
     expect(p.find((x) => x.name === 'eth3a')?.mtu).toBeUndefined()
+    expect(p.find((x) => x.name === 'eth3a')?.adminUp).toBeUndefined()
   })
   it('routes', () => {
     const r = extractRoutes(rich)

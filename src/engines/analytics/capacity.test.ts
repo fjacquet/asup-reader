@@ -81,4 +81,12 @@ describe('compressionTrend', () => {
       { date: '2026-02-01', totalFactor: 90 },
     ])
   })
+  it('dedupes by date, last wins', () => {
+    expect(
+      compressionTrend([
+        { date: '2026-01-01', totalFactor: 1 },
+        { date: '2026-01-01', totalFactor: 2 },
+      ]),
+    ).toEqual([{ date: '2026-01-01', totalFactor: 2 }])
+  })
 })

@@ -48,7 +48,7 @@ export async function runCli(argv: string[]): Promise<number> {
       for (const f of result.failedFiles) process.stderr.write(`skipped ${f.file}: ${f.reason}\n`)
     }
     const now = new Date()
-    const analyses = result.systems.map((s) => analyzeSystem(s, now))
+    const analyses = findings || json ? result.systems.map((s) => analyzeSystem(s, now)) : []
     for (const [i, s] of result.systems.entries()) {
       const { identity: id, sections, warnings } = s.latest
       const tables = sections.reduce(

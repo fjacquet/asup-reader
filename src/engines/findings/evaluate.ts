@@ -1,4 +1,4 @@
-import type { Facts, Finding, FindingLevel, Projection } from '@/types/facts'
+import type { Facts, Finding, FindingLevel, Projection, ReplicationContext } from '@/types/facts'
 import { RULES, THRESHOLDS as T } from './rules'
 
 const DAY_MS = 86_400_000
@@ -69,13 +69,17 @@ export function evaluateFindings(
     }
   }
 
-  for (const c of facts.replication) {
+  const isDisabled = (c: ReplicationContext) =>
+    c.enabled === false || /disabled/i.test(c.error ?? '')
+  const disabled = facts.replication.filter(isDisabled).length
+  for (const c of facts.replication.filter((x) => !isDisabled(x))) {
     const subject = c.destination ?? `ctx ${c.ctx}`
-    if (c.error !== undefined && c.error !== 'no error')
+    if (c.error !== undefined && c.error.toLowerCase() !== 'no error')
       add('replication.state', 'red', subject, c.error)
-    else if (c.state !== undefined && c.state !== 'normal')
+    else if (c.state !== undefined && c.state.toLowerCase() !== 'normal')
       add('replication.state', 'orange', subject, c.state)
   }
+  if (disabled > 0) add('replication.disabled', 'orange', 'system', `${disabled} contexts`)
 
   for (const a of facts.alerts) {
     const sev = a.severity.toUpperCase()
@@ -123,12 +127,17 @@ export function evaluateFindings(
   for (const p of facts.ports) {
     const dropped = (p.rxDropped ?? 0) + (p.txDropped ?? 0)
     const errors = (p.rxErrors ?? 0) + (p.txErrors ?? 0)
-    if (dropped > T.dropsMax || errors > 0) {
-      add('network.drops', 'orange', p.name, `${dropped} dropped, ${errors} errors`)
+    const packets =
+      p.rxPackets !== undefined && p.txPackets !== undefined ? p.rxPackets + p.txPackets : undefined
+    const ratio = packets ? dropped / packets : undefined
+    const noisy = ratio === undefined ? dropped > T.dropsMax : ratio > T.dropsRatio
+    if (noisy || errors > 0) {
+      const pct = ratio === undefined ? '' : ` (${+(ratio * 100).toFixed(4)}%)`
+      add('network.drops', 'orange', p.name, `${dropped} dropped${pct}, ${errors} errors`)
     }
   }
   for (const p of facts.ports)
-    if (p.linkUp === false) add('network.linkDown', 'orange', p.name, 'down')
+    if (p.adminUp === true && p.linkUp === false) add('network.linkDown', 'orange', p.name, 'down')
   for (const p of facts.ports) {
     if (p.mtu !== undefined && !has(T.mtuAllowed, p.mtu))
       add('network.mtu', 'orange', p.name, String(p.mtu))

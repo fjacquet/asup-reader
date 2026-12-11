@@ -21,7 +21,16 @@ VtV Trending report is prior art for the checks; it is a reference only and is n
   `Date.now()`.
 - **`reduction.mtree`** uses `comp7d.preCompGiB > 0` to decide whether an MTree has data to judge.
 - **`retentionLock`** evaluates only MTrees that carry retention info.
-- **Not covered** (no ASUP source found): default route on a slower port, DDBoost client
+- **`capacity.projection`** regresses used space against the latest `sizeGiB` for all points; a
+  capacity expansion inside the window distorts the slope.
+- **`capacity.license`** compares usable size, not raw installed capacity, to the licensed tier.
+- **`time.ntp`** checks that NTP is enabled, not that the clock is synchronised.
+- **`network.linkDown`** covers configured ports only (ifconfig flags start with `UP`).
+- **`network.drops`** is ratio-based (dropped/packets over 0.01 %) when packet counters exist,
+  since the counters are lifetime totals; any error also fires.
+- **`replication.disabled`** (configuration, orange) is one aggregated finding per system for
+  disabled contexts; they are excluded from `replication.state`.
+- **Not covered** (no ASUP source found): an absent disk, default route on a slower port, DDBoost client
   encryption, FIPS, syslog forwarding, secure boot, SSO beyond the OIDC flag.
 
 ## Consequences

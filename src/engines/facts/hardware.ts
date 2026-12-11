@@ -65,14 +65,19 @@ export function extractPorts(snap: AsupSnapshot): Port[] {
     }
     if (!cur) continue
     const mtu = /MTU:(\d+)/.exec(l)
-    if (mtu) cur.mtu = num(mtu[1])
-    const c = /^\s*(RX|TX) packets:\S+ errors:(\d+) dropped:(\d+)/.exec(l)
+    if (mtu) {
+      cur.mtu = num(mtu[1])
+      cur.adminUp = /^\s*UP\b/.test(l)
+    }
+    const c = /^\s*(RX|TX) packets:(\d+) errors:(\d+) dropped:(\d+)/.exec(l)
     if (c?.[1] === 'RX') {
-      cur.rxErrors = num(c[2])
-      cur.rxDropped = num(c[3])
+      cur.rxPackets = num(c[2])
+      cur.rxErrors = num(c[3])
+      cur.rxDropped = num(c[4])
     } else if (c?.[1] === 'TX') {
-      cur.txErrors = num(c[2])
-      cur.txDropped = num(c[3])
+      cur.txPackets = num(c[2])
+      cur.txErrors = num(c[3])
+      cur.txDropped = num(c[4])
     }
   }
   const out: Port[] = []

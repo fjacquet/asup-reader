@@ -4,7 +4,12 @@ import { buildCapacitySeries, compressionTrend, projectCapacity } from './analyt
 import { extractFacts } from './facts'
 import { evaluateFindings } from './findings/evaluate'
 
-const day = (epoch: number) => new Date(epoch * 1000).toISOString().slice(0, 10)
+// Local date, like the consumption tables and the rules' local-time clock.
+const day = (epoch: number) => {
+  const d = new Date(epoch * 1000)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
 
 export function analyzeSystem(history: SystemHistory, now: Date): SystemAnalysis {
   const facts = extractFacts(history.latest)

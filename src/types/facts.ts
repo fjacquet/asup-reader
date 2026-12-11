@@ -98,8 +98,11 @@ export interface Port {
   speed?: string
   supportedSpeeds?: string
   linkUp?: boolean
+  adminUp?: boolean
   state?: string
   mtu?: number
+  rxPackets?: number
+  txPackets?: number
   rxErrors?: number
   rxDropped?: number
   txErrors?: number

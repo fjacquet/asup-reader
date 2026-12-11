@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Certificate, Facts, Projection } from '@/types/facts'
 import { evaluateFindings } from './evaluate'
+import { RULES } from './rules'
 
 const empty = (): Facts => ({
   consumptionDaily: [],
@@ -41,7 +43,15 @@ const richLikeFacts = (): Facts => ({
     crashesSinceBoot: 8,
   },
   ports: [
-    { name: 'ethMa', rxDropped: 262081, mtu: 9000, linkUp: true },
+    {
+      name: 'ethMa',
+      rxDropped: 262081,
+      rxPackets: 71992822947,
+      txPackets: 15344314359,
+      mtu: 9000,
+      linkUp: true,
+      adminUp: true,
+    },
     { name: 'ethMb', rxDropped: 170222, linkUp: true },
   ],
   mtrees: [
@@ -71,7 +81,6 @@ describe('evaluateFindings', () => {
       'disk.reallocated',
       'stability.crash',
       'network.drops',
-      'network.drops',
       'security.retentionLock',
       'security.encryption',
       'security.ddboostReplEncryption',
@@ -81,10 +90,54 @@ describe('evaluateFindings', () => {
     expect(f[0]?.level).toBe('orange')
     expect(f[1]).toMatchObject({ level: 'orange', subject: '2.1', value: '432' })
     expect(f[2]).toMatchObject({ level: 'orange', value: '8' })
-    expect(f[3]?.subject).toBe('ethMa')
-    expect(f[4]?.subject).toBe('ethMb')
-    expect(f[5]?.level).toBe('red')
-    expect(f[9]?.value).toBe('scp')
+    expect(f[3]?.subject).toBe('ethMb')
+    expect(f[4]?.level).toBe('red')
+    expect(f[8]?.value).toBe('scp')
+  })
+
+  it('network.linkDown only for configured (UP) ports', () => {
+    const f = (adminUp?: boolean): Facts => ({
+      ...empty(),
+      ports: [{ name: 'eth1', linkUp: false, adminUp }],
+    })
+    expect(levels(f(undefined))).toEqual([])
+    expect(levels(f(false))).toEqual([])
+    expect(levels(f(true))).toEqual(['orange'])
+  })
+
+  it('network.drops uses a ratio when packets are known', () => {
+    const f = (rxDropped: number, rxPackets?: number): Facts => ({
+      ...empty(),
+      ports: [{ name: 'e', rxDropped, rxPackets, txPackets: rxPackets && 0 }],
+    })
+    expect(levels(f(100, 1_000_000))).toEqual([])
+    const [hit] = evaluateFindings(f(200, 1_000_000), undefined, now)
+    expect(hit?.value).toBe('200 dropped (0.02%), 0 errors')
+    expect(levels(f(5000))).toEqual(['orange'])
+  })
+
+  it('replication.disabled aggregates disabled contexts and skips replication.state', () => {
+    const facts: Facts = {
+      ...empty(),
+      replication: [
+        { ctx: 1, enabled: false, state: 'disabled' },
+        { ctx: 2, error: 'Disabled by admin' },
+        { ctx: 3, enabled: true, error: 'No Error', state: 'Normal' },
+        { ctx: 4, error: 'broken' },
+      ],
+    }
+    const f = evaluateFindings(facts, undefined, now)
+    expect(f.map((x) => [x.ruleId, x.level, x.value])).toEqual([
+      ['replication.state', 'red', 'broken'],
+      ['replication.disabled', 'orange', '2 contexts'],
+    ])
+  })
+
+  it('every emitted ruleId exists in RULES', () => {
+    const src = readFileSync(new URL('./evaluate.ts', import.meta.url), 'utf8')
+    const ids = [...src.matchAll(/add\(\s*'([^']+)'/g)].map((m) => m[1])
+    expect(ids.length).toBeGreaterThan(20)
+    for (const id of ids) expect(RULES.map((r) => r.id)).toContain(id)
   })
 
   it('empty facts yield nothing', () => {

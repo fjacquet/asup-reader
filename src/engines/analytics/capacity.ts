@@ -59,9 +59,9 @@ export function projectCapacity(series: CapacityPoint[], sizeGiB: number): Proje
 export function compressionTrend(
   inputs: { date: string; totalFactor?: number }[],
 ): { date: string; totalFactor: number }[] {
-  return inputs
-    .flatMap((i) =>
-      i.totalFactor === undefined ? [] : [{ date: i.date, totalFactor: i.totalFactor }],
-    )
+  const byDate = new Map<string, number>()
+  for (const i of inputs) if (i.totalFactor !== undefined) byDate.set(i.date, i.totalFactor)
+  return [...byDate]
+    .map(([date, totalFactor]) => ({ date, totalFactor }))
     .sort((a, b) => a.date.localeCompare(b.date))
 }
