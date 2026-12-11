@@ -57,6 +57,16 @@ describe('buildWorkbook', () => {
     }
   })
 
+  it('per-system tabs tell same-hostname systems apart by serial', () => {
+    const other = { ...rich, history: { ...rich.history, serial: 'OTHER-SERIAL' } }
+    const rows = aoa(read([rich, other]), 'Disks')
+    expect(rows[0]?.slice(0, 2)).toEqual(['System', 'System serial'])
+    expect(new Set(rows.slice(1).map((r) => r[0])).size).toBe(1)
+    expect(new Set(rows.slice(1).map((r) => r[1]))).toEqual(
+      new Set([rich.history.serial, 'OTHER-SERIAL']),
+    )
+  })
+
   it('MTrees tab carries the 7-day factor', () => {
     const rows = aoa(read([rich]), 'MTrees')
     expect(rows[0]).toContain(createT('en')('xlsx.factor7d'))

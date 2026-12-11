@@ -1,5 +1,6 @@
 {
   "system": "System",
+  "systemSerial": "System serial",
   "serial": "Serial",
   "model": "Model",
   "ddos": "DDOS version",

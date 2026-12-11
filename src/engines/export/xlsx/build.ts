@@ -214,6 +214,8 @@ function tabRows(
   }
 }
 
+const perSystem = (tab: string) => tab !== 'Systems' && tab !== 'Failed files'
+
 export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   const data: Record<string, Rows> = Object.fromEntries(Object.keys(COLUMNS).map((k) => [k, []]))
   const raw: [string, string[]][] = []
@@ -240,7 +242,10 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
       Systems: systems,
       ...tabRows(f, analysis.findings),
     })) {
-      data[tab]?.push(...rows.map((r) => [host, ...r]))
+      // Systems already carries the serial; the others get it so renamed/rebuilt hosts stay distinct.
+      data[tab]?.push(
+        ...rows.map((r) => (tab === 'Systems' ? [host, ...r] : [host, history.serial, ...r])),
+      )
     }
     for (const e of planAnnex(history.latest, i))
       if (!e.fits && e.sheet) raw.push([e.sheet, e.lines])
@@ -248,7 +253,8 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
   const wb = XLSX.utils.book_new()
   for (const [name, keys] of Object.entries(COLUMNS)) {
-    const aoa = [keys.map((k) => t(`xlsx.${k}`)), ...(data[name] ?? [])]
+    const cols = perSystem(name) ? [keys[0], 'systemSerial', ...keys.slice(1)] : keys
+    const aoa = [cols.map((k) => t(`xlsx.${k}`)), ...(data[name] ?? [])]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), name)
   }
   for (const [name, lines] of raw) {
