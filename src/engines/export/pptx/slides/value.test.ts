@@ -32,4 +32,16 @@ describe('value slides', () => {
   it('does not throw on a minimal system', async () => {
     expect(slideXml(await build(minimalSystem()))).toHaveLength(4)
   })
+  it('keeps MTrees without a 7-day factor, shown as N/A', async () => {
+    const sys = richSystem()
+    const facts = {
+      ...sys.analysis.facts,
+      mtrees: [{ path: '/data/col1/nofactor', preCompGiB: 1 }],
+    }
+    const pptx = new PptxGenJS()
+    addMtreeSlide(pptx, { ...sys, analysis: { ...sys.analysis, facts } }, testCtx())
+    const xml = slideXml((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer)
+    expect(xml.join('')).toContain('/data/col1/nofactor')
+    expect(xml.join('')).toContain(testCtx().t('common.notAvailable'))
+  })
 })

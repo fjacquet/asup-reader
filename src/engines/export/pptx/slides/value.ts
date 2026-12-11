@@ -34,7 +34,7 @@ export const addIdentitySlide: Add = (pptx, sys, ctx) => {
     slide,
     [t('value.identity.field'), t('value.identity.value')],
     rows.map(([k, v]) => [t(`value.identity.${k}`), v]),
-    { y: 1.3, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Summary') },
+    { y: 1.3, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Systems') },
   )
 }
 
@@ -89,7 +89,7 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
         na,
       ],
     ],
-    { y: 4.5, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Summary') },
+    { y: 4.5, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Systems') },
   )
 }
 
@@ -98,12 +98,13 @@ export const addMtreeSlide: Add = (pptx, sys, ctx) => {
   const flagged = new Set(
     sys.analysis.findings.filter((f) => f.ruleId === 'reduction.mtree').map((f) => f.subject),
   )
-  const ranked = sys.analysis.facts.mtrees
-    .filter((m) => m.comp7d?.totalFactor !== undefined)
-    .sort((a, b) => (b.comp7d?.totalFactor ?? 0) - (a.comp7d?.totalFactor ?? 0))
-  const top = ranked.slice(0, 12)
+  // MTrees without a 7-day factor stay in the table (N/A), sorted last; only the chart skips them.
+  const ranked = [...sys.analysis.facts.mtrees].sort(
+    (a, b) => (b.comp7d?.totalFactor ?? -1) - (a.comp7d?.totalFactor ?? -1),
+  )
+  const top = ranked.filter((m) => m.comp7d?.totalFactor !== undefined).slice(0, 12)
   const slide = titled(pptx, sys, ctx, 'value.mtree.title')
-  if (top.length === 0) {
+  if (ranked.length === 0) {
     slide.addText(t('value.mtree.none'), {
       x: 0.5,
       y: 1.5,
@@ -115,29 +116,30 @@ export const addMtreeSlide: Add = (pptx, sys, ctx) => {
     })
     return
   }
-  slide.addChart(
-    pptx.ChartType.bar,
-    [
+  if (top.length > 0)
+    slide.addChart(
+      pptx.ChartType.bar,
+      [
+        {
+          name: t('value.mtree.factor'),
+          labels: top.map((m) => m.path),
+          values: top.map((m) => m.comp7d?.totalFactor ?? 0),
+        },
+      ],
       {
-        name: t('value.mtree.factor'),
-        labels: top.map((m) => m.path),
-        values: top.map((m) => m.comp7d?.totalFactor ?? 0),
+        x: 0.5,
+        y: 1.2,
+        w: 12.3,
+        h: 2.9,
+        barDir: 'col',
+        chartColors: top.map((m) => (flagged.has(m.path) ? THEME.orange : THEME.teal)),
+        showValue: true,
+        showLegend: false,
+        catAxisLabelFontSize: 9,
+        catAxisLabelFontFace: FONT,
+        valAxisLabelFontFace: FONT,
       },
-    ],
-    {
-      x: 0.5,
-      y: 1.2,
-      w: 12.3,
-      h: 2.9,
-      barDir: 'col',
-      chartColors: top.map((m) => (flagged.has(m.path) ? THEME.orange : THEME.teal)),
-      showValue: true,
-      showLegend: false,
-      catAxisLabelFontSize: 9,
-      catAxisLabelFontFace: FONT,
-      valAxisLabelFontFace: FONT,
-    },
-  )
+    )
   addTable(
     slide,
     [t('value.mtree.path'), t('value.mtree.preComp'), t('value.mtree.factor')],
