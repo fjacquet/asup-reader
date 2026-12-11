@@ -23,6 +23,21 @@ describe.each(['fr', 'en'] as const)('rules i18n (%s)', (lang) => {
     const cert = t('rules.security.certificate.condition')
     expect(cert).toContain(String(THRESHOLDS.certOrangeDays))
     expect(cert).toContain(String(THRESHOLDS.certRedDays))
-    expect(t('rules.disk.temperature.condition')).toContain(String(THRESHOLDS.tempOrangeC))
+    const temp = t('rules.disk.temperature.condition')
+    expect(temp).toContain(String(THRESHOLDS.tempOrangeC))
+    expect(temp).toContain(String(THRESHOLDS.tempRedC))
+    const proj = t('rules.capacity.projection.condition')
+    expect(proj).toContain(String(THRESHOLDS.projectionOrangeDays))
+    expect(proj).toContain(String(THRESHOLDS.projectionRedDays))
+    expect(t('rules.reduction.mtree.condition')).toContain(String(THRESHOLDS.minTotalFactor))
+    const drops = t('rules.network.drops.condition')
+    expect(drops).toContain(String(THRESHOLDS.dropsMax))
+    // 0.01 % in en, 0,01 % in fr
+    expect(drops.replace(',', '.')).toContain(String(THRESHOLDS.dropsRatio * 100))
+    const mtu = t('rules.network.mtu.condition')
+    for (const m of THRESHOLDS.mtuAllowed) expect(mtu).toContain(String(m))
+    expect(t('rules.security.tls.condition').replace(',', '.')).toContain(
+      String(THRESHOLDS.minTlsVersion),
+    )
   })
 })
