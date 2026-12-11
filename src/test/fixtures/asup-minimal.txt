@@ -1,0 +1,47 @@
+Telemetry-Type: autosupport
+Telemetry-Platform: dd
+Telemetry-Serial: TST0000000001
+Telemetry-Truncated: false
+
+
+==========  GENERAL INFO  ==========
+GENERATED_ON=Fri Dec 11 06:46:39 CET 2026
+GENERATED_EPOCH_TIME=1796967999
+TIME_ZONE=Europe/Zurich
+VERSION=DD OS 8.3.1.20-1208918
+SYSTEM_SERIALNO=TST0000000001
+CHASSIS_SERIALNO=CHS0000000001
+DELL_SERVICETAG=SVC0001
+MODEL_NO=DD9900
+HOSTNAME=dd-test-a
+HA_ENABLED=false
+UPTIME= 06:46:46 up 148 days, 20:54,  0 users,  load average: 51.13, 48.95, 45.04
+
+Proactive Disk Check
+--------------------
+No drives have exceeded reliability thresholds for proactive maintenance.
+
+==========  SERVER USAGE   ==========
+GENERATED: 2026-12-11 06:46:58 CET
+
+Active Tier:
+Resource            Size GiB     Used GiB   Avail GiB   Use%   Cleanable GiB*
+----------------   ---------   ----------   ---------   ----   --------------
+/data: pre-comp            -   72646640.0           -      -                -
+/data: post-comp   1216983.5     788920.9    428062.7    65%          15424.2
+----------------   ---------   ----------   ---------   ----   --------------
+ * Estimated based on last cleaning of 2026/12/09 09:52:02.
+
+==========  GENERAL STATUS  ==========
+GENERATED: 2026-12-11 06:46:59 CET
+
+Current Alerts
+--------------
+Id       Post Time                  Severity   Class         Object       Message
+------   ------------------------   --------   -----------   ----------   -------
+m0-450   Fri Nov 27 11:58:49 2026   WARNING    Replication   context=13   EVT-REPL-00006: Sync-as-of time is more than 1051 hours ago.
+------   ------------------------   --------   -----------   ----------   -------
+There is 1 active alert.
+
+==========  CLUSTER NOT ENABLED  ==========
+==========  CLUSTER NOT ENABLED  ==========
