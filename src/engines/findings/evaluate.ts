@@ -1,0 +1,171 @@
+import type { Facts, Finding, FindingLevel, Projection } from '@/types/facts'
+import { RULES, THRESHOLDS as T } from './rules'
+
+const DAY_MS = 86_400_000
+const meta = new Map(RULES.map((m) => [m.id, m]))
+const has = (list: readonly (string | number)[], v: string | number) => list.includes(v)
+
+// Local-time convention: 'YYYY-MM-DD' and 'YYYY-MM-DDTHH:MM:SS' (no zone) both parse as local, like `now`.
+const daysUntil = (iso: string, now: Date): number =>
+  (new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).getTime() - now.getTime()) / DAY_MS
+
+const byDays = (days: number, orange: number, red: number): FindingLevel | undefined =>
+  days < red ? 'red' : days < orange ? 'orange' : undefined
+
+export function evaluateFindings(
+  facts: Facts,
+  projection: Projection | undefined,
+  now: Date,
+): Finding[] {
+  const out: Finding[] = []
+  const add = (ruleId: string, level: FindingLevel, subject: string, value: string) => {
+    const m = meta.get(ruleId)
+    if (m) {
+      out.push({
+        ruleId,
+        category: m.category,
+        focus: m.focus,
+        level,
+        subject,
+        value,
+        source: m.source,
+      })
+    }
+  }
+
+  const { capacity, licenses, security, stability, nvram } = facts
+
+  if (capacity && capacity.usedPct >= T.usedPctOrange) {
+    const level = capacity.usedPct >= T.usedPctRed ? 'red' : 'orange'
+    add('capacity.used', level, 'system', `${capacity.usedPct}%`)
+  }
+
+  if (projection?.dateFull) {
+    const level = byDays(
+      daysUntil(projection.dateFull, now),
+      T.projectionOrangeDays,
+      T.projectionRedDays,
+    )
+    if (level) add('capacity.projection', level, 'system', projection.dateFull)
+  }
+
+  if (
+    capacity &&
+    licenses?.activeTierTiB !== undefined &&
+    capacity.sizeGiB > licenses.activeTierTiB * 1024
+  ) {
+    add(
+      'capacity.license',
+      'orange',
+      'system',
+      `${capacity.sizeGiB} GiB > ${licenses.activeTierTiB} TiB`,
+    )
+  }
+
+  for (const m of facts.mtrees) {
+    const f = m.comp7d?.totalFactor
+    if (f !== undefined && f < T.minTotalFactor && (m.comp7d?.preCompGiB ?? 0) > 0) {
+      add('reduction.mtree', 'orange', m.path, `${f}x`)
+    }
+  }
+
+  for (const c of facts.replication) {
+    const subject = c.destination ?? `ctx ${c.ctx}`
+    if (c.error !== undefined && c.error !== 'no error')
+      add('replication.state', 'red', subject, c.error)
+    else if (c.state !== undefined && c.state !== 'normal')
+      add('replication.state', 'orange', subject, c.state)
+  }
+
+  for (const a of facts.alerts) {
+    const sev = a.severity.toUpperCase()
+    const red = has(T.redAlertSeverities, sev)
+    if (red || sev === 'WARNING')
+      add('alerts.active', red ? 'red' : 'orange', a.id, a.message || sev)
+  }
+
+  for (const d of facts.disks) {
+    if ((d.reallocatedSectors ?? 0) > 0)
+      add('disk.reallocated', 'orange', d.id, String(d.reallocatedSectors))
+  }
+
+  if ((facts.diskStates?.failed ?? 0) > 0) {
+    add('disk.failed', 'red', 'system', String(facts.diskStates?.failed))
+  }
+
+  for (const d of facts.disks) {
+    const t = d.temperatureC
+    if (t !== undefined && t >= T.tempOrangeC) {
+      add('disk.temperature', t >= T.tempRedC ? 'red' : 'orange', d.id, `${t} °C`)
+    }
+  }
+
+  if ((stability.crashesSinceBoot ?? 0) > 0) {
+    add('stability.crash', 'orange', 'system', String(stability.crashesSinceBoot))
+  }
+
+  const kp = stability.kernelErrorLines.length + stability.pciErrorLines.length
+  if (kp > 0) add('stability.kernel', 'orange', 'system', String(kp))
+
+  for (const e of stability.recoveredReadErrors) {
+    if (e.total > 0) add('stability.readErrors', 'orange', e.device, String(e.total))
+  }
+
+  if (nvram) {
+    const badBattery = nvram.batteryStatuses.find((s) => s.toLowerCase() !== 'ok')
+    const badErrors =
+      nvram.errorsLine !== undefined && !nvram.errorsLine.startsWith(T.nvramCleanPrefix)
+    if (badBattery !== undefined || badErrors) {
+      add('hardware.nvram', 'orange', 'nvram', badBattery ?? nvram.errorsLine ?? '')
+    }
+  }
+
+  for (const p of facts.ports) {
+    const dropped = (p.rxDropped ?? 0) + (p.txDropped ?? 0)
+    const errors = (p.rxErrors ?? 0) + (p.txErrors ?? 0)
+    if (dropped > T.dropsMax || errors > 0) {
+      add('network.drops', 'orange', p.name, `${dropped} dropped, ${errors} errors`)
+    }
+  }
+  for (const p of facts.ports)
+    if (p.linkUp === false) add('network.linkDown', 'orange', p.name, 'down')
+  for (const p of facts.ports) {
+    if (p.mtu !== undefined && !has(T.mtuAllowed, p.mtu))
+      add('network.mtu', 'orange', p.name, String(p.mtu))
+  }
+
+  if (facts.ntp?.enabled === false) add('time.ntp', 'orange', 'system', 'disabled')
+
+  const withInfo = facts.mtrees.filter((m) => m.retentionLockEnabled !== undefined)
+  const locked = withInfo.filter((m) => m.retentionLockEnabled).length
+  if (locked < withInfo.length) {
+    add(
+      'security.retentionLock',
+      locked === 0 ? 'red' : 'orange',
+      'mtrees',
+      `${locked}/${withInfo.length} enabled`,
+    )
+  }
+
+  if (security.encryptionEnabled === false)
+    add('security.encryption', 'orange', 'system', 'disabled')
+  if (security.ddboostFileReplEncryption === false) {
+    add('security.ddboostReplEncryption', 'orange', 'system', 'disabled')
+  }
+  if (security.mfaEnforced === false) add('security.mfa', 'orange', 'system', 'not enforced')
+
+  const insecure = security.servicesEnabled.filter((s) => has(T.insecureServices, s.toLowerCase()))
+  if (insecure.length > 0) add('security.insecureServices', 'orange', 'system', insecure.join(', '))
+
+  const tls = security.tlsVersion ? /(\d+(?:\.\d+)?)\s*$/.exec(security.tlsVersion) : null
+  if (tls && Number(tls[1]) < T.minTlsVersion)
+    add('security.tls', 'red', 'system', security.tlsVersion ?? '')
+
+  for (const c of facts.certificates) {
+    if (!c.validUntil) continue
+    const level = byDays(daysUntil(c.validUntil, now), T.certOrangeDays, T.certRedDays)
+    if (level) add('security.certificate', level, c.subject || c.kind, c.validUntil)
+  }
+
+  return out
+}
