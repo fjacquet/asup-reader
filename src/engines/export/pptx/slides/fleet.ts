@@ -5,6 +5,11 @@ import { FONT, LEVEL_COLOR, SLIDE_H, SLIDE_W, THEME } from '../theme'
 
 // The overview column is narrow; the full uptime is on the identity slide.
 const shortUptime = (u?: string) => (u && u.length > 24 ? `${u.trim().slice(0, 23)}…` : u)
+// Local date (YYYY-MM-DD), like analyze.ts and the rules' local-time clock.
+const localDate = (d: Date) => {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
 const FAILED_MAX = 3
 const OVERVIEW_MAX = 8
 
@@ -13,7 +18,7 @@ export function addTitleSlide(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx):
   const slide = addTitledSlide(
     pptx,
     t('fleet.titleSlide'),
-    t('fleet.subtitle', { customer: input.customer, date: input.now.toISOString().slice(0, 10) }),
+    t('fleet.subtitle', { customer: input.customer, date: localDate(input.now) }),
   )
   const ids = input.systems.flatMap((s) => s.history.snapshots.map((n) => n.identity))
   const lines = [t('fleet.systems', { count: input.systems.length })]

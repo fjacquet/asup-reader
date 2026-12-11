@@ -60,4 +60,8 @@ describe('fleet slides', () => {
     expect(xml[1]).toContain('sheet Systems')
     expect(xml[2]).toContain('sheet Attention')
   })
+  it('title date is the local date, not UTC (M3)', async () => {
+    const xml = await build(input({ now: new Date(2026, 11, 11, 0, 30) }))
+    expect(xml[0]).toContain('Acme Corp - 2026-12-11')
+  })
 })
