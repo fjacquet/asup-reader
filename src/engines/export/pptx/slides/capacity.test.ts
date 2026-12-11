@@ -33,6 +33,20 @@ describe('capacity slides', () => {
     expect(xml[1]).toContain('Insufficient history')
   })
 
+  it('keeps disks without latency (n/a, last) and counts them in the note', async () => {
+    const sys = richSystem()
+    const disk = (id: string, latencyMs?: number) => ({ id, latencyMs })
+    const disks = [
+      disk('NOLAT', undefined),
+      disk('SLOW', 9),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n) => disk(`D${n}`)),
+    ]
+    const facts = { ...sys.analysis.facts, disks }
+    const xml = await build({ ...sys, analysis: { ...sys.analysis, facts } })
+    expect(xml[3]).toContain('SLOW')
+    expect(xml[3]).toContain('12 of 15')
+  })
+
   it('does not throw on a minimal system', async () => {
     const xml = await build(minimalSystem())
     expect(xml).toHaveLength(4)

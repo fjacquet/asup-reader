@@ -141,9 +141,10 @@ export function addDiskPerfSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
   const { t, fmt } = ctx
   const host = sys.history.latest.identity.hostname
   const slide = addTitledSlide(pptx, t('capacity.diskPerfTitle', { host }))
-  const disks = sys.analysis.facts.disks
-    .filter((d) => d.latencyMs !== undefined)
-    .sort((a, b) => (b.latencyMs ?? 0) - (a.latencyMs ?? 0))
+  // Disks without latency stay (n/a), sorted last, so the note total matches the Disks tab.
+  const disks = [...sys.analysis.facts.disks].sort(
+    (a, b) => (b.latencyMs ?? -1) - (a.latencyMs ?? -1),
+  )
   addTable(
     slide,
     [t('capacity.colDisk'), t('capacity.colType'), t('capacity.colLatency'), t('capacity.colBusy')],
