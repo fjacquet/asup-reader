@@ -1,5 +1,8 @@
 # Real customer ASUPs — never commit
 private/
+# A generated customer deck/workbook is customer data
+*.pptx
+*.xlsx
 
 # Logs
 logs

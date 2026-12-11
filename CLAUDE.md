@@ -11,6 +11,7 @@ Pipeline: parse → facts → analytics → findings (`analyzeSystem` in `src/en
 - `npm run lint` / `npm run lint:fix` — Biome
 - `npm run test:run` — Vitest once; `npm test` watch; `npm run test:coverage` (gate 75%)
 - `npm run dump -- <file>` — CLI (`src/cli/dump.ts`)
+- `npm run deck -- <file...> [--out x.pptx] [--xlsx x.xlsx] [--lang fr|en]` — PPTX/Excel CLI (`src/cli/deck.ts`)
 
 ## Dependencies
 

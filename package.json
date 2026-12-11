@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Dell Data Domain ASUP files to a customer deck. 100% client-side.",
   "bin": {
-    "asup-dump": "src/cli/dump.ts"
+    "asup-dump": "src/cli/dump.ts",
+    "asup-deck": "src/cli/deck.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.node.json",
@@ -14,7 +15,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "dump": "tsx --tsconfig tsconfig.node.json src/cli/dump.ts"
+    "dump": "tsx --tsconfig tsconfig.node.json src/cli/dump.ts",
+    "deck": "tsx --tsconfig tsconfig.node.json src/cli/deck.ts"
   },
   "dependencies": {
     "fflate": "^0.8.3",
