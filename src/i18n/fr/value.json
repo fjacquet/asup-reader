@@ -18,7 +18,7 @@
     "title": "Réduction des données",
     "preComp": "Pré-compression",
     "postComp": "Post-compression",
-    "chartSize": "Taille (GiB)",
+    "chartSize": "Taille (TiB)",
     "window": "Fenêtre",
     "total": "Facteur total",
     "global": "Facteur global",

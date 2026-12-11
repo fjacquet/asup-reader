@@ -13,6 +13,9 @@ async function build(sys = richSystem()) {
   return (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer
 }
 
+const chartName = (files: Record<string, unknown>) =>
+  Object.keys(files).find((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n)) ?? ''
+
 describe('value slides', () => {
   it('builds 4 slides with hostname, factor and a chart part', async () => {
     const sys = richSystem()
@@ -29,6 +32,14 @@ describe('value slides', () => {
     expect(charts.map((c) => strFromU8(files[c] ?? new Uint8Array())).join('')).toContain(
       'barChart',
     )
+  })
+  it('charts sizes in TiB with the unit in the value axis title', async () => {
+    const sys = richSystem()
+    const files = unzipSync(new Uint8Array(await build(sys)))
+    const chart = strFromU8(files[chartName(files)] ?? new Uint8Array())
+    expect(chart).toContain('Size (TiB)')
+    const pre = (sys.analysis.facts.compression?.preCompGiB ?? 0) / 1024
+    expect(chart).toContain(`<c:v>${pre}</c:v>`)
   })
   it('does not throw on a minimal system', async () => {
     expect(slideXml(await build(minimalSystem()))).toHaveLength(4)

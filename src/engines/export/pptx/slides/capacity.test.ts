@@ -1,3 +1,4 @@
+import { strFromU8, unzipSync } from 'fflate'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { minimalSystem, richSystem, slideXml, testCtx } from '@/test/deck'
@@ -15,6 +16,9 @@ async function build(sys: ReturnType<typeof richSystem>) {
     add(pptx, sys, ctx)
   return slideXml((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer)
 }
+
+const chartName = (files: Record<string, unknown>) =>
+  Object.keys(files).find((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n)) ?? ''
 
 describe('capacity slides', () => {
   it('builds 4 slides with hostname and values', async () => {
@@ -45,6 +49,23 @@ describe('capacity slides', () => {
     const xml = await build({ ...sys, analysis: { ...sys.analysis, facts } })
     expect(xml[3]).toContain('SLOW')
     expect(xml[3]).toContain('12 of 15')
+  })
+
+  it('cites sheets as literals and charts the trend in TiB with a unit axis title', async () => {
+    const sys = richSystem()
+    const pptx = new PptxGenJS()
+    addCapacityTrendSlide(pptx, sys, testCtx())
+    addDiskPerfSlide(pptx, sys, testCtx())
+    const buf = (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer
+    const [trend] = slideXml(buf)
+    expect(trend).toContain('sheet Capacity history')
+    const files = unzipSync(new Uint8Array(buf))
+    const chart = strFromU8(files[chartName(files)] ?? new Uint8Array())
+    expect(chart).toContain('TiB')
+    const first = sys.analysis.capacitySeries[0]
+    const size = sys.analysis.projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB ?? 0
+    const tib = (size - (first?.availableGiB ?? 0)) / 1024
+    expect(chart).toContain(`<c:v>${tib}</c:v>`)
   })
 
   it('does not throw on a minimal system', async () => {

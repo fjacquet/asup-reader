@@ -70,7 +70,7 @@ export function addCapacityTrendSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx:
         {
           name: t('capacity.usedSeries'),
           labels: capacitySeries.map((p) => p.date),
-          values: capacitySeries.map((p) => size - p.availableGiB),
+          values: capacitySeries.map((p) => (size - p.availableGiB) / 1024),
         },
       ],
       {
@@ -80,6 +80,8 @@ export function addCapacityTrendSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx:
         valAxisLabelFontSize: 10,
         catAxisLabelFrequency: labelEvery(capacitySeries.length),
         showLegend: false,
+        showValAxisTitle: true,
+        valAxisTitle: t('capacity.usedSeries'),
       },
     )
   if (!projection) {

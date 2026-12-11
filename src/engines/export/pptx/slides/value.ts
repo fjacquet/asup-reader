@@ -61,7 +61,7 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
         {
           name: t('value.value.chartSize'),
           labels: [t('value.value.preComp'), t('value.value.postComp')],
-          values: [pre, post],
+          values: [pre / 1024, post / 1024],
         },
       ],
       {
@@ -75,6 +75,8 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
         showLegend: false,
         catAxisLabelFontFace: FONT,
         valAxisLabelFontFace: FONT,
+        showValAxisTitle: true,
+        valAxisTitle: t('value.value.chartSize'),
       },
     )
   }
