@@ -1,1 +1,6 @@
-{}
+{
+  "title": "Annex — {{section}}",
+  "warningsTitle": "Parser warnings",
+  "noWarnings": "No parser warnings",
+  "failedFiles": "Files that could not be read"
+}
