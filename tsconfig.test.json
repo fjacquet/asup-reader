@@ -29,7 +29,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@engines/*": ["./src/engines/*"],
-      "@types/*": ["./src/types/*"],
       "@utils/*": ["./src/utils/*"]
     }
   },

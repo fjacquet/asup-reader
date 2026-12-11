@@ -1,0 +1,217 @@
+export interface CapacityNow {
+  sizeGiB: number
+  usedGiB: number
+  availGiB: number
+  usedPct: number
+  cleanableGiB?: number
+  preCompGiB?: number
+}
+export interface CompWindow {
+  preCompGiB?: number
+  postCompGiB?: number
+  globalFactor?: number
+  localFactor?: number
+  totalFactor?: number
+}
+export interface Compression {
+  preCompGiB?: number
+  postCompGiB?: number
+  totalFactor?: number
+  reductionPct?: number
+  last24h?: CompWindow
+  last7d?: CompWindow
+}
+export interface Availability {
+  since?: string
+  systemPct?: number
+  systemExclControlledPct?: number
+  fsPct?: number
+  fsExclControlledPct?: number
+}
+export interface ConsumptionPoint {
+  date: string
+  availableGiB: number
+  consumedGiB: number
+  dataGiB: number
+  replGiB: number
+  ovhdGiB: number
+  cleanedGiB: number
+}
+export interface LicenseEntry {
+  feature: string
+  capacity: string
+  type: string
+  state: string
+  expiration: string
+}
+export interface Licenses {
+  activeTierTiB?: number
+  entries: LicenseEntry[]
+}
+export interface Mtree {
+  path: string
+  preCompGiB?: number
+  status?: string
+  retentionLock?: string
+  retentionLockEnabled?: boolean
+  snapshots?: { total: number; notExpired: number; expired: number }
+  comp24h?: CompWindow
+  comp7d?: CompWindow
+}
+export interface Alert {
+  id: string
+  postTime: string
+  severity: string
+  class: string
+  object: string
+  message: string
+  code?: string
+}
+export interface DiskStates {
+  inUse?: number
+  spare?: number
+  failed?: number
+  total?: number
+}
+export interface Disk {
+  id: string
+  slot?: string
+  model?: string
+  firmware?: string
+  serial?: string
+  capacity?: string
+  type?: string
+  reallocatedSectors?: number
+  temperatureC?: number
+  latencyMs?: number
+  busyPct?: number
+}
+export interface Enclosure {
+  id: string
+  model: string
+  serial: string
+  state: string
+  capacity: string
+}
+export interface Port {
+  name: string
+  speed?: string
+  supportedSpeeds?: string
+  linkUp?: boolean
+  state?: string
+  mtu?: number
+  rxErrors?: number
+  rxDropped?: number
+  txErrors?: number
+  txDropped?: number
+}
+export interface Route {
+  gateway: string
+  source: string
+  interfaceAddress: string
+}
+export interface ReplicationContext {
+  ctx: number
+  mode?: string
+  destination?: string
+  connectionHost?: string
+  enabled?: boolean
+  encryption?: boolean
+  state?: string
+  error?: string
+  connection?: string
+}
+export interface PerfSample {
+  time: string
+  readMBs: number
+  writeMBs: number
+  replNetInMBs: number
+  replNetOutMBs: number
+  replPreInMBs: number
+  replPreOutMBs: number
+  opsPerSec: number
+}
+export interface Certificate {
+  kind: string
+  subject: string
+  validUntil?: string
+}
+export interface Security {
+  encryptionEnabled?: boolean
+  tlsVersion?: string
+  mfaEnforced?: boolean
+  ssoEnabled?: boolean
+  servicesEnabled: string[]
+  ddboostFileReplEncryption?: boolean
+}
+export interface Ntp {
+  enabled?: boolean
+  lastSyncServer?: string
+}
+export interface Stability {
+  reboots?: number
+  crashesLifetime?: number
+  crashesSinceBoot?: number
+  kernelErrorLines: string[]
+  pciErrorLines: string[]
+  recoveredReadErrors: { device: string; total: number }[]
+}
+export interface Nvram {
+  errorsLine?: string
+  batteryStatuses: string[]
+}
+export interface Facts {
+  capacity?: CapacityNow
+  compression?: Compression
+  availability?: Availability
+  consumptionDaily: ConsumptionPoint[]
+  consumptionWeekly: ConsumptionPoint[]
+  licenses?: Licenses
+  mtrees: Mtree[]
+  alerts: Alert[]
+  alertsHistory: Alert[]
+  diskStates?: DiskStates
+  disks: Disk[]
+  enclosures: Enclosure[]
+  nvram?: Nvram
+  ports: Port[]
+  routes: Route[]
+  replication: ReplicationContext[]
+  perf: PerfSample[]
+  certificates: Certificate[]
+  security: Security
+  ntp?: Ntp
+  stability: Stability
+}
+export interface CapacityPoint {
+  date: string
+  availableGiB: number
+}
+export interface Projection {
+  sizeGiB: number
+  points: number
+  fromDate: string
+  toDate: string
+  slopeGiBPerDay: number
+  date80?: string
+  date90?: string
+  dateFull?: string
+}
+export type FindingLevel = 'orange' | 'red'
+export type FindingCategory = 'security' | 'configuration' | 'operations'
+export interface Finding {
+  ruleId: string
+  category: FindingCategory
+  focus: string
+  level: FindingLevel
+  subject: string
+  value: string
+  source: string
+}
+export interface SystemAnalysis {
+  facts: Facts
+  capacitySeries: CapacityPoint[]
+  projection?: Projection
+  compressionTrend: { date: string; totalFactor: number }[]
+  findings: Finding[]
+}

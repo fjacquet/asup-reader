@@ -23,7 +23,6 @@ export default defineConfig({
     alias: {
       '@': resolve(__dirname, './src'),
       '@engines': resolve(__dirname, './src/engines'),
-      '@types': resolve(__dirname, './src/types'),
       '@utils': resolve(__dirname, './src/utils'),
     },
   },
