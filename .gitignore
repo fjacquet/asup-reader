@@ -27,3 +27,6 @@ coverage
 *.sln
 *.sw?
 .superpowers/
+
+# Agent worktrees
+.claude/

@@ -14,7 +14,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "dump": "tsx src/cli/dump.ts"
+    "dump": "tsx --tsconfig tsconfig.node.json src/cli/dump.ts"
   },
   "dependencies": {
     "fflate": "^0.8.3",
