@@ -1,0 +1,35 @@
+import { strFromU8, unzipSync } from 'fflate'
+import PptxGenJS from 'pptxgenjs'
+import { describe, expect, it } from 'vitest'
+import { minimalSystem, richSystem, slideXml, testCtx } from '../../../../test/deck'
+import { addCyberSlide, addIdentitySlide, addMtreeSlide, addValueSlide } from './value'
+
+const adders = [addIdentitySlide, addValueSlide, addMtreeSlide, addCyberSlide]
+
+async function build(sys = richSystem()) {
+  const pptx = new PptxGenJS()
+  for (const add of adders) add(pptx, sys, testCtx())
+  return (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer
+}
+
+describe('value slides', () => {
+  it('builds 4 slides with hostname, factor and a chart part', async () => {
+    const sys = richSystem()
+    const buf = await build(sys)
+    const xml = slideXml(buf)
+    expect(xml).toHaveLength(4)
+    const host = sys.history.latest.identity.hostname
+    for (const x of xml) expect(x).toContain(host)
+    const factor = testCtx().fmt.factor(sys.analysis.facts.compression?.totalFactor)
+    expect(xml.join('')).toContain(factor)
+    const files = unzipSync(new Uint8Array(buf))
+    const charts = Object.keys(files).filter((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n))
+    expect(charts.length).toBeGreaterThan(0)
+    expect(charts.map((c) => strFromU8(files[c] ?? new Uint8Array())).join('')).toContain(
+      'barChart',
+    )
+  })
+  it('does not throw on a minimal system', async () => {
+    expect(slideXml(await build(minimalSystem()))).toHaveLength(4)
+  })
+})

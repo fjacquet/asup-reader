@@ -1,1 +1,45 @@
-{}
+{
+  "identity": {
+    "title": "Identity and availability",
+    "field": "Field",
+    "value": "Value",
+    "hostname": "Hostname",
+    "model": "Model",
+    "ddos": "DD OS version",
+    "serial": "Serial number",
+    "chassisSerial": "Chassis serial",
+    "serviceTag": "Service tag",
+    "uptime": "Uptime",
+    "availSince": "Availability since",
+    "availSystem": "System availability",
+    "availFs": "File system availability"
+  },
+  "value": {
+    "title": "Data reduction",
+    "preComp": "Pre-comp",
+    "postComp": "Post-comp",
+    "chartSize": "Size (GiB)",
+    "window": "Window",
+    "total": "Total factor",
+    "global": "Global factor",
+    "local": "Local factor",
+    "last24h": "Last 24 h",
+    "last7d": "Last 7 days",
+    "reduction": "Reduction"
+  },
+  "mtree": {
+    "title": "MTree compression",
+    "path": "MTree",
+    "preComp": "Pre-comp",
+    "factor": "Factor (7 d)",
+    "none": "No MTree compression data"
+  },
+  "cyber": {
+    "title": "Cyber resilience",
+    "retentionLock": "Retention lock: {{locked}} / {{total}} MTrees",
+    "encryption": "Encryption at rest: {{state}}",
+    "path": "MTree",
+    "mode": "Retention lock mode",
+    "snapshots": "Snapshots (total / not expired)"
+  }
+}

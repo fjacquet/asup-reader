@@ -1,1 +1,45 @@
-{}
+{
+  "identity": {
+    "title": "Identité et disponibilité",
+    "field": "Champ",
+    "value": "Valeur",
+    "hostname": "Nom d'hôte",
+    "model": "Modèle",
+    "ddos": "Version DD OS",
+    "serial": "Numéro de série",
+    "chassisSerial": "Série du châssis",
+    "serviceTag": "Service tag",
+    "uptime": "Durée de fonctionnement",
+    "availSince": "Disponibilité depuis",
+    "availSystem": "Disponibilité du système",
+    "availFs": "Disponibilité du système de fichiers"
+  },
+  "value": {
+    "title": "Réduction des données",
+    "preComp": "Pré-compression",
+    "postComp": "Post-compression",
+    "chartSize": "Taille (GiB)",
+    "window": "Fenêtre",
+    "total": "Facteur total",
+    "global": "Facteur global",
+    "local": "Facteur local",
+    "last24h": "24 dernières heures",
+    "last7d": "7 derniers jours",
+    "reduction": "Réduction"
+  },
+  "mtree": {
+    "title": "Compression des MTrees",
+    "path": "MTree",
+    "preComp": "Pré-compression",
+    "factor": "Facteur (7 j)",
+    "none": "Aucune donnée de compression par MTree"
+  },
+  "cyber": {
+    "title": "Cyber-résilience",
+    "retentionLock": "Retention lock : {{locked}} / {{total}} MTrees",
+    "encryption": "Chiffrement au repos : {{state}}",
+    "path": "MTree",
+    "mode": "Mode retention lock",
+    "snapshots": "Snapshots (total / non expirés)"
+  }
+}
