@@ -1,0 +1,39 @@
+import { useExport } from '@/hooks/useExport'
+import { useT } from '@/hooks/useT'
+import { useAsupStore } from '@/store/asupStore'
+import type { Lang } from '@/types/deck'
+
+export function ExportPanel() {
+  const t = useT()
+  const { customer, lang, annex, deck, setCustomer, setLang, setAnnex } = useAsupStore()
+  const { busy, exportPptx, exportXlsx } = useExport()
+  const disabled = deck === null || busy
+  return (
+    <section className="flex flex-col gap-3">
+      <h2>{t('ui.export.title')}</h2>
+      <label className="flex flex-col gap-1">
+        {t('ui.export.customer')}
+        <input value={customer} onChange={(e) => setCustomer(e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">
+        {t('ui.export.lang')}
+        <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+          <option value="fr">fr</option>
+          <option value="en">en</option>
+        </select>
+      </label>
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={annex} onChange={(e) => setAnnex(e.target.checked)} />
+        {t('ui.export.annex')}
+      </label>
+      <div className="flex gap-2">
+        <button type="button" disabled={disabled} onClick={() => void exportPptx()}>
+          {busy ? t('ui.export.busy') : t('ui.export.pptx')}
+        </button>
+        <button type="button" disabled={disabled} onClick={exportXlsx}>
+          {t('ui.export.xlsx')}
+        </button>
+      </div>
+    </section>
+  )
+}
