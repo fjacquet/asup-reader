@@ -2,9 +2,16 @@
 import { readFileSync } from 'node:fs'
 import { assembleDeckInput } from '@engines/assemble'
 import { ingestAsups } from '@engines/ingest'
-import { render, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import { useAsupStore } from '@/store/asupStore'
 import { AttentionSummary } from './AttentionSummary'
+
+beforeEach(() => useAsupStore.getState().setLang('en'))
+afterEach(() => {
+  cleanup()
+  useAsupStore.getState().reset()
+})
 
 const deck = () => {
   const bytes = new Uint8Array(readFileSync('src/test/fixtures/asup-rich.txt'))
@@ -52,4 +59,9 @@ it('shows the empty message', () => {
   for (const s of d.systems) s.analysis.findings = []
   render(<AttentionSummary deck={d} />)
   expect(screen.getByText('No attention points')).toBeInTheDocument()
+})
+
+it('renders its section heading', () => {
+  render(<AttentionSummary deck={deck()} />)
+  expect(screen.getByRole('heading', { name: 'Attention points' })).toBeInTheDocument()
 })

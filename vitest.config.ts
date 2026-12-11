@@ -10,7 +10,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: ['src/engines/**/*.ts', 'src/utils/**/*.ts'],
+      include: [
+        'src/engines/**/*.ts',
+        'src/utils/**/*.ts',
+        'src/store/**/*.ts',
+        'src/hooks/**/*.ts',
+        'src/components/**/*.tsx',
+      ],
       exclude: ['**/*.d.ts', '**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts'],
       thresholds: {
         lines: 75,

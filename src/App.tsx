@@ -28,6 +28,7 @@ function Shell() {
   if (!deck)
     return (
       <main className="mx-auto max-w-3xl p-8">
+        <h1 className="mb-6 text-center text-3xl font-semibold text-navy">{t('ui.appTitle')}</h1>
         <DropZone onFiles={(f) => void ingest(f)} busy={busy} variant="hero" />
       </main>
     )

@@ -40,6 +40,15 @@ describe('App', () => {
     expect(screen.getByText('Drop your ASUP files')).toBeInTheDocument()
   })
 
+  it('has exactly one h1 in the hero and in the dashboard', async () => {
+    render(<App />)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1, name: 'ASUP reader' })).toBeInTheDocument()
+    await userEvent.upload(screen.getByTestId('drop-input'), fixture('asup-rich.txt'))
+    await screen.findByRole('button', { name: 'Start over' })
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
   it('returns to the hero on reset', async () => {
     render(<App />)
     await userEvent.upload(screen.getByTestId('drop-input'), fixture('asup-rich.txt'))

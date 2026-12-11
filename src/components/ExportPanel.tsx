@@ -18,8 +18,8 @@ export function ExportPanel() {
       <label className="flex flex-col gap-1">
         {t('ui.export.lang')}
         <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-          <option value="fr">fr</option>
-          <option value="en">en</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
         </select>
       </label>
       <label className="flex items-center gap-2">

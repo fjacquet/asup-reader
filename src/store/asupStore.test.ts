@@ -25,6 +25,17 @@ describe('asupStore', () => {
     expect(st().result?.systems[0]?.snapshots.length).toBe(1)
     expect(st().result?.failedFiles.length).toBe(0)
   })
+  it('keeps two different files with the same name and length', () => {
+    const a = { name: 'a.txt', bytes: strToU8('aaaa') }
+    const b = { name: 'a.txt', bytes: strToU8('bbbb') }
+    st().addFiles([a])
+    st().addFiles([b])
+    expect(st().inputs.length).toBe(2)
+  })
+  it('dedupes an identical file twice in one batch', () => {
+    st().addFiles([rich, { ...rich }])
+    expect(st().inputs.length).toBe(1)
+  })
   it('keeps a null deck and reports non-ASUP files', () => {
     st().addFiles([{ name: 'x.txt', bytes: strToU8('hello') }])
     expect(st().deck).toBeNull()

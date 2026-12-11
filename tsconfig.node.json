@@ -31,6 +31,6 @@
       "@utils/*": ["./src/utils/*"]
     }
   },
-  "include": ["vitest.config.ts", "src/cli/**/*"],
+  "include": ["vite.config.ts", "vitest.config.ts", "src/cli/**/*"],
   "exclude": ["src/**/*.test.ts"]
 }

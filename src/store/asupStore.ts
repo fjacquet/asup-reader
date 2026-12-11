@@ -50,11 +50,14 @@ export const useAsupStore = create<State & Actions>()((set, get) => {
     lang: defaultLang(),
     annex: true,
     addFiles: (added) => {
-      const known = get().inputs
-      const fresh = added.filter(
-        (a) => !known.some((k) => k.name === a.name && k.bytes.length === a.bytes.length),
-      )
-      const inputs = [...known, ...fresh]
+      const inputs = [...get().inputs]
+      for (const a of added) {
+        const same = (k: AsupInput) =>
+          k.name === a.name &&
+          k.bytes.length === a.bytes.length &&
+          k.bytes.every((v, i) => v === a.bytes[i])
+        if (!inputs.some(same)) inputs.push(a)
+      }
       const result = ingestAsups(inputs)
       update({ inputs, result })
       return result
