@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { analyzeSystem } from '@engines/analyze'
@@ -37,8 +38,17 @@ export async function runCli(argv: string[]): Promise<number> {
     out = join(dirname(first), `${basename(first, extname(first))}_deck.pptx`)
   }
   // Outputs must be new files, never an input (it would be overwritten).
+  // Parent dir is resolved through symlinks; APFS on macOS is case-insensitive by default.
+  const canon = (p: string) => {
+    let dirPath = dirname(resolve(p))
+    try {
+      dirPath = realpathSync(dirPath)
+    } catch {}
+    const full = join(dirPath, basename(p))
+    return process.platform === 'darwin' ? full.toLowerCase() : full
+  }
   const clobbers = (p: string | undefined) =>
-    p !== undefined && files.some((f) => resolve(f) === resolve(p))
+    p !== undefined && files.some((f) => canon(f) === canon(p))
   if (
     first === undefined ||
     !out?.endsWith('.pptx') ||

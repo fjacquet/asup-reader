@@ -1,4 +1,12 @@
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
@@ -56,6 +64,20 @@ describe('asup-deck', () => {
       `output would overwrite input: ${f}`,
     )
     expect(readFileSync(f).equals(before)).toBe(true)
+  })
+
+  it.skipIf(process.platform !== 'darwin')('refuses a case-variant of an input', async () => {
+    const f = join(dir, 'In.pptx')
+    copyFileSync(fixture, f)
+    expect(await runCli([f, '--out', join(dir, 'in.pptx')])).toBe(2)
+  })
+
+  it('refuses an output reaching an input through a symlinked directory', async () => {
+    const f = join(dir, 'in.pptx')
+    copyFileSync(fixture, f)
+    const link = join(dir, 'link')
+    symlinkSync(dir, link)
+    expect(await runCli([f, '--out', join(link, 'in.pptx')])).toBe(2)
   })
 
   it('defaults --out to <dir of first input>/<basename>_deck.pptx', async () => {
