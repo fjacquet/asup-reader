@@ -6,6 +6,7 @@ import enCommon from './en/common.json'
 import enFleet from './en/fleet.json'
 import enHealth from './en/health.json'
 import enRules from './en/rules.json'
+import enUi from './en/ui.json'
 import enValue from './en/value.json'
 import enXlsx from './en/xlsx.json'
 import frAnnex from './fr/annex.json'
@@ -14,6 +15,7 @@ import frCommon from './fr/common.json'
 import frFleet from './fr/fleet.json'
 import frHealth from './fr/health.json'
 import frRules from './fr/rules.json'
+import frUi from './fr/ui.json'
 import frValue from './fr/value.json'
 import frXlsx from './fr/xlsx.json'
 
@@ -29,6 +31,7 @@ export const resources = {
       annex: frAnnex,
       rules: frRules,
       xlsx: frXlsx,
+      ui: frUi,
     },
   },
   en: {
@@ -41,6 +44,7 @@ export const resources = {
       annex: enAnnex,
       rules: enRules,
       xlsx: enXlsx,
+      ui: enUi,
     },
   },
 }

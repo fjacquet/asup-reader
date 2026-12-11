@@ -1,0 +1,67 @@
+import { assembleDeckInput } from '@engines/assemble'
+import { ingestAsups } from '@engines/ingest'
+import { create } from 'zustand'
+import type { IngestResult } from '@/types/asup'
+import type { DeckInput, Lang } from '@/types/deck'
+
+export type AsupInput = { name: string; bytes: Uint8Array }
+
+type State = {
+  inputs: AsupInput[]
+  result: IngestResult | null
+  deck: DeckInput | null
+  customer: string
+  lang: Lang
+  annex: boolean
+}
+
+type Actions = {
+  addFiles: (inputs: AsupInput[]) => IngestResult
+  setCustomer: (s: string) => void
+  setLang: (l: Lang) => void
+  setAnnex: (b: boolean) => void
+  reset: () => void
+}
+
+// fr without a navigator (node tests) or on a French browser, else en.
+const defaultLang = (): Lang =>
+  typeof navigator === 'undefined' || navigator.language?.toLowerCase().startsWith('fr')
+    ? 'fr'
+    : 'en'
+
+const buildDeck = (s: State): DeckInput | null =>
+  s.result && s.result.systems.length > 0
+    ? assembleDeckInput(
+        s.result,
+        { customer: s.customer, lang: s.lang, annex: s.annex },
+        new Date(),
+      )
+    : null
+
+export const useAsupStore = create<State & Actions>()((set, get) => {
+  // Apply a patch, then rebuild the deck from the merged state.
+  const update = (patch: Partial<State>) =>
+    set((s) => ({ ...patch, deck: buildDeck({ ...s, ...patch }) }))
+  return {
+    inputs: [],
+    result: null,
+    deck: null,
+    customer: '',
+    lang: defaultLang(),
+    annex: true,
+    addFiles: (added) => {
+      const known = get().inputs
+      const fresh = added.filter(
+        (a) => !known.some((k) => k.name === a.name && k.bytes.length === a.bytes.length),
+      )
+      const inputs = [...known, ...fresh]
+      const result = ingestAsups(inputs)
+      update({ inputs, result })
+      return result
+    },
+    setCustomer: (customer) => update({ customer }),
+    setLang: (lang) => update({ lang }),
+    setAnnex: (annex) => update({ annex }),
+    reset: () => set({ inputs: [], result: null, deck: null, customer: '' }),
+  }
+})
