@@ -1,4 +1,4 @@
-import type { AsupSnapshot, FailedFile, IngestResult } from '../types/asup'
+import type { AsupSnapshot, FailedFile, IngestResult } from '@/types/asup'
 import { decodeInput } from './parser/decode'
 import { AsupParseError, parseAsup } from './parser/parseAsup'
 
@@ -28,7 +28,11 @@ export function ingestAsups(files: { name: string; bytes: Uint8Array }[]): Inges
       } catch (e) {
         failedFiles.push(
           e instanceof AsupParseError
-            ? { file: d.name, reason: e.reason }
+            ? {
+                file: d.name,
+                reason: e.reason,
+                ...(e.reason === 'no-identity' && { detail: e.message }),
+              }
             : {
                 file: d.name,
                 reason: 'unreadable',

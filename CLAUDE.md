@@ -30,5 +30,5 @@ never stage with `git add .` or `-A` (stage explicit paths). Tests use synthetic
 
 Strict TS + `noUncheckedIndexedAccess`, `import type`, no enums/namespaces. Biome: single
 quotes, no semicolons, 2 spaces, 100 cols. Tests next to source as `*.test.ts`. Path aliases
-`@/*`, `@engines/*`, `@types/*`, `@utils/*` (sub-path always). Engines are pure; Zod at the parse
+`@/*`, `@engines/*`, `@utils/*` (sub-path always; use `@/types/...`, since `@types/*` collides with TS). Engines are pure; Zod at the parse
 boundary.

@@ -52,4 +52,23 @@ describe('asup-dump', () => {
     expect(await runCli([fixture, '--json', j])).toBe(0)
     expect(JSON.parse(readFileSync(j, 'utf8')).systems[0].serial).toBe('TST0000000001')
   })
+
+  it('rejects --json without a .json value', async () => {
+    expect(await runCli([fixture, '--json'])).toBe(2)
+    expect(err).toContain('usage')
+  })
+
+  it('refuses --json that would swallow an input file', async () => {
+    const a = join(dir, 'a.txt')
+    const b = join(dir, 'b.txt')
+    writeFileSync(a, 'keep')
+    writeFileSync(b, 'keep')
+    expect(await runCli(['--json', a, b])).toBe(2)
+    expect(readFileSync(a, 'utf8')).toBe('keep')
+  })
+
+  it('survives an unreadable path', async () => {
+    expect(await runCli([fixture, join(dir, 'nope.txt')])).toBe(0)
+    expect(err).toContain('unreadable')
+  })
 })

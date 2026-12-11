@@ -1,4 +1,4 @@
-import type { Section, Subsection } from '../../types/asup'
+import type { Section, Subsection } from '@/types/asup'
 import { parseTables } from './genericTable'
 
 const SECTION_RE = /^={10}\s+(.+?)\s+={10}\s*$/

@@ -1,4 +1,4 @@
-import type { Table } from '../../types/asup'
+import type { Table } from '@/types/asup'
 
 const SEP = /^\s*-+(\s+-+)+\s*$/
 const MAX_HEADER = 3

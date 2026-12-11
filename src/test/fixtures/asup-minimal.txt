@@ -45,3 +45,4 @@ There is 1 active alert.
 
 ==========  CLUSTER NOT ENABLED  ==========
 ==========  CLUSTER NOT ENABLED  ==========
+[EOF]

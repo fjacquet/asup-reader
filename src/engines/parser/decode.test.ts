@@ -21,6 +21,15 @@ describe('decodeInput', () => {
     ])
   })
 
+  it('skips macOS zip junk', () => {
+    const zip = zipSync({
+      'a.txt': strToU8('1'),
+      '__MACOSX/._a.txt': strToU8('2'),
+      'x/._b.txt': strToU8('3'),
+    })
+    expect(decodeInput('z.zip', zip).map((f) => f.name)).toEqual(['z.zip/a.txt'])
+  })
+
   it('decodes a gz inside a zip', () => {
     const zip = zipSync({ 'a.txt.gz': gzipSync(strToU8('hi')) })
     expect(decodeInput('z.zip', zip)).toEqual([{ name: 'z.zip/a.txt', text: 'hi' }])

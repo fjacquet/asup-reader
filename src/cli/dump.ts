@@ -1,27 +1,47 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { basename } from 'node:path'
-import { ingestAsups } from '../engines/ingest'
+import { basename, resolve } from 'node:path'
+import { ingestAsups } from '@engines/ingest'
 
 export async function runCli(argv: string[]): Promise<number> {
   const files: string[] = []
   let json: string | undefined
+  let jsonFlag = false
   let quiet = false
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i] as string
-    if (a === '--json') json = argv[++i]
-    else if (a === '--quiet') quiet = true
+    if (a === '--json') {
+      jsonFlag = true
+      json = argv[++i]
+    } else if (a === '--quiet') quiet = true
     else if (!a.startsWith('-')) files.push(a)
   }
-  if (files.length === 0) {
+  // --json must name a new .json file, never swallow an input (it would be overwritten).
+  const badJson =
+    jsonFlag &&
+    (json === undefined ||
+      !json.endsWith('.json') ||
+      files.some((f) => resolve(f) === resolve(json as string)))
+  if (files.length === 0 || badJson) {
     process.stderr.write('usage: asup-dump <file...> [--json out.json] [--quiet]\n')
     return 2
   }
   try {
-    const inputs = await Promise.all(
-      files.map(async (f) => ({ name: basename(f), bytes: new Uint8Array(await readFile(f)) })),
-    )
+    const unreadable: string[] = []
+    const inputs = (
+      await Promise.all(
+        files.map(async (f) => {
+          try {
+            return { name: basename(f), bytes: new Uint8Array(await readFile(f)) }
+          } catch {
+            unreadable.push(f)
+            return undefined
+          }
+        }),
+      )
+    ).filter((i) => i !== undefined)
     const result = ingestAsups(inputs)
     if (!quiet) {
+      for (const f of unreadable) process.stderr.write(`skipped ${f}: unreadable\n`)
       for (const f of result.failedFiles) process.stderr.write(`skipped ${f.file}: ${f.reason}\n`)
     }
     for (const s of result.systems) {

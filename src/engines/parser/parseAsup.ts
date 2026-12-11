@@ -1,4 +1,4 @@
-import type { AsupSnapshot, ParseWarning } from '../../types/asup'
+import type { AsupSnapshot, ParseWarning } from '@/types/asup'
 import { identitySchema } from './schemas'
 import { splitAsup } from './splitSections'
 
@@ -46,7 +46,10 @@ export function parseAsup(fileName: string, text: string): AsupSnapshot {
   if (!parsed.success) throw new AsupParseError('no-identity', parsed.error.message)
 
   const warnings: ParseWarning[] = []
-  if (preamble['Telemetry-Truncated'] === 'true') warnings.push({ message: 'truncated' })
+  // Genuine ASUPs end with a final [EOF] line; its absence means the file was cut.
+  const lastLine = text.trimEnd().split(/\r?\n/).at(-1)?.trim()
+  if (preamble['Telemetry-Truncated'] === 'true' || lastLine !== '[EOF]')
+    warnings.push({ message: 'truncated' })
   if (parsed.data.haEnabled) warnings.push({ message: 'ha-enabled-unsupported' })
   return { fileName, preamble, identity: parsed.data, sections, warnings }
 }

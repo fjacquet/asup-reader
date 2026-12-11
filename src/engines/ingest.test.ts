@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import type { SystemHistory } from '../types/asup'
+import type { SystemHistory } from '@/types/asup'
 import { ingestAsups } from './ingest'
 
 const base = readFileSync('src/test/fixtures/asup-minimal.txt', 'utf8')
@@ -60,5 +60,15 @@ describe('ingestAsups', () => {
     const zip = zipSync({ 'a.txt': strToU8(base) })
     const r = ingestAsups([{ name: 'bad.zip', bytes: zip.slice(0, 10) }])
     expect(r.failedFiles[0]).toMatchObject({ file: 'bad.zip', reason: 'unreadable' })
+  })
+
+  it('reports the Zod detail for no-identity', () => {
+    const t = base
+      .split('\n')
+      .filter((l) => !/^(Telemetry-Serial:|SYSTEM_SERIALNO=)/.test(l))
+      .join('\n')
+    const r = ingestAsups([file('a.txt', t)])
+    expect(r.failedFiles[0]?.reason).toBe('no-identity')
+    expect(r.failedFiles[0]?.detail).toBeTruthy()
   })
 })

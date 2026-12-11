@@ -50,6 +50,12 @@ describe('parseAsup', () => {
     expect(s.identity.serial).toBe('TST0000000001')
   })
 
+  it('flags truncated when the [EOF] marker is missing, even if the flag is false', () => {
+    const cut = text.split('\n').slice(0, 30).join('\n')
+    const s = parseAsup('x', cut)
+    expect(s.warnings).toEqual([{ message: 'truncated' }])
+  })
+
   it('rejects non-ASUP text', () => {
     expect(reasonOf(() => parseAsup('x', 'hello world'))).toBe('not-asup')
   })

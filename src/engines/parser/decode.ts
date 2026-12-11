@@ -14,12 +14,18 @@ const wanted = (path: string) => {
   return /\.txt$/i.test(base) || !base.includes('.')
 }
 
+// macOS Finder resource-fork entries.
+const junk = /(^|\/)(__MACOSX\/|\._)/
+
 export function decodeInput(name: string, bytes: Uint8Array): DecodedFile[] {
   try {
     if (isGzip(bytes)) return decodeInput(name.replace(/\.gz$/i, ''), gunzipSync(bytes))
     if (isZip(bytes)) {
       return Object.entries(unzipSync(bytes))
-        .filter(([path]) => !path.endsWith('/') && (wanted(path) || /\.gz$/i.test(path)))
+        .filter(
+          ([path]) =>
+            !path.endsWith('/') && !junk.test(path) && (wanted(path) || /\.gz$/i.test(path)),
+        )
         .flatMap(([path, data]) => decodeInput(`${name}/${path}`, data))
     }
   } catch (e) {
