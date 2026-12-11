@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "types": [],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
     "target": "ES2022",
     "useDefineForClassFields": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
@@ -33,5 +34,5 @@
     }
   },
   "include": ["src"],
-  "exclude": ["src/cli", "src/**/*.test.ts", "src/test"]
+  "exclude": ["src/cli", "src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
 }
