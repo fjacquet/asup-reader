@@ -13,11 +13,19 @@ export function ExportPanel() {
       <h2>{t('ui.export.title')}</h2>
       <label className="flex flex-col gap-1">
         {t('ui.export.customer')}
-        <input value={customer} onChange={(e) => setCustomer(e.target.value)} />
+        <input
+          className="rounded border border-grey px-3 py-2"
+          value={customer}
+          onChange={(e) => setCustomer(e.target.value)}
+        />
       </label>
       <label className="flex flex-col gap-1">
         {t('ui.export.lang')}
-        <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+        <select
+          className="rounded border border-grey px-3 py-2"
+          value={lang}
+          onChange={(e) => setLang(e.target.value as Lang)}
+        >
           <option value="fr">Français</option>
           <option value="en">English</option>
         </select>
@@ -27,10 +35,20 @@ export function ExportPanel() {
         {t('ui.export.annex')}
       </label>
       <div className="flex gap-2">
-        <button type="button" disabled={disabled} onClick={() => void exportPptx()}>
+        <button
+          type="button"
+          className="rounded bg-navy px-4 py-2 text-white disabled:opacity-50"
+          disabled={disabled}
+          onClick={() => void exportPptx()}
+        >
           {busy ? t('ui.export.busy') : t('ui.export.pptx')}
         </button>
-        <button type="button" disabled={disabled} onClick={exportXlsx}>
+        <button
+          type="button"
+          className="rounded bg-navy px-4 py-2 text-white disabled:opacity-50"
+          disabled={disabled}
+          onClick={exportXlsx}
+        >
           {t('ui.export.xlsx')}
         </button>
       </div>

@@ -1,12 +1,16 @@
 {
   "appTitle": "ASUP reader",
   "drop": {
+    "intro": "Transforme les fichiers ASUP Data Domain en présentation client et classeur Excel.",
     "title": "Déposez vos fichiers ASUP",
     "hint": ".txt, .gz ou .zip — plusieurs fichiers = plusieurs points dans le temps",
     "browse": "Parcourir",
     "addMore": "Ajouter des ASUP",
     "busy": "Analyse en cours…",
     "privacy": "Traitement 100 % local : aucun fichier ne quitte votre navigateur."
+  },
+  "nav": {
+    "title": "Systèmes"
   },
   "systems": {
     "title": "Systèmes",
@@ -31,11 +35,6 @@
       "subject": "Sujet",
       "value": "Valeur"
     }
-  },
-  "warnings": {
-    "title": "Avertissements d'analyse",
-    "none": "Aucun avertissement",
-    "parse": "{{host}} : {{count}} avertissement(s)"
   },
   "failedReason": {
     "not-asup": "pas un ASUP",

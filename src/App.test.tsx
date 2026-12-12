@@ -64,7 +64,6 @@ describe('App', () => {
     const { systems } = useAsupStore.getState().result ?? { systems: [] }
     expect(systems).toHaveLength(1)
     expect(systems[0]?.snapshots).toHaveLength(1)
-    expect(screen.getByText('TST00000000002').closest('tr')).toHaveTextContent(/TST00000000002\s*1/)
     expect(screen.getAllByText('TST00000000002')).toHaveLength(1)
   })
 

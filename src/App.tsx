@@ -34,7 +34,7 @@ function Shell() {
     )
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-6 p-8">
-      <header className="flex items-center gap-4">
+      <header className="flex items-center gap-4 print:hidden">
         <h1 className="mr-auto text-2xl font-semibold text-navy">{t('ui.appTitle')}</h1>
         <DropZone onFiles={(f) => void ingest(f)} busy={busy} variant="compact" />
         <button type="button" onClick={reset} className="rounded border border-grey px-4 py-2">

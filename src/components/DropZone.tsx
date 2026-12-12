@@ -34,6 +34,7 @@ export function DropZone({ onFiles, busy, variant }: Props) {
       } ${hero ? 'p-12' : 'p-4'}`}
     >
       {hero && <h2 className="text-xl font-semibold text-navy">{t('ui.drop.title')}</h2>}
+      {hero && <p>{t('ui.drop.intro')}</p>}
       {hero && <p className="text-grey">{t('ui.drop.hint')}</p>}
       <input
         ref={input}

@@ -1,12 +1,16 @@
 {
   "appTitle": "ASUP reader",
   "drop": {
+    "intro": "Turns Data Domain ASUP files into a customer deck and Excel workbook.",
     "title": "Drop your ASUP files",
     "hint": ".txt, .gz or .zip — several files = several points in time",
     "browse": "Browse",
     "addMore": "Add ASUPs",
     "busy": "Analysing…",
     "privacy": "100% local processing: no file leaves your browser."
+  },
+  "nav": {
+    "title": "Systems"
   },
   "systems": {
     "title": "Systems",
@@ -31,11 +35,6 @@
       "subject": "Subject",
       "value": "Value"
     }
-  },
-  "warnings": {
-    "title": "Parse warnings",
-    "none": "No warnings",
-    "parse": "{{host}}: {{count}} warning(s)"
   },
   "failedReason": {
     "not-asup": "not an ASUP",
