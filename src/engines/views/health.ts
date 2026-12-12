@@ -56,7 +56,7 @@ export function replicationView(sys: SystemDeckData, ctx: SlideCtx, i: number): 
           {
             label: t('health.replication.tile.healthy'),
             value: `${ok} / ${repl.length}`,
-            tone: ok === repl.length ? 'ok' : 'red',
+            tone: levelOf(findings, /^replication\.state$/, true),
           },
           {
             label: t('health.replication.tile.total'),

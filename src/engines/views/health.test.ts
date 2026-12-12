@@ -63,12 +63,14 @@ describe('health views', () => {
     expect(legend?.rows).toHaveLength(rules.size)
   })
 
-  it('errors: tiles are ok only when a finding rule backs them', () => {
-    const v = errorsView(richSystem(), testCtx(), 0)
-    expect(v.tiles).toHaveLength(4)
-    const ok = v.tiles.filter((x) => x.tone === 'ok').map((x) => x.label)
-    for (const l of ok) expect(['Active alerts', 'Crashes since boot']).toContain(l)
-    expect(v.tiles[1]?.tone).toBe('primary')
+  it('errors: an active-alert finding makes the Active alerts tile non-ok', () => {
+    const sys = richSystem()
+    const f = finding(sys, { ruleId: 'alerts.active', level: 'orange', subject: 'W1' })
+    const tile = (s: SystemDeckData) =>
+      errorsView(s, testCtx(), 0).tiles.find((x) => x.label === 'Active alerts')
+    expect(tile(withFacts(sys, {}, [f]))?.tone).toBe('orange')
+    expect(tile(withFacts(sys, {}, []))?.tone).toBe('ok')
+    expect(errorsView(sys, testCtx(), 0).tiles[1]?.tone).toBe('primary')
   })
 
   it('hardware draws a doughnut and never prints n/a for failed', () => {
@@ -82,9 +84,18 @@ describe('health views', () => {
       )
     const v = hardwareView(withFacts(sys, { diskStates: { total: 240 } }), testCtx(), 0)
     expect(v.facts.some((f) => f.label === 'Failed disks')).toBe(false)
-    expect(v.facts.some((f) => f.value.includes('n/a') && f.label.includes('Failed'))).toBe(false)
     expect(v.charts).toEqual([])
     expect(v.title).not.toContain('failed disk')
+  })
+
+  it('hardware doughnut keeps only the known slices', () => {
+    const v = hardwareView(
+      withFacts(richSystem(), { diskStates: { total: 10, inUse: 9, failed: 1 } }),
+      testCtx(),
+      0,
+    )
+    const c = v.charts[0]
+    expect(c?.kind === 'doughnut' && c.slices.map((s) => s.label)).toEqual(['In use', 'Failed'])
   })
 
   it('colours rows by the worst finding naming the subject', () => {
@@ -119,6 +130,10 @@ describe('health views', () => {
     const healthy = replicationView(withFacts(sys, {}, []), testCtx(), 0)
     expect(healthy.tiles[0]).toMatchObject({ value: `${ctxs.length} / ${ctxs.length}`, tone: 'ok' })
     expect(healthy.tiles[1]?.tone).toBe('primary')
+    for (const level of ['orange', 'red'] as const) {
+      const bad = finding(sys, { ruleId: 'replication.state', level, subject: 'x' })
+      expect(replicationView(withFacts(sys, {}, [bad]), testCtx(), 0).tiles[0]?.tone).toBe(level)
+    }
   })
 
   it('minimal system: clean, no green on unknown', () => {
@@ -127,6 +142,8 @@ describe('health views', () => {
       for (const tb of v.tables.filter((x) => x.rows.length === 0))
         expect(tb.headers.length).toBeGreaterThan(0)
     }
+    for (const v of all(minimalSystem()))
+      for (const tile of v.tiles) if (tile.value.includes('n/a')) expect(tile.tone).not.toBe('ok')
     const err = errorsView(minimalSystem(), testCtx(), 0)
     const reboots = err.tiles.find((x) => x.label === 'Reboots')
     expect(reboots?.tone).toBe('unknown')
