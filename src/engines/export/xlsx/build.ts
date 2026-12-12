@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
-import { planAnnex } from '../annex'
+import { type AnnexEntry, freeLines, planAnnex } from '../annex'
+import { statusWord } from '../pptx/layout'
 import { worstLevel } from '../pptx/primitives'
 
 type Cell = string | number | boolean | undefined
@@ -214,11 +215,30 @@ function tabRows(
   }
 }
 
+/** Max string length per column over the first 200 rows, clamped to 8..60. */
+function colWidths(aoa: Cell[][]): { wch: number }[] {
+  const n = Math.max(0, ...aoa.map((r) => r.length))
+  return Array.from({ length: n }, (_, c) => ({
+    wch: Math.min(60, Math.max(8, ...aoa.slice(0, 200).map((r) => String(r[c] ?? '').length))),
+  }))
+}
+
+/** Raw annex tab rows: parsed tables split into columns, else one line per row. */
+function annexRows(e: AnnexEntry): Cell[][] {
+  if (!e.subsections.some((s) => s.tables.length > 0)) return e.lines.map((l) => [l])
+  const blocks = e.subsections.map((s) => [
+    ...(s.title ? [[s.title]] : []),
+    ...s.tables.flatMap((t) => [t.columns, ...t.rows]),
+    ...freeLines(s).map((l) => [l]),
+  ])
+  return blocks.flatMap((b, i) => (i > 0 ? [[], ...b] : b))
+}
+
 const perSystem = (tab: string) => tab !== 'Systems' && tab !== 'Failed files'
 
 export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   const data: Record<string, Rows> = Object.fromEntries(Object.keys(COLUMNS).map((k) => [k, []]))
-  const raw: [string, string[]][] = []
+  const raw: [string, AnnexEntry][] = []
   input.systems.forEach(({ history, analysis }, i) => {
     const { identity } = history.latest
     const f = analysis.facts
@@ -235,7 +255,7 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         analysis.findings.length,
         identity.uptime,
         f.compression?.totalFactor,
-        worstLevel(analysis.findings),
+        statusWord(t, worstLevel(analysis.findings)),
       ],
     ]
     for (const [tab, rows] of Object.entries({
@@ -247,18 +267,23 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         ...rows.map((r) => (tab === 'Systems' ? [host, ...r] : [host, history.serial, ...r])),
       )
     }
-    for (const e of planAnnex(history.latest, i))
-      if (!e.fits && e.sheet) raw.push([e.sheet, e.lines])
+    for (const e of planAnnex(history.latest, i)) if (!e.fits && e.sheet) raw.push([e.sheet, e])
   })
   data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
   const wb = XLSX.utils.book_new()
   for (const [name, keys] of Object.entries(COLUMNS)) {
     const cols = perSystem(name) ? [keys[0], 'systemSerial', ...keys.slice(1)] : keys
     const aoa = [cols.map((k) => t(`xlsx.${k}`)), ...(data[name] ?? [])]
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), name)
+    const ws = XLSX.utils.aoa_to_sheet(aoa)
+    ws['!cols'] = colWidths(aoa)
+    ws['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(cols.length - 1)}${aoa.length}` }
+    XLSX.utils.book_append_sheet(wb, ws, name)
   }
-  for (const [name, lines] of raw) {
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lines.map((l) => [l])), name)
+  for (const [name, e] of raw) {
+    const rows = annexRows(e)
+    const ws = XLSX.utils.aoa_to_sheet(rows)
+    ws['!cols'] = colWidths(rows)
+    XLSX.utils.book_append_sheet(wb, ws, name)
   }
-  return new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }))
+  return new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx', cellStyles: true }))
 }

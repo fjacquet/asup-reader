@@ -4,6 +4,8 @@ import { createT } from '@/i18n'
 import { minimalSystem, richSystem } from '@/test/deck'
 import type { DeckInput } from '@/types/deck'
 import { planAnnex } from '../annex'
+import { statusWord } from '../pptx/layout'
+import { worstLevel } from '../pptx/primitives'
 import { buildWorkbook } from './build'
 
 const TABS = [
@@ -82,7 +84,7 @@ describe('buildWorkbook', () => {
     const col = (k: string) => rows[1]?.[rows[0]?.indexOf(t(`xlsx.${k}`)) ?? -1]
     expect(col('uptime')).toBe(rich.history.latest.identity.uptime)
     expect(col('totalFactor')).toBe(rich.analysis.facts.compression?.totalFactor)
-    expect(['ok', 'orange', 'red']).toContain(col('status'))
+    expect(col('status')).toBe(statusWord(t, worstLevel(rich.analysis.findings)))
   })
 
   it('Failed files tab lists every failed file', () => {
@@ -101,7 +103,91 @@ describe('buildWorkbook', () => {
   it('writes non-fitting annex sections as raw tabs', () => {
     const wb = read([rich])
     for (const e of planAnnex(rich.history.latest, 0).filter((x) => !x.fits)) {
-      expect(aoa(wb, e.sheet ?? '').length).toBe(e.lines.length)
+      const rows = aoa(wb, e.sheet ?? '').length
+      if (e.subsections.some((x) => x.tables.length > 0)) expect(rows).toBeGreaterThan(0)
+      else expect(rows).toBe(e.lines.length)
     }
+  })
+
+  const readStyled = (sys: DeckInput['systems']) =>
+    XLSX.read(buildWorkbook(input(sys), createT('en')), { type: 'array', cellStyles: true })
+  const withSection = (
+    lines: string[],
+    subsections: {
+      title: string
+      lines: string[]
+      tables: { columns: string[]; rows: string[][] }[]
+    }[],
+  ) => {
+    const sys = structuredClone(rich)
+    sys.history.latest.sections.push({ name: 'Synthetic', startLine: 0, lines, subsections })
+    return sys
+  }
+  const bigTable = {
+    columns: ['colA', 'colB', 'colC'],
+    rows: Array.from({ length: 60 }, (_, i) => [`a${i}`, `b${i}`, `c${i}`]),
+  }
+  const synthSheet = (sys: DeckInput['systems']) => {
+    const e = planAnnex(sys[0]?.history.latest as never, 0).find((x) => x.section === 'Synthetic')
+    return e?.sheet ?? ''
+  }
+
+  it('sets widths on every tab and autofilter on fixed tabs only', () => {
+    const wb = readStyled([rich, withSection(['x'], [])])
+    const raw = wb.SheetNames.slice(13)
+    expect(raw.length).toBeGreaterThan(0)
+    for (const n of wb.SheetNames) {
+      const ws = wb.Sheets[n] as XLSX.WorkSheet
+      const cols = ws['!cols'] ?? []
+      const range = XLSX.utils.decode_range(ws['!ref'] ?? 'A1')
+      expect(cols.length).toBe(range.e.c + 1)
+      for (const c of cols) expect(c.wch).toBeGreaterThanOrEqual(8)
+      for (const c of cols) expect(c.wch).toBeLessThanOrEqual(60)
+      if (TABS.includes(n)) {
+        const last = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: range.e })
+        expect(ws['!autofilter']?.ref).toBe(last)
+      } else expect(ws['!autofilter']).toBeUndefined()
+    }
+  })
+
+  it('header-only tab gets a valid autofilter', () => {
+    const ws = readStyled([minimalSystem()]).Sheets['Failed files'] as XLSX.WorkSheet
+    expect(ws['!autofilter']?.ref).toBe('A1:B1')
+  })
+
+  it('splits parsed tables into columns on raw tabs', () => {
+    const sys = withSection(
+      ['free text'],
+      [{ title: 'T', lines: ['free text'], tables: [bigTable] }],
+    )
+    const name = synthSheet([sys])
+    const rows = aoa(read([sys]), name)
+    expect(rows.some((r) => r[0] === 'colA' && r[1] === 'colB' && r[2] === 'colC')).toBe(true)
+    expect(rows.filter((r) => r[0] === 'free text')).toHaveLength(1)
+  })
+
+  it('keeps a section without tables in one column', () => {
+    const sys = withSection(
+      Array.from({ length: 40 }, (_, i) => `line ${i}`),
+      [],
+    )
+    const rows = aoa(read([sys]), synthSheet([sys]))
+    expect(rows).toHaveLength(40)
+    expect(rows.every((r) => r.length === 1)).toBe(true)
+  })
+
+  it('handles ragged tables', () => {
+    const sys = withSection(
+      [],
+      [
+        {
+          title: 'T',
+          lines: [],
+          tables: [{ columns: ['a'], rows: [['1', '2', '3'], ['4']].concat(bigTable.rows) }],
+        },
+      ],
+    )
+    const wb = readStyled([sys])
+    expect(wb.Sheets[synthSheet([sys])]?.['!cols']?.length).toBeGreaterThanOrEqual(3)
   })
 })
