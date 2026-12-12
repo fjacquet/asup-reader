@@ -81,7 +81,6 @@ describe('evaluateFindings', () => {
       'disk.reallocated',
       'stability.crash',
       'network.drops',
-      'security.retentionLock',
       'security.encryption',
       'security.ddboostReplEncryption',
       'security.mfa',
@@ -91,8 +90,7 @@ describe('evaluateFindings', () => {
     expect(f[1]).toMatchObject({ level: 'orange', subject: '2.1', value: '432' })
     expect(f[2]).toMatchObject({ level: 'orange', value: '8' })
     expect(f[3]?.subject).toBe('ethMb')
-    expect(f[4]?.level).toBe('red')
-    expect(f[8]?.value).toBe('scp')
+    expect(f[7]?.value).toBe('scp')
   })
 
   it('network.linkDown only for configured (UP) ports', () => {

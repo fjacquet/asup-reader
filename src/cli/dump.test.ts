@@ -74,7 +74,8 @@ describe('asup-dump', () => {
 
   it('prints findings with --findings', async () => {
     expect(await runCli(['src/test/fixtures/asup-rich.txt', '--findings'])).toBe(0)
-    expect(out).toContain('  [red] security/resilience security.retentionLock')
+    expect(out).toContain('  [orange] security/encryption security.encryption')
+    expect(out).not.toContain('retentionLock')
     expect(out).toContain('  projection: full ')
   })
 })

@@ -21,7 +21,7 @@ describe('analyzeSystem', () => {
     expect(a.capacitySeries.length).toBeGreaterThanOrEqual(13)
     expect(a.projection?.points).toBeGreaterThanOrEqual(13)
     const ids = a.findings.map((f) => `${f.ruleId}:${f.level}`)
-    expect(ids).toContain('security.retentionLock:red')
+    expect(ids.some((i) => i.startsWith('security.retentionLock'))).toBe(false)
     expect(ids).toContain('alerts.active:orange')
   })
 

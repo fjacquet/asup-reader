@@ -52,7 +52,6 @@ export const RULES: RuleMeta[] = [
   r('network.linkDown', 'configuration', 'networking', 'Net Show Hardware'),
   r('network.mtu', 'configuration', 'networking', 'Net Show Config'),
   r('time.ntp', 'configuration', 'time', 'Ntp Status'),
-  r('security.retentionLock', 'security', 'resilience', 'Mtree Retention-lock Status'),
   r('security.encryption', 'security', 'encryption', 'Filesystem Encryption Status'),
   r(
     'security.ddboostReplEncryption',

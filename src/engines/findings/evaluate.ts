@@ -145,17 +145,6 @@ export function evaluateFindings(
 
   if (facts.ntp?.enabled === false) add('time.ntp', 'orange', 'system', 'disabled')
 
-  const withInfo = facts.mtrees.filter((m) => m.retentionLockEnabled !== undefined)
-  const locked = withInfo.filter((m) => m.retentionLockEnabled).length
-  if (locked < withInfo.length) {
-    add(
-      'security.retentionLock',
-      locked === 0 ? 'red' : 'orange',
-      'mtrees',
-      `${locked}/${withInfo.length} enabled`,
-    )
-  }
-
   if (security.encryptionEnabled === false)
     add('security.encryption', 'orange', 'system', 'disabled')
   if (security.ddboostFileReplEncryption === false) {

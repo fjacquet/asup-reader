@@ -83,7 +83,12 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
     {
       key: 'security',
       detail: 'cyber',
-      level: levelOf(sys, /^(security\.|time\.ntp$)/, withLock.length > 0 || enc !== undefined),
+      // Retention lock is an optional feature: a fact, never a finding. No lock at all keeps the
+      // tile neutral (grey) so a green bar never sits next to "0 / N".
+      level:
+        withLock.length > 0 && locked === 0
+          ? undefined
+          : levelOf(sys, /^(security\.|time\.ntp$)/, withLock.length > 0 || enc !== undefined),
       value: withLock.length
         ? t('deck.summary.value.locks', { locked, total: withLock.length })
         : enc !== undefined

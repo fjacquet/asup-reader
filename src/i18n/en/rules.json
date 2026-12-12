@@ -95,10 +95,6 @@
     }
   },
   "security": {
-    "retentionLock": {
-      "label": "Retention Lock",
-      "condition": "Retention Lock off on some MTrees (orange), on all of them (red)"
-    },
     "encryption": {
       "label": "Filesystem encryption",
       "condition": "Encryption disabled (orange)"

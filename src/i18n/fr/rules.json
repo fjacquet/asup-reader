@@ -95,10 +95,6 @@
     }
   },
   "security": {
-    "retentionLock": {
-      "label": "Retention Lock",
-      "condition": "Retention Lock inactif sur certains MTrees (orange), sur tous (rouge)"
-    },
     "encryption": {
       "label": "Chiffrement du système de fichiers",
       "condition": "Chiffrement désactivé (orange)"

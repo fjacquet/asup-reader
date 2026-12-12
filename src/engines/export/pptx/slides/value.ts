@@ -2,8 +2,8 @@ import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { CompWindow } from '@/types/facts'
 import { addFootnote, addMessageSlide, addStatusTile, LAYOUT_B, statusWord } from '../layout'
-import { addTable, TABLE_MAX_ROWS, worstLevel } from '../primitives'
-import { FONT, LEVEL_COLOR, THEME } from '../theme'
+import { addTable, TABLE_MAX_ROWS } from '../primitives'
+import { FONT, THEME } from '../theme'
 
 type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx) => void
 
@@ -204,11 +204,6 @@ export const addCyberSlide: Add = (pptx, sys, ctx) => {
       ? na
       : t(security.encryptionEnabled ? 'common.yes' : 'common.no')
   if (withInfo.length > 0) {
-    // Lock slice takes the rule's level colour; unlocked stays grey (unknown is never green).
-    const lockLevel =
-      LEVEL_COLOR[
-        worstLevel(sys.analysis.findings.filter((f) => f.ruleId === 'security.retentionLock'))
-      ]
     slide.addChart(
       pptx.ChartType.doughnut,
       [
@@ -221,7 +216,7 @@ export const addCyberSlide: Add = (pptx, sys, ctx) => {
       {
         ...LAYOUT_B.chart,
         holeSize: 55,
-        chartColors: [lockLevel, THEME.grey],
+        chartColors: [THEME.navy, THEME.grey],
         showLegend: true,
         legendPos: 'b',
         legendFontFace: FONT,
