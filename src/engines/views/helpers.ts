@@ -33,7 +33,19 @@ export const messageTitle = (host: string, message: string): string => {
   return s.length > TITLE_MAX ? `${s.slice(0, TITLE_MAX - 1)}…` : s
 }
 
-export const statusWord = (t: Translate, level: Level): string => t(`deck.status.${level}`)
+export type SystemLevel = Level | 'unknown'
+
+/** Worst finding level; an empty list on a fifer export with topics not provided is unknown, not ok. */
+export function systemLevel(sys: SystemDeckData): SystemLevel {
+  const worst = worstLevel(sys.analysis.findings)
+  return worst === 'ok' && sys.fifer?.notProvided.length ? 'unknown' : worst
+}
+
+const RANK: SystemLevel[] = ['red', 'orange', 'unknown', 'ok']
+export const worstOf = (levels: SystemLevel[]): SystemLevel =>
+  RANK.find((l) => levels.includes(l)) ?? 'ok'
+
+export const statusWord = (t: Translate, level: SystemLevel): string => t(`deck.status.${level}`)
 
 export function uptimeDays(t: Translate, uptime: string | undefined): string {
   const n = /\bup\s+(\d+)\s+days?\b/.exec(uptime ?? '')?.[1]

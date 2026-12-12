@@ -3,7 +3,7 @@
   "drop": {
     "intro": "Transforme les fichiers ASUP Data Domain en présentation client et classeur Excel.",
     "title": "Déposez vos fichiers ASUP",
-    "hint": ".txt, .gz ou .zip — plusieurs fichiers = plusieurs points dans le temps",
+    "hint": ".txt, .gz, .zip ou .xlsx — plusieurs fichiers = plusieurs points dans le temps",
     "browse": "Parcourir",
     "addMore": "Ajouter des ASUP",
     "busy": "Analyse en cours…",

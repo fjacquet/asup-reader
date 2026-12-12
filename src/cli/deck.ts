@@ -4,7 +4,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path'
 import { assembleDeckInput } from '@engines/assemble'
 import { buildDeck } from '@engines/export/pptx/build'
 import { buildWorkbook } from '@engines/export/xlsx/build'
-import { ingestAsups } from '@engines/ingest'
+import { countSystems, ingestAsups } from '@engines/ingest'
 import { createT } from '@/i18n'
 import type { Lang } from '@/types/deck'
 
@@ -83,7 +83,7 @@ export async function runCli(argv: string[]): Promise<number> {
       for (const f of unreadable) process.stderr.write(`skipped ${f}: unreadable\n`)
       for (const f of result.failedFiles) process.stderr.write(`skipped ${f.file}: ${f.reason}\n`)
     }
-    if (result.systems.length === 0) return 1
+    if (countSystems(result) === 0) return 1
     const now = new Date()
     const input = assembleDeckInput(result, { customer, lang: lang as Lang, annex }, now)
     const t = createT(input.lang)

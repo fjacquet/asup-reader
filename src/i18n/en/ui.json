@@ -3,7 +3,7 @@
   "drop": {
     "intro": "Turns Data Domain ASUP files into a customer deck and Excel workbook.",
     "title": "Drop your ASUP files",
-    "hint": ".txt, .gz or .zip — several files = several points in time",
+    "hint": ".txt, .gz, .zip or .xlsx — several files = several points in time",
     "browse": "Browse",
     "addMore": "Add ASUPs",
     "busy": "Analysing…",

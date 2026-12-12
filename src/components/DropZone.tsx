@@ -3,7 +3,7 @@ import { useT } from '@/hooks/useT'
 
 type Props = { onFiles(files: File[]): void; busy: boolean; variant: 'hero' | 'compact' }
 
-const ACCEPTED = /\.(txt|gz|zip)$/i
+const ACCEPTED = /\.(txt|gz|zip|xlsx)$/i
 
 export function DropZone({ onFiles, busy, variant }: Props) {
   const t = useT()
@@ -41,7 +41,7 @@ export function DropZone({ onFiles, busy, variant }: Props) {
         data-testid="drop-input"
         type="file"
         multiple
-        accept=".txt,.gz,.zip"
+        accept=".txt,.gz,.zip,.xlsx"
         hidden
         disabled={busy}
         onChange={(e) => {

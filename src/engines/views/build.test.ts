@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createT, resources } from '@/i18n'
 import type { DeckInput, Lang } from '@/types/deck'
 import { minimalSystem, richSystem } from '../../test/deck'
+import { fiferSystem } from '../../test/fifer'
 import { buildViews, slideOf } from './build'
 import type { View } from './types'
 
@@ -36,6 +37,13 @@ describe('buildViews', () => {
     expect(ids(vs).slice(0, 3)).toEqual(['title', 'fleet', 'fleetAttention'])
     expect(vs).toHaveLength(3 + 28)
     expect(vs.filter((v) => v.id.startsWith('s1-'))).toHaveLength(14)
+  })
+  it('fifer system gets fifer, concerns and cve after identity, ASUP systems do not', () => {
+    const vs = views({ systems: [fiferSystem(), richSystem()] })
+    const kinds = (p: string) => vs.filter((v) => v.id.startsWith(p)).map((v) => v.kind)
+    expect(kinds('s0-').slice(1, 5)).toEqual(['identity', 'fifer', 'concerns', 'cve'])
+    expect(kinds('s1-')).not.toContain('fifer')
+    expect(new Set(ids(vs)).size).toBe(vs.length)
   })
   it('ids are unique', () => {
     const vs = views({ systems: [richSystem(), minimalSystem()] })

@@ -1,6 +1,6 @@
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding } from '@/types/facts'
-import { countLevel, emptyView, levelOf, statusWord, worstLevel } from './helpers'
+import { countLevel, emptyView, levelOf, statusWord, systemLevel, worstLevel } from './helpers'
 import type { DetailKey } from './keys'
 import type { Tile, Tone, View, ViewBuilder } from './types'
 
@@ -13,6 +13,7 @@ export const summaryView: ViewBuilder = (sys: SystemDeckData, { t, fmt }: SlideC
   const id = sys.history.latest.identity
   const worst = worstLevel(findings)
   const unknown = t('deck.status.unknown')
+  const alertsKnown = !sys.fifer?.notProvided.includes('alerts')
 
   const replFailed = findings.filter((f) => f.ruleId === 'replication.state').length
   const withLock = facts.mtrees.filter((m) => m.retentionLockEnabled !== undefined)
@@ -33,7 +34,7 @@ export const summaryView: ViewBuilder = (sys: SystemDeckData, { t, fmt }: SlideC
     ...emptyView(
       `s${i}-summary`,
       'summary',
-      t('deck.summary.title', { host: id.hostname, status: statusWord(t, worst) }),
+      t('deck.summary.title', { host: id.hostname, status: statusWord(t, systemLevel(sys)) }),
     ),
     subtitle: t('deck.summary.subtitle', {
       model: id.model,
@@ -56,11 +57,13 @@ export const summaryView: ViewBuilder = (sys: SystemDeckData, { t, fmt }: SlideC
       tile(
         'alerts',
         'attention',
-        worst,
-        t('deck.summary.value.alerts', {
-          red: countLevel(findings, 'red'),
-          orange: countLevel(findings, 'orange'),
-        }),
+        alertsKnown ? worst : 'unknown',
+        alertsKnown
+          ? t('deck.summary.value.alerts', {
+              red: countLevel(findings, 'red'),
+              orange: countLevel(findings, 'orange'),
+            })
+          : t('fifer.notProvided.value'),
       ),
       tile(
         'hardware',

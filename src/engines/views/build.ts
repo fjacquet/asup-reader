@@ -2,10 +2,12 @@ import { makeFmt } from '@engines/export/format'
 import type { DeckInput, SlideCtx, Translate } from '@/types/deck'
 import { annexViews } from './annex'
 import { capacityNowView, capacityTrendView, diskPerfView, perfView } from './capacity'
+import { concernsView, cveView, fiferView } from './fifer'
 import { fleetAttentionView, fleetView, titleView } from './fleet'
 import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
 import { dropEmptyColumns } from './helpers'
-import { DETAIL_KEYS, type DetailKey } from './keys'
+import { type DetailKey, detailKeys } from './keys'
+import { applyNotProvided } from './notProvided'
 import { summaryView } from './summary'
 import type { View, ViewBuilder } from './types'
 import { cyberView, identityView, mtreeView, valueView } from './value'
@@ -24,6 +26,9 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   hardware: hardwareView,
   security: securityView,
   attention: attentionView,
+  fifer: fiferView,
+  concerns: concernsView,
+  cve: cveView,
 }
 
 /** Every view of the deck, in slide order. The only place that builds the ctx. */
@@ -34,7 +39,7 @@ export function buildViews(input: DeckInput, t: Translate): View[] {
     ...(input.systems.length > 1 ? [fleetView(input, ctx), fleetAttentionView(input, ctx)] : []),
     ...input.systems.flatMap((sys, i) => [
       summaryView(sys, ctx, i),
-      ...DETAIL_KEYS.map((k) => DETAIL_VIEWS[k](sys, ctx, i)),
+      ...detailKeys(sys).map((k) => applyNotProvided(DETAIL_VIEWS[k](sys, ctx, i), sys, t)),
     ]),
     ...(input.annex ? input.systems.flatMap((sys, i) => annexViews(sys, ctx, i)) : []),
   ]

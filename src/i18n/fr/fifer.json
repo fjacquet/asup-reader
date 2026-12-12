@@ -1,0 +1,61 @@
+{
+  "title": {
+    "main": "Scores fifer et cycle de vie",
+    "concerns": "{{count}} points d'attention relevés par fifer",
+    "cve": "{{count}} CVE listées pour ce produit"
+  },
+  "tile": {
+    "security": "Score sécurité",
+    "operations": "Score exploitation",
+    "configuration": "Score configuration",
+    "risk": "Facteur de risque",
+    "concerns": "Points d'attention",
+    "high": "Points élevés",
+    "medium": "Points moyens",
+    "total": "CVE",
+    "critical": "Critiques",
+    "highCve": "Élevées"
+  },
+  "fact": {
+    "modelEos": "Fin de support du modèle",
+    "ddosEos": "Fin de support DDOS",
+    "contractStart": "Début du contrat",
+    "contractEnd": "Fin du contrat",
+    "customer": "Client"
+  },
+  "chart": {
+    "axis": "To",
+    "used": "Utilisé",
+    "projected": "Projection fifer",
+    "size": "Taille"
+  },
+  "concerns": {
+    "title": "Points d'attention",
+    "col": {
+      "category": "Catégorie",
+      "focus": "Domaine",
+      "severity": "Sévérité",
+      "deduction": "Déduction",
+      "concern": "Point",
+      "details": "Détails"
+    }
+  },
+  "cve": {
+    "col": {
+      "id": "CVE",
+      "cvss": "CVSS",
+      "severity": "Sévérité",
+      "published": "Publiée",
+      "summary": "Résumé"
+    }
+  },
+  "note": {
+    "scores": "Les scores et points d'attention sont l'analyse de fifer, repris tels qu'exportés",
+    "cve": "CVE listées par l'export pour ce produit ; leur applicabilité à cette version n'est pas indiquée"
+  },
+  "notProvided": {
+    "label": "Données",
+    "value": "Non fourni par cet export",
+    "hardwareLabel": "Disques, tiroirs, NVRAM"
+  }
+}

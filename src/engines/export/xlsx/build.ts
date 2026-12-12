@@ -1,4 +1,4 @@
-import { statusWord, worstLevel } from '@engines/views/helpers'
+import { statusWord, systemLevel } from '@engines/views/helpers'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { type AnnexEntry, freeLines, planAnnex } from '../annex'
@@ -103,11 +103,16 @@ const COLUMNS: Record<string, string[]> = {
   Certificates: ['system', 'kind', 'subject', 'validUntil'],
   Attention: ['system', 'level', 'category', 'focus', 'rule', 'subject', 'value', 'source'],
   'Failed files': ['file', 'reason'],
+  Concerns: ['system', 'category', 'focus', 'severity', 'deduction', 'concern', 'details'],
+  CVEs: ['system', 'cve', 'cvss', 'severity', 'published', 'summary', 'url'],
 }
+
+const FIFER_TABS = ['Concerns', 'CVEs']
 
 function tabRows(
   f: Facts,
   findings: DeckInput['systems'][number]['analysis']['findings'],
+  fifer: DeckInput['systems'][number]['fifer'],
 ): Record<string, Rows> {
   const cap = (g: string) => (c: Facts['consumptionDaily'][number]) => [
     g,
@@ -211,6 +216,15 @@ function tabRows(
       x.value,
       x.source,
     ]),
+    Concerns: (fifer?.concerns ?? []).map((c) => [
+      c.category,
+      c.focus,
+      c.severity,
+      c.deduction,
+      c.concern,
+      c.details,
+    ]),
+    CVEs: (fifer?.cves ?? []).map((c) => [c.id, c.cvss, c.severity, c.published, c.summary, c.url]),
   }
 }
 
@@ -238,7 +252,8 @@ const perSystem = (tab: string) => tab !== 'Systems' && tab !== 'Failed files'
 export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   const data: Record<string, Rows> = Object.fromEntries(Object.keys(COLUMNS).map((k) => [k, []]))
   const raw: [string, AnnexEntry][] = []
-  input.systems.forEach(({ history, analysis }, i) => {
+  input.systems.forEach((sys, i) => {
+    const { history, analysis, fifer } = sys
     const { identity } = history.latest
     const f = analysis.facts
     const host = identity.hostname
@@ -254,12 +269,12 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         analysis.findings.length,
         identity.uptime,
         f.compression?.totalFactor,
-        statusWord(t, worstLevel(analysis.findings)),
+        statusWord(t, systemLevel(sys)),
       ],
     ]
     for (const [tab, rows] of Object.entries({
       Systems: systems,
-      ...tabRows(f, analysis.findings),
+      ...tabRows(f, analysis.findings, fifer),
     })) {
       // Systems already carries the serial; the others get it so renamed/rebuilt hosts stay distinct.
       data[tab]?.push(
@@ -270,7 +285,9 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   })
   data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
   const wb = XLSX.utils.book_new()
+  const hasFifer = input.systems.some((s) => s.fifer)
   for (const [name, keys] of Object.entries(COLUMNS)) {
+    if (!hasFifer && FIFER_TABS.includes(name)) continue
     const cols = perSystem(name) ? [keys[0], 'systemSerial', ...keys.slice(1)] : keys
     const aoa = [cols.map((k) => t(`xlsx.${k}`)), ...(data[name] ?? [])]
     const ws = XLSX.utils.aoa_to_sheet(aoa)

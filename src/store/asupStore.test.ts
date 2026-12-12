@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { strToU8 } from 'fflate'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { fiferBytes } from '@/test/fifer'
 import { useAsupStore } from './asupStore'
 
 const load = (name: string) => ({
@@ -58,5 +59,10 @@ describe('asupStore', () => {
     st().reset()
     expect(st().inputs.length).toBe(0)
     expect(st().deck).toBeNull()
+  })
+
+  it('builds a deck from a fifer export alone', () => {
+    st().addFiles([{ name: 'x.xlsx', bytes: fiferBytes() }])
+    expect(st().deck?.systems.length).toBe(1)
   })
 })

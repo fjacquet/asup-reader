@@ -5,7 +5,7 @@ import { extractFacts } from './facts'
 import { evaluateFindings } from './findings/evaluate'
 
 // Local date, like the consumption tables and the rules' local-time clock.
-const day = (epoch: number) => {
+export const localDay = (epoch: number) => {
   const d = new Date(epoch * 1000)
   const p = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
@@ -14,7 +14,7 @@ const day = (epoch: number) => {
 export function analyzeSystem(history: SystemHistory, now: Date): SystemAnalysis {
   const facts = extractFacts(history.latest)
   const perSnap = history.snapshots.map((s) => ({
-    date: day(s.identity.generatedEpoch),
+    date: localDay(s.identity.generatedEpoch),
     facts: extractFacts(s),
   }))
   const capacitySeries = buildCapacitySeries(

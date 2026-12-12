@@ -1,3 +1,4 @@
+import type { FiferExport } from './fifer'
 export interface Table {
   columns: string[]
   rows: string[][]
@@ -49,5 +50,6 @@ export interface FailedFile {
 }
 export interface IngestResult {
   systems: SystemHistory[]
+  fifer: FiferExport[]
   failedFiles: FailedFile[]
 }

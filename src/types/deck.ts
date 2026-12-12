@@ -1,5 +1,6 @@
 import type { FailedFile, SystemHistory } from './asup'
 import type { SystemAnalysis } from './facts'
+import type { FiferExtras } from './fifer'
 
 export type Lang = 'fr' | 'en'
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
@@ -7,6 +8,7 @@ export type Translate = (key: string, vars?: Record<string, string | number>) =>
 export interface SystemDeckData {
   history: SystemHistory
   analysis: SystemAnalysis
+  fifer?: FiferExtras
 }
 export interface DeckInput {
   systems: SystemDeckData[]

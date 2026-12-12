@@ -14,9 +14,14 @@ describe('DropZone', () => {
     render(<DropZone onFiles={onFiles} busy={false} variant="hero" />)
     await userEvent
       .setup({ applyAccept: false })
-      .upload(screen.getByTestId('drop-input'), [file('a.txt'), file('b.GZ'), file('c.pdf')])
+      .upload(screen.getByTestId('drop-input'), [
+        file('a.txt'),
+        file('b.GZ'),
+        file('c.pdf'),
+        file('d.XLSX'),
+      ])
     expect(onFiles).toHaveBeenCalledTimes(1)
-    expect(onFiles.mock.calls[0]?.[0].map((f: File) => f.name)).toEqual(['a.txt', 'b.GZ'])
+    expect(onFiles.mock.calls[0]?.[0].map((f: File) => f.name)).toEqual(['a.txt', 'b.GZ', 'd.XLSX'])
   })
 
   it('ignores a selection with no accepted file', async () => {
@@ -38,5 +43,10 @@ describe('DropZone', () => {
     expect(screen.getByText(/100\s?%/)).toBeTruthy()
     rerender(<DropZone onFiles={vi.fn()} busy={false} variant="compact" />)
     expect(screen.queryByText(/100\s?%/)).toBeNull()
+  })
+
+  it('advertises xlsx in the file picker', () => {
+    render(<DropZone onFiles={vi.fn()} busy={false} variant="hero" />)
+    expect(screen.getByTestId('drop-input').getAttribute('accept')).toBe('.txt,.gz,.zip,.xlsx')
   })
 })

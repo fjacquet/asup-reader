@@ -1,3 +1,4 @@
+import { countSystems } from '@engines/ingest'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { createT } from '@/i18n'
@@ -15,7 +16,7 @@ export function useIngest(): { busy: boolean; ingest(files: File[]): Promise<voi
           files.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })),
         )
         const result = useAsupStore.getState().addFiles(inputs)
-        if (result.systems.length === 0) toast.error(t('ui.toast.noSystems'))
+        if (countSystems(result) === 0) toast.error(t('ui.toast.noSystems'))
         if (result.failedFiles.length > 0)
           toast.warning(t('ui.toast.failed', { count: result.failedFiles.length }))
       } catch (e) {
