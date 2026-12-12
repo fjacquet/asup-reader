@@ -111,20 +111,25 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
   const slide = addMessageSlide(
     pptx,
     hostOf(sys),
-    d?.total === undefined
+    d?.total === undefined || d.failed === undefined
       ? undefined
-      : t('deck.title.hardware', { failed: d.failed ?? 0, total: d.total }),
+      : t('deck.title.hardware', { failed: d.failed, total: d.total }),
     t('health.hardware.title'),
   )
   const { chart, table } = LAYOUT_B
-  if (d)
+  const slices = [
+    { label: t('deck.chart.inUse'), value: d?.inUse, color: THEME.teal },
+    { label: t('deck.chart.spare'), value: d?.spare, color: THEME.grey },
+    { label: t('deck.chart.failed'), value: d?.failed, color: LEVEL_COLOR.red },
+  ].filter((x): x is typeof x & { value: number } => x.value !== undefined)
+  if (slices.length)
     slide.addChart(
       pptx.ChartType.doughnut,
       [
         {
           name: t('health.hardware.title'),
-          labels: [t('deck.chart.inUse'), t('deck.chart.spare'), t('deck.chart.failed')],
-          values: [d.inUse ?? 0, d.spare ?? 0, d.failed ?? 0],
+          labels: slices.map((x) => x.label),
+          values: slices.map((x) => x.value),
         },
       ],
       {
@@ -133,7 +138,7 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
         w: chart.w,
         h: 3.9,
         holeSize: 55,
-        chartColors: [THEME.teal, THEME.grey, LEVEL_COLOR.red],
+        chartColors: slices.map((x) => x.color),
         showLegend: true,
         legendPos: 'b',
         legendFontFace: FONT,

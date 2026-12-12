@@ -40,6 +40,7 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
   const withLock = facts.mtrees.filter((m) => m.retentionLockEnabled !== undefined)
   const locked = withLock.filter((m) => m.retentionLockEnabled).length
   const d = facts.diskStates
+  const hwKnown = d?.failed !== undefined && d.total !== undefined
   const factor = facts.compression?.totalFactor
   const enc = facts.security.encryptionEnabled
   const count = (l: FindingLevel) => findings.filter((f) => f.level === l).length
@@ -65,10 +66,11 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
     {
       key: 'hardware',
       detail: 'hardware',
-      level: levelOf(sys, /^(disk\.|hardware\.nvram$|network\.)/, !!d),
-      value: d
-        ? t('deck.summary.value.disks', { failed: fmt.num(d.failed), total: fmt.num(d.total) })
-        : unknown,
+      level: levelOf(sys, /^(disk\.|hardware\.nvram$|network\.)/, hwKnown),
+      value:
+        d && hwKnown
+          ? t('deck.summary.value.disks', { failed: fmt.num(d.failed), total: fmt.num(d.total) })
+          : unknown,
     },
     {
       key: 'replication',

@@ -44,4 +44,10 @@ describe('addSummarySlide', () => {
     const xml = await render({ ...sys, analysis: { ...sys.analysis, facts } })
     expect(xml).not.toContain('0 / 3')
   })
+  it('unknown failed disks is not "n/a / N"', async () => {
+    const sys = richSystem()
+    const facts = { ...sys.analysis.facts, diskStates: { total: 240 } }
+    const xml = await render({ ...sys, analysis: { ...sys.analysis, facts } })
+    expect(xml).not.toContain('n/a / 240')
+  })
 })

@@ -58,7 +58,11 @@ describe('health slides', () => {
     expect(xml[0]).toContain(`${host} — ${ok} / ${f.replication.length} contexts healthy`)
     expect(xml[1]).toContain(`${host} — ${f.alerts.length} error(s)`)
     const d = f.diskStates
-    expect(xml[2]).toContain(`${host} — ${d?.failed ?? 0} failed disk(s) / ${d?.total}`)
+    expect(xml[2]).toContain(
+      d?.failed === undefined || d.total === undefined
+        ? `${host} — Hardware`
+        : `${host} — ${d.failed} failed disk(s) / ${d.total}`,
+    )
     const sec = sys.analysis.findings.filter(
       (x) => x.ruleId.startsWith('security.') || x.ruleId === 'time.ntp',
     ).length
@@ -79,7 +83,8 @@ describe('health slides', () => {
     const name = Object.keys(files).find((k) => /^ppt\/charts\/chart\d+\.xml$/.test(k)) ?? ''
     const chart = strFromU8(files[name] ?? new Uint8Array())
     expect(chart).toContain('doughnutChart')
-    for (const v of [d?.inUse, d?.spare, d?.failed]) expect(chart).toContain(`<c:v>${v ?? 0}</c:v>`)
+    for (const v of [d?.inUse, d?.spare, d?.failed].filter((x) => x !== undefined))
+      expect(chart).toContain(`<c:v>${v}</c:v>`)
     expect(chart).toContain('In use')
   })
 
@@ -174,5 +179,34 @@ describe('health slides', () => {
 
   it('does not throw on the minimal system', async () => {
     expect(await build(minimalSystem())).toHaveLength(5)
+  })
+
+  it('hardware with unknown failed count: topic title, no chart, no "0 failed"', async () => {
+    const sys = richSystem()
+    const facts = { ...sys.analysis.facts, diskStates: { total: 10 } }
+    const pptx = new PptxGenJS()
+    addHardwareSlide(pptx, { ...sys, analysis: { ...sys.analysis, facts } }, testCtx())
+    const buf = (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer
+    const host = sys.history.latest.identity.hostname
+    expect(slideXml(buf)[0]).toContain(`${host} — Hardware`)
+    expect(slideXml(buf)[0]).not.toContain('failed disk')
+    expect(
+      Object.keys(unzipSync(new Uint8Array(buf))).some((k) => k.includes('charts/chart')),
+    ).toBe(false)
+  })
+
+  it('hardware doughnut keeps only the known slices', async () => {
+    const sys = richSystem()
+    const facts = { ...sys.analysis.facts, diskStates: { total: 10, inUse: 9, failed: 1 } }
+    const pptx = new PptxGenJS()
+    addHardwareSlide(pptx, { ...sys, analysis: { ...sys.analysis, facts } }, testCtx())
+    const files = unzipSync(
+      new Uint8Array((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer),
+    )
+    const name = Object.keys(files).find((k) => /^ppt\/charts\/chart\d+\.xml$/.test(k)) ?? ''
+    const chart = strFromU8(files[name] ?? new Uint8Array())
+    expect(chart).toContain('In use')
+    expect(chart).toContain('Failed')
+    expect(chart).not.toContain('Spare')
   })
 })
