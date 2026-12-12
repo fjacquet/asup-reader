@@ -1,4 +1,5 @@
 import { ANNEX, planAnnex } from '@engines/export/annex'
+import { splitSubsections } from '@engines/parser/splitSections'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import type { SystemDeckData } from '@/types/deck'
@@ -82,5 +83,59 @@ describe('addAnnexSlides', () => {
     expect(xml[0]).toContain(`3 of 3 lines shown, lines cut at ${ANNEX.maxCols} characters`)
     expect(xml[0]).toContain(sheet)
     expect(xml[0]).not.toContain('x'.repeat(ANNEX.maxCols + 1))
+  })
+  it('never uses a monospace font', async () => {
+    const xml = await render(withLongSection(richSystem()))
+    expect(xml.join('')).not.toMatch(/courier/i)
+  })
+
+  const withSection = (name: string, lines: string[]): SystemDeckData => {
+    const sys = richSystem()
+    const latest = {
+      ...sys.history.latest,
+      sections: [{ name, startLine: 0, lines, subsections: splitSubsections(lines) }],
+    }
+    return { ...sys, history: { ...sys.history, latest } }
+  }
+
+  it('renders a parsed table as a real table plus its free lines', async () => {
+    const xml = await render(
+      withSection('TBL', [
+        'Mini Show',
+        '---------',
+        'Mode: fast',
+        'Name   Size',
+        '----   ----',
+        'alpha  11',
+        'beta   22',
+        '',
+        'Total: 5',
+      ]),
+    )
+    expect(xml[0]).toContain('<a:tbl>')
+    for (const v of ['Name', 'Size', 'alpha', '22', 'Mini Show', 'Mode: fast', 'Total: 5'])
+      expect(xml[0]).toContain(`>${v}<`)
+    expect((xml[0] ?? '').split('>alpha<')).toHaveLength(2)
+  })
+
+  it('escapes special characters in a table cell', async () => {
+    const xml = await render(
+      withSection('ESC', ['Name   Val', '----   ---', 'a&b    x<y', 'q"r    z']),
+    )
+    expect(xml[0]).toContain('a&amp;b')
+    expect(xml[0]).toContain('x&lt;y')
+  })
+
+  it('previews a non-fitting table section with a sheet badge', async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => `row${String(i + 1).padStart(2, '0')}  v`)
+    const sys = withSection('LONGTBL', ['Name   Val', '----   ---', ...rows])
+    const xml = await render(sys)
+    const sheet = planAnnex(sys.history.latest, 0)[0]?.sheet ?? ''
+    expect(sheet).not.toBe('')
+    expect(xml[0]).toContain('<a:tbl>')
+    expect(xml[0]).toContain('>row01<')
+    expect(xml[0]).toContain(`>row0${ANNEX.previewLines}<`)
+    expect(xml[0]).not.toContain(`>row0${ANNEX.previewLines + 1}<`)
+    expect(xml[0]).toContain(testCtx().t('deck.badge.sheet', { sheet }))
   })
 })

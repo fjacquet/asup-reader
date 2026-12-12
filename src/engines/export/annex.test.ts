@@ -1,7 +1,8 @@
+import { splitSubsections } from '@engines/parser/splitSections'
 import { describe, expect, it } from 'vitest'
 import { richSystem } from '@/test/deck'
 import type { AsupSnapshot } from '@/types/asup'
-import { ANNEX, planAnnex, sheetName } from './annex'
+import { ANNEX, freeLines, planAnnex, sheetName } from './annex'
 
 const snap = (sections: Record<string, string[]>): AsupSnapshot => ({
   fileName: 'x',
@@ -94,5 +95,29 @@ describe('planAnnex', () => {
     expect(plan[2]?.fits).toBe(true)
     expect(plan[2]?.lines).toEqual(['a', 'b', 'c'])
     expect(plan[2]?.sheet).toBeUndefined()
+  })
+})
+
+describe('planAnnex subsections and freeLines', () => {
+  it('carries the section subsections', () => {
+    const s = richSystem().history.latest
+    const plan = planAnnex(s, 0)
+    expect(plan.map((e) => e.subsections)).toEqual(s.sections.map((x) => x.subsections))
+  })
+  it('freeLines keeps only key and total lines of a table block', () => {
+    const [sub] = splitSubsections([
+      'Mini Show',
+      '---------',
+      'Mode: fast',
+      '',
+      'Name   Size',
+      '----   ----',
+      'a      1',
+      'b      2',
+      '----   ----',
+      'Total: 5',
+    ])
+    expect(sub?.tables).toHaveLength(1)
+    expect(sub && freeLines(sub)).toEqual(['Mode: fast', 'Total: 5'])
   })
 })

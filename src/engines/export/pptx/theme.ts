@@ -23,7 +23,6 @@ export const SLIDE_W = 13.333
 export const SLIDE_H = 7.5
 
 export const FONT = 'Calibri'
-export const MONO = 'Courier New'
 
 export const LEVEL_COLOR: Record<FindingLevel | 'ok', string> = {
   ok: THEME.green,
