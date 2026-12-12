@@ -1,7 +1,8 @@
 import type PptxGenJS from 'pptxgenjs'
 import type { DeckInput, SlideCtx } from '@/types/deck'
+import { addStatusTile, levelColor, statusWord } from '../layout'
 import { addTable, addTitledSlide, TABLE_MAX_ROWS, worstLevel } from '../primitives'
-import { FONT, LEVEL_COLOR, SLIDE_H, SLIDE_W, THEME } from '../theme'
+import { FONT, SLIDE_H, SLIDE_W, THEME } from '../theme'
 
 // The overview column is narrow; the full uptime is on the identity slide.
 const shortUptime = (u?: string) => (u && u.length > 24 ? `${u.trim().slice(0, 23)}…` : u)
@@ -21,25 +22,24 @@ export function addTitleSlide(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx):
     t('fleet.subtitle', { customer: input.customer, date: localDate(input.now) }),
   )
   const ids = input.systems.flatMap((s) => s.history.snapshots.map((n) => n.identity))
-  const lines = [t('fleet.systems', { count: input.systems.length })]
+  const tile = { y: 2.6, w: 5.5, h: 1.6, color: THEME.teal }
+  addStatusTile(slide, {
+    ...tile,
+    x: 0.5,
+    value: String(input.systems.length),
+    label: t('fleet.systems', { count: input.systems.length }),
+  })
   if (ids.length) {
     const sorted = [...ids].sort((a, b) => a.generatedEpoch - b.generatedEpoch)
-    lines.push(
-      t('fleet.period', {
-        from: localDate(new Date((sorted[0]?.generatedEpoch ?? 0) * 1000)),
-        to: localDate(new Date((sorted[sorted.length - 1]?.generatedEpoch ?? 0) * 1000)),
-      }),
-    )
+    const from = localDate(new Date((sorted[0]?.generatedEpoch ?? 0) * 1000))
+    const to = localDate(new Date((sorted[sorted.length - 1]?.generatedEpoch ?? 0) * 1000))
+    addStatusTile(slide, {
+      ...tile,
+      x: 6.5,
+      value: `${from} → ${to}`,
+      label: t('fleet.period', { from, to }),
+    })
   }
-  slide.addText(lines.join('\n'), {
-    x: 0.5,
-    y: 2.5,
-    w: SLIDE_W - 1,
-    h: 1.5,
-    fontFace: FONT,
-    fontSize: 20,
-    color: THEME.darkText,
-  })
 }
 
 export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx): void {
@@ -53,7 +53,7 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
   const rows = input.systems.map((s, i) => {
     const id = s.history.latest.identity
     return [
-      t(`fleet.level.${levels[i] ?? 'ok'}`),
+      statusWord(t, levels[i] ?? 'ok'),
       id.hostname,
       id.model,
       id.ddosVersion,
@@ -72,7 +72,8 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
       y: 1.3,
       maxRows: OVERVIEW_MAX,
       note: (shown, total) => t('common.truncated', { shown, total, sheet: 'Systems' }),
-      colors: levels.map((l) => LEVEL_COLOR[l]),
+      colors: levels.map(levelColor),
+      fontSize: 12,
     },
   )
   const failed = input.failedFiles
@@ -107,6 +108,7 @@ export function addFleetOverview(pptx: PptxGenJS, input: DeckInput, ctx: SlideCt
 export function addFleetAttention(pptx: PptxGenJS, input: DeckInput, ctx: SlideCtx): void {
   const { t } = ctx
   const slide = addTitledSlide(pptx, t('fleet.attentionTitle'))
+  const levels = input.systems.map((s) => worstLevel(s.analysis.findings))
   const rows = input.systems.map((s) => {
     const n = (level: string) => String(s.analysis.findings.filter((f) => f.level === level).length)
     return [s.history.latest.identity.hostname, n('red'), n('orange')]
@@ -119,6 +121,7 @@ export function addFleetAttention(pptx: PptxGenJS, input: DeckInput, ctx: SlideC
       y: 1.3,
       maxRows: TABLE_MAX_ROWS,
       note: (shown, total) => t('common.truncated', { shown, total, sheet: 'Attention' }),
+      colors: levels.map(levelColor),
     },
   )
 }

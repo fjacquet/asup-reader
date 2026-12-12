@@ -2,8 +2,9 @@ import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import type { DeckInput } from '@/types/deck'
 import { minimalSystem, richSystem, slideXml, testCtx } from '../../../../test/deck'
+import { statusWord } from '../layout'
 import { worstLevel } from '../primitives'
-import { LEVEL_COLOR } from '../theme'
+import { LEVEL_COLOR, THEME } from '../theme'
 import { addFleetAttention, addFleetOverview, addTitleSlide } from './fleet'
 
 const rich = richSystem()
@@ -40,6 +41,26 @@ describe('fleet slides', () => {
     const xml = await build(input())
     const color = LEVEL_COLOR[worstLevel(rich.analysis.findings)]
     expect(xml[1]).toContain(`<a:srgbClr val="${color}"/>`)
+  })
+  it('title slide shows systems and period in status tiles', async () => {
+    const xml = (await build(input()))[0] ?? ''
+    expect(xml).toContain('2 system(s)')
+    expect(xml).toMatch(/Period: \d{4}-\d{2}-\d{2} to/)
+    expect(xml).toContain(`<a:srgbClr val="${THEME.teal}"/>`)
+    expect(xml).toContain('<a:t>2</a:t>')
+  })
+  it('overview first column holds the deck.status word, not fleet.level', async () => {
+    const xml = (await build(input()))[1] ?? ''
+    expect(xml).toContain(
+      `<a:t>${statusWord(testCtx().t, worstLevel(rich.analysis.findings))}</a:t>`,
+    )
+  })
+  it('attention rows are coloured by worst level', async () => {
+    const xml = (await build(input()))[2] ?? ''
+    expect(xml).toContain(`<a:srgbClr val="${LEVEL_COLOR[worstLevel(rich.analysis.findings)]}"/>`)
+  })
+  it('does not throw on a zero-system deck', async () => {
+    expect(await build(input({ systems: [], failedFiles: [] }))).toHaveLength(3)
   })
   it('caps the failed-files footer and cites the Failed files tab', async () => {
     const failedFiles = Array.from({ length: 10 }, (_, i) => ({
