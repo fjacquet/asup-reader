@@ -37,7 +37,8 @@ Goal: one pure model of what to show. The deck and the web render it, so they sh
 4. **Deck content fixes, done once in the views:**
    - With a single system:
      - no Fleet overview or Attention summary slide;
-     - the title slide shows customer, period, overall status and finding counts.
+     - the title slide shows customer, period, overall status and finding counts;
+     - failed files (today only on the Fleet overview slide) move to the title slide as a table, so they stay in the deck with one system.
    - No loose text lines: Errors (reboots, crashes), Security (NTP, TLS, MFA, services) and Hardware (disk/NVRAM summary) facts become tiles or key/value tables.
    - Uptime tile shows days, not the raw `uptime` string.
    - Perf axis shows short dates/times, not raw ISO.
@@ -51,6 +52,7 @@ Goal: one pure model of what to show. The deck and the web render it, so they sh
    - Two-line column headers are parsed.
    - `-----` separators are dropped.
    - Remaining free text: see "Order of work".
+   - Parser warnings stay: one warnings view per system closes its annex, in the deck and on the web (it replaces the web's separate warnings list).
 
 ## Non-goals
 
