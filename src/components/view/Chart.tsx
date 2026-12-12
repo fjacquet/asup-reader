@@ -7,15 +7,17 @@ const polar = (cx: number, cy: number, r: number, a: number) =>
   `${cx + r * Math.sin(a)} ${cy - r * Math.cos(a)}`
 
 /** Ring segment between angles a0..a1 (radians, clockwise from 12 o'clock). */
-export const arcPath = (cx: number, cy: number, r0: number, r1: number, a0: number, a1: number) => {
+const arcPath = (cx: number, cy: number, r0: number, r1: number, a0: number, a1: number) => {
   const big = a1 - a0 > Math.PI ? 1 : 0
   return `M ${polar(cx, cy, r1, a0)} A ${r1} ${r1} 0 ${big} 1 ${polar(cx, cy, r1, a1)} L ${polar(cx, cy, r0, a1)} A ${r0} ${r0} 0 ${big} 0 ${polar(cx, cy, r0, a0)} Z`
 }
 
 /** Maps 0..max onto 0..length; a zero max gives 0. */
-export const scale = (v: number, max: number, length: number) => (max > 0 ? (v / max) * length : 0)
+const scale = (v: number, max: number, length: number) => (max > 0 ? (v / max) * length : 0)
 
 const maxOf = (series: Series[]) => Math.max(0, ...series.flatMap((s) => s.values))
+const MAX_LABEL = 18
+const trim = (t: string) => (t.length > MAX_LABEL ? `${t.slice(0, MAX_LABEL - 1)}…` : t)
 const fmt = (n: number) => String(Math.round(n * 100) / 100)
 
 function Doughnut({ chart }: { chart: Extract<ChartModel, { kind: 'doughnut' }> }) {
@@ -46,7 +48,7 @@ function Bars({ chart }: { chart: Extract<ChartModel, { kind: 'bar' }> }) {
   const max = maxOf(series)
   const n = Math.max(categories.length, 1)
   const [x0, y0, x1, y1] = horizontal ? [120, 10, W - 50, H - 10] : [10, 10, W - 10, H - 30]
-  const band = ((horizontal ? y1 - y0 : x1 - x0) / n) * 1
+  const band = (horizontal ? y1 - y0 : x1 - x0) / n
   const bar = (band * 0.7) / Math.max(series.length, 1)
   const len = horizontal ? x1 - x0 : y1 - y0
   return (
@@ -55,14 +57,17 @@ function Bars({ chart }: { chart: Extract<ChartModel, { kind: 'bar' }> }) {
         const start = (horizontal ? y0 : x0) + i * band + band * 0.15
         const mid = (horizontal ? y0 : x0) + i * band + band / 2
         return (
-          <g key={cat}>
+          // biome-ignore lint/suspicious/noArrayIndexKey: categories may repeat
+          <g key={i}>
             {horizontal ? (
               <text x={x0 - 6} y={mid} textAnchor="end" dominantBaseline="middle" fontSize="11">
-                {cat}
+                <title>{cat}</title>
+                {trim(cat)}
               </text>
             ) : (
               <text x={mid} y={H - 12} textAnchor="middle" fontSize="11">
-                {cat}
+                <title>{cat}</title>
+                {trim(cat)}
               </text>
             )}
             {series.map((s, k) => {
@@ -71,14 +76,16 @@ function Bars({ chart }: { chart: Extract<ChartModel, { kind: 'bar' }> }) {
               const fill = TONE_VAR[s.tones?.[i] ?? s.tone]
               const off = start + k * bar
               return horizontal ? (
-                <g key={s.name}>
+                // biome-ignore lint/suspicious/noArrayIndexKey: series names may repeat
+                <g key={k}>
                   <rect x={x0} y={off} width={l} height={bar} rx="2" style={{ fill }} />
                   <text x={x0 + l + 4} y={off + bar / 2} dominantBaseline="middle" fontSize="11">
                     {fmt(v)}
                   </text>
                 </g>
               ) : (
-                <g key={s.name}>
+                // biome-ignore lint/suspicious/noArrayIndexKey: series names may repeat
+                <g key={k}>
                   <rect x={off} y={y1 - l} width={bar} height={l} rx="2" style={{ fill }} />
                   <text x={off + bar / 2} y={y1 - l - 3} textAnchor="middle" fontSize="11">
                     {fmt(v)}
@@ -102,8 +109,8 @@ function Lines({ chart }: { chart: Extract<ChartModel, { kind: 'line' }> }) {
   const step = Math.ceil(n / 12)
   return (
     <>
-      <line x1={x0} y1={y1} x2={x1} y2={y1} stroke="var(--color-ice)" />
-      <line x1={x0} y1={y0} x2={x0} y2={y1} stroke="var(--color-ice)" />
+      <line x1={x0} y1={y1} x2={x1} y2={y1} style={{ stroke: TONE_VAR.muted }} />
+      <line x1={x0} y1={y0} x2={x0} y2={y1} style={{ stroke: TONE_VAR.muted }} />
       <text x={x0 - 4} y={y0 + 4} textAnchor="end" fontSize="10">
         {fmt(max)}
       </text>
@@ -119,9 +126,10 @@ function Lines({ chart }: { chart: Extract<ChartModel, { kind: 'line' }> }) {
             </text>
           ),
       )}
-      {series.map((s) => (
+      {series.map((s, k) => (
         <polyline
-          key={s.name}
+          // biome-ignore lint/suspicious/noArrayIndexKey: series names may repeat
+          key={k}
           fill="none"
           strokeWidth="2"
           strokeDasharray={s.dashed ? '6 4' : undefined}
@@ -160,8 +168,9 @@ export function Chart({ chart }: { chart: ChartModel }) {
       </svg>
       {(chart.kind === 'doughnut' || chart.kind === 'line' || chart.series.length > 1) && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {legend.map((l) => (
-            <li key={l.name} className="flex items-center gap-1.5">
+          {legend.map((l, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: names may repeat
+            <li key={i} className="flex items-center gap-1.5">
               <span
                 className="inline-block size-3 rounded-sm"
                 style={{ backgroundColor: TONE_VAR[l.tone] }}

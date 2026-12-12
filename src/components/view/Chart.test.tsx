@@ -47,7 +47,9 @@ it('horizontal bar puts the first category on top', () => {
   const { container } = render(<Chart chart={chart} />)
   const y = (t: string) =>
     Number(
-      [...container.querySelectorAll('text')].find((e) => e.textContent === t)?.getAttribute('y'),
+      [...container.querySelectorAll('text')]
+        .find((e) => e.querySelector('title')?.textContent === t)
+        ?.getAttribute('y'),
     )
   expect(y('first')).toBeLessThan(y('second'))
   expect(y('second')).toBeLessThan(y('third'))
@@ -65,4 +67,34 @@ it('line chart shows at most 12 x labels', () => {
     e.textContent?.startsWith('d'),
   )
   expect(labels.length).toBeLessThanOrEqual(12)
+})
+
+it('bar applies per-point tones and prints value labels', () => {
+  const chart: ChartModel = {
+    kind: 'bar',
+    horizontal: false,
+    categories: ['a', 'b'],
+    series: [{ name: 's', values: [5, 2.5], tone: 'accent', tones: ['orange', 'accent'] }],
+  }
+  const { container } = render(<Chart chart={chart} />)
+  const rects = container.querySelectorAll('rect')
+  expect(rects[0]?.getAttribute('style')).toContain('--color-orange')
+  expect(rects[1]?.getAttribute('style')).toContain('--color-teal')
+  const texts = [...container.querySelectorAll('text')].map((e) => e.textContent)
+  expect(texts).toContain('5')
+  expect(texts).toContain('2.5')
+})
+
+it('long bar labels are trimmed and keep the full text in a title', () => {
+  const long = 'a-very-long-mtree-path/that/overflows'
+  const chart: ChartModel = {
+    kind: 'bar',
+    horizontal: true,
+    categories: [long],
+    series: [{ name: 's', values: [1], tone: 'accent' }],
+  }
+  const { container } = render(<Chart chart={chart} />)
+  const t = [...container.querySelectorAll('text')].find((e) => e.querySelector('title'))
+  expect(t?.querySelector('title')?.textContent).toBe(long)
+  expect(container.innerHTML).toContain('…')
 })

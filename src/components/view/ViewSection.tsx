@@ -11,8 +11,9 @@ export function ViewSection({ view }: { view: View }) {
       {view.subtitle && <p className="text-grey">{view.subtitle}</p>}
       {view.tiles.length > 0 && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {view.tiles.map((t) => (
-            <Tile key={t.label} tile={t} />
+          {view.tiles.map((t, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: labels may repeat
+            <Tile key={i} tile={t} />
           ))}
         </div>
       )}
@@ -40,11 +41,13 @@ export function ViewSection({ view }: { view: View }) {
           ))}
         </dl>
       )}
-      {view.text.map((p) => (
-        <p key={p}>{p}</p>
+      {view.text.map((p, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs may repeat
+        <p key={i}>{p}</p>
       ))}
-      {view.notes.map((n) => (
-        <p key={n} className="text-sm italic text-grey">
+      {view.notes.map((n, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: notes may repeat
+        <p key={i} className="text-sm italic text-grey">
           {n}
         </p>
       ))}

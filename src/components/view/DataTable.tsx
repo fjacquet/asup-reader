@@ -8,8 +8,9 @@ export function DataTable({ table }: { table: ViewTable }) {
         {table.title && <caption className="p-2 text-left font-semibold">{table.title}</caption>}
         <thead className="bg-navy text-white">
           <tr>
-            {table.headers.map((h) => (
-              <th key={h} scope="col" className="px-3 py-2 font-semibold">
+            {table.headers.map((h, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: headers may repeat
+              <th key={i} scope="col" className="px-3 py-2 font-semibold">
                 {h}
               </th>
             ))}
