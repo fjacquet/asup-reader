@@ -38,8 +38,9 @@ describe('fifer end to end', () => {
     const { buf, xml, views } = await deck('fr')
     expect(buf.byteLength).toBeGreaterThan(0)
     const all = xml.join('')
-    for (const s of ['Non fourni par cet export', 'CVE-2026-0001', 'onglet Concerns'])
+    for (const s of ['Non fourni par cet export', 'CVE-2026-0001', 'No retention lock'])
       expect(all).toContain(s)
+    expect(all).not.toContain('Tronqué')
     expect(xml.length).toBe(views.length)
   })
 
@@ -54,12 +55,13 @@ describe('fifer end to end', () => {
     expect(views.some((v) => v.id.includes('fleet'))).toBe(true)
   })
 
-  it('dashboard shows fifer and CVE sections and the not-provided notice', () => {
+  it('dashboard shows fifer, concerns and CVE sections and the not-provided notice', () => {
     useAsupStore.getState().reset()
     useAsupStore.getState().setLang('en')
     useAsupStore.getState().addFiles(files)
     const { container } = render(createElement(Dashboard))
     expect(container.querySelector('#s0-fifer')).not.toBeNull()
+    expect(container.querySelector('#s0-concerns')).not.toBeNull()
     expect(container.querySelector('#s0-cve')).not.toBeNull()
     expect(container.querySelector('#s0-perf')?.textContent).toContain(
       'Not provided by this export',

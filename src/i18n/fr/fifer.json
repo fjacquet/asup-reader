@@ -1,6 +1,7 @@
 {
   "title": {
-    "main": "{{count}} points d'attention relevés par fifer",
+    "main": "Scores fifer et cycle de vie",
+    "concerns": "{{count}} points d'attention relevés par fifer",
     "cve": "{{count}} CVE listées pour ce produit"
   },
   "tile": {
@@ -8,6 +9,7 @@
     "operations": "Score exploitation",
     "configuration": "Score configuration",
     "risk": "Facteur de risque",
+    "concerns": "Points d'attention",
     "high": "Points élevés",
     "medium": "Points moyens",
     "total": "CVE",

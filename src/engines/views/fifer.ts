@@ -25,33 +25,12 @@ const byDeduction = (a: Concern, b: Concern) => (b.deduction ?? -1) - (a.deducti
 
 export function fiferView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
   const { t, fmt } = ctx
-  const { scores, concerns, lifecycle, trend, customer } = sys.fifer ?? NONE
-  const count = (sev: string) => concerns.filter((c) => c.severity.toLowerCase() === sev).length
-  const [high, medium] = [count('high'), count('medium')]
+  const { scores, lifecycle, trend, customer } = sys.fifer ?? NONE
   const score = (key: keyof typeof scores) => ({
     label: t(`fifer.tile.${key}`),
     value: scores[key] === undefined ? t('common.notAvailable') : fmt.num(scores[key], 2),
     tone: 'primary' as const,
   })
-  const sorted = [...concerns].sort(
-    (a, b) => rank(a.severity) - rank(b.severity) || byDeduction(a, b),
-  )
-  const table: ViewTable = {
-    title: t('fifer.concerns.title'),
-    headers: ['category', 'focus', 'severity', 'deduction', 'concern', 'details'].map((k) =>
-      t(`fifer.concerns.col.${k}`),
-    ),
-    rows: sorted.map((c) => [
-      c.category,
-      c.focus,
-      c.severity,
-      c.deduction === undefined ? t('common.notAvailable') : fmt.num(c.deduction, 2),
-      c.concern,
-      c.details,
-    ]),
-    tones: sorted.map((c) => severityTone(c.severity)),
-    sheet: 'Concerns',
-  }
   // shortcut: projection drawn only when every point has one (no gaps in Series), upgrade if exports mix.
   const projected = trend.every((p) => p.projectedTB !== undefined)
   const series: Series[] = [
@@ -86,25 +65,8 @@ export function fiferView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
       : []
   const date = (iso: string | undefined) => (iso ? fmt.date(iso) : t('common.notAvailable'))
   return {
-    ...detailView(
-      sys,
-      i,
-      'fifer',
-      t('fifer.title.main', { count: concerns.length }),
-      t('fifer.concerns.title'),
-    ),
-    tiles: [
-      score('security'),
-      score('operations'),
-      score('configuration'),
-      score('risk'),
-      { label: t('fifer.tile.high'), value: String(high), tone: high > 0 ? 'red' : 'primary' },
-      {
-        label: t('fifer.tile.medium'),
-        value: String(medium),
-        tone: medium > 0 ? 'orange' : 'primary',
-      },
-    ],
+    ...detailView(sys, i, 'fifer', t('fifer.title.main'), t('fifer.tile.risk')),
+    tiles: [score('security'), score('operations'), score('configuration'), score('risk')],
     facts: [
       { label: t('fifer.fact.modelEos'), value: date(lifecycle.modelEndOfSupport) },
       { label: t('fifer.fact.ddosEos'), value: date(lifecycle.ddosEndOfSupport) },
@@ -113,6 +75,51 @@ export function fiferView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
       { label: t('fifer.fact.customer'), value: na(t, customer) },
     ],
     charts,
+    notes: [t('fifer.note.scores')],
+  }
+}
+
+export function concernsView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
+  const { t, fmt } = ctx
+  const { concerns } = sys.fifer ?? NONE
+  const count = (sev: string) => concerns.filter((c) => c.severity.toLowerCase() === sev).length
+  const [high, medium] = [count('high'), count('medium')]
+  const sorted = [...concerns].sort(
+    (a, b) => rank(a.severity) - rank(b.severity) || byDeduction(a, b),
+  )
+  const table: ViewTable = {
+    title: t('fifer.concerns.title'),
+    headers: ['category', 'focus', 'severity', 'deduction', 'concern', 'details'].map((k) =>
+      t(`fifer.concerns.col.${k}`),
+    ),
+    rows: sorted.map((c) => [
+      c.category,
+      c.focus,
+      c.severity,
+      c.deduction === undefined ? t('common.notAvailable') : fmt.num(c.deduction, 2),
+      c.concern,
+      c.details,
+    ]),
+    tones: sorted.map((c) => severityTone(c.severity)),
+    sheet: 'Concerns',
+  }
+  return {
+    ...detailView(
+      sys,
+      i,
+      'concerns',
+      t('fifer.title.concerns', { count: concerns.length }),
+      t('fifer.concerns.title'),
+    ),
+    tiles: [
+      { label: t('fifer.tile.concerns'), value: String(concerns.length), tone: 'primary' },
+      { label: t('fifer.tile.high'), value: String(high), tone: high > 0 ? 'red' : 'primary' },
+      {
+        label: t('fifer.tile.medium'),
+        value: String(medium),
+        tone: medium > 0 ? 'orange' : 'primary',
+      },
+    ],
     tables: [table],
     notes: [t('fifer.note.scores')],
   }

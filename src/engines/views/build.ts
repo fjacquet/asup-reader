@@ -2,7 +2,7 @@ import { makeFmt } from '@engines/export/format'
 import type { DeckInput, SlideCtx, Translate } from '@/types/deck'
 import { annexViews } from './annex'
 import { capacityNowView, capacityTrendView, diskPerfView, perfView } from './capacity'
-import { cveView, fiferView } from './fifer'
+import { concernsView, cveView, fiferView } from './fifer'
 import { fleetAttentionView, fleetView, titleView } from './fleet'
 import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
 import { dropEmptyColumns } from './helpers'
@@ -27,6 +27,7 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   security: securityView,
   attention: attentionView,
   fifer: fiferView,
+  concerns: concernsView,
   cve: cveView,
 }
 

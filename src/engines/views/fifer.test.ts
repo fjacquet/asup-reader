@@ -3,7 +3,7 @@ import { parseFifer } from '@engines/parser/fifer'
 import { describe, expect, it } from 'vitest'
 import { testCtx } from '../../test/deck'
 import { fiferBytes, fiferSystem } from '../../test/fifer'
-import { cveView, fiferView } from './fifer'
+import { concernsView, cveView, fiferView } from './fifer'
 
 const ctx = testCtx('en')
 const empty = analyzeFifer(
@@ -19,28 +19,42 @@ const empty = analyzeFifer(
 
 describe('fiferView', () => {
   const v = fiferView(fiferSystem(), ctx, 0)
-  it('has 6 tiles, scores primary', () => {
+  it('has 4 score tiles, all primary, and no concerns table', () => {
     expect(v.id).toBe('s0-fifer')
-    expect(v.tiles).toHaveLength(6)
-    expect(v.tiles.slice(0, 4).map((t) => [t.value, t.tone])).toEqual([
+    expect(v.tiles.map((t) => [t.value, t.tone])).toEqual([
       ['0.20', 'primary'],
       ['0.55', 'primary'],
       ['0.75', 'primary'],
       [ctx.fmt.num(0.585, 2), 'primary'],
     ])
-    expect(v.tiles[4]).toMatchObject({ value: '1', tone: 'red' })
-  })
-  it('orders concerns by severity with tones', () => {
-    expect(v.tables[0]?.rows.map((r) => r[2])).toEqual(['High', 'Medium', 'Low'])
-    expect(v.tables[0]?.tones).toEqual(['red', 'orange', undefined])
-    expect(v.tables[0]?.sheet).toBe('Concerns')
+    expect(v.tables).toHaveLength(0)
   })
   it('draws the trend and the lifecycle', () => {
     expect(v.charts[0]?.kind).toBe('line')
     expect(v.facts.map((f) => f.value)).toContain(ctx.fmt.date('2030-06-30'))
   })
   it('states nothing red or orange without data', () => {
-    const e = fiferView(empty, ctx, 0)
+    expect(fiferView(empty, ctx, 0).tiles.every((t) => t.tone === 'primary')).toBe(true)
+  })
+})
+
+describe('concernsView', () => {
+  const v = concernsView(fiferSystem(), ctx, 0)
+  it('counts concerns in tiles with tones', () => {
+    expect(v.id).toBe('s0-concerns')
+    expect(v.tiles.map((t) => [t.value, t.tone])).toEqual([
+      ['3', 'primary'],
+      ['1', 'red'],
+      ['1', 'orange'],
+    ])
+  })
+  it('orders concerns by severity with tones', () => {
+    expect(v.tables[0]?.rows.map((r) => r[2])).toEqual(['High', 'Medium', 'Low'])
+    expect(v.tables[0]?.tones).toEqual(['red', 'orange', undefined])
+    expect(v.tables[0]?.sheet).toBe('Concerns')
+  })
+  it('states nothing red or orange without data', () => {
+    const e = concernsView(empty, ctx, 0)
     expect(e.tiles.every((t) => t.tone === 'primary')).toBe(true)
     expect(e.tables[0]?.rows).toHaveLength(0)
   })

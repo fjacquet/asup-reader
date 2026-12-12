@@ -38,10 +38,10 @@ describe('buildViews', () => {
     expect(vs).toHaveLength(3 + 28)
     expect(vs.filter((v) => v.id.startsWith('s1-'))).toHaveLength(14)
   })
-  it('fifer system gets fifer and cve after identity, ASUP systems do not', () => {
+  it('fifer system gets fifer, concerns and cve after identity, ASUP systems do not', () => {
     const vs = views({ systems: [fiferSystem(), richSystem()] })
     const kinds = (p: string) => vs.filter((v) => v.id.startsWith(p)).map((v) => v.kind)
-    expect(kinds('s0-').slice(1, 4)).toEqual(['identity', 'fifer', 'cve'])
+    expect(kinds('s0-').slice(1, 5)).toEqual(['identity', 'fifer', 'concerns', 'cve'])
     expect(kinds('s1-')).not.toContain('fifer')
     expect(new Set(ids(vs)).size).toBe(vs.length)
   })

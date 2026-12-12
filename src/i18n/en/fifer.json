@@ -1,6 +1,7 @@
 {
   "title": {
-    "main": "{{count}} concerns raised by fifer",
+    "main": "Fifer scores and lifecycle",
+    "concerns": "{{count}} concerns raised by fifer",
     "cve": "{{count}} CVEs listed for this product"
   },
   "tile": {
@@ -8,6 +9,7 @@
     "operations": "Operations score",
     "configuration": "Configuration score",
     "risk": "Risk factor",
+    "concerns": "Concerns",
     "high": "High concerns",
     "medium": "Medium concerns",
     "total": "CVEs",
