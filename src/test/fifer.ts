@@ -1,4 +1,7 @@
+import { analyzeFifer } from '@engines/analyzeFifer'
+import { parseFifer } from '@engines/parser/fifer'
 import * as XLSX from 'xlsx'
+import type { SystemDeckData } from '@/types/deck'
 import type { Sheets } from '@/types/fifer'
 
 const kv = (pairs: [string, string][]): string[][] => [['Metric', 'Value'], ...pairs]
@@ -333,3 +336,6 @@ export function fiferBytes(over: Partial<Sheets> = {}): Uint8Array {
   }
   return new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }))
 }
+
+export const fiferSystem = (now = new Date('2026-12-11T12:00:00')): SystemDeckData =>
+  analyzeFifer(parseFifer('fifer.xlsx', fiferBytes()), now)

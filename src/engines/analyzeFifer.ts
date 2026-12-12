@@ -1,0 +1,41 @@
+import type { AsupSnapshot } from '@/types/asup'
+import type { SystemDeckData } from '@/types/deck'
+import type { FiferExport } from '@/types/fifer'
+import { buildCapacitySeries, compressionTrend, projectCapacity } from './analytics/capacity'
+import { localDay } from './analyze'
+import { extractFiferFacts } from './facts/fifer'
+import { extractExtras } from './facts/fifer/extras'
+import { evaluateFindings } from './findings/evaluate'
+
+export function analyzeFifer(e: FiferExport, now: Date): SystemDeckData {
+  const snap: AsupSnapshot = {
+    fileName: e.fileName,
+    preamble: {},
+    identity: e.identity,
+    sections: [],
+    warnings: [],
+  }
+  const facts = extractFiferFacts(e)
+  const date = localDay(e.identity.generatedEpoch)
+  const capacitySeries = buildCapacitySeries([
+    {
+      weekly: facts.consumptionWeekly,
+      daily: facts.consumptionDaily,
+      usage: facts.capacity ? { date, availGiB: facts.capacity.availGiB } : undefined,
+    },
+  ])
+  const projection = facts.capacity
+    ? projectCapacity(capacitySeries, facts.capacity.sizeGiB)
+    : undefined
+  return {
+    history: { serial: e.identity.serial, snapshots: [snap], latest: snap },
+    analysis: {
+      facts,
+      capacitySeries,
+      projection,
+      compressionTrend: compressionTrend([{ date, totalFactor: facts.compression?.totalFactor }]),
+      findings: evaluateFindings(facts, projection, now),
+    },
+    fifer: extractExtras(e),
+  }
+}
