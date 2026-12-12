@@ -1,4 +1,4 @@
-import { statusWord, worstLevel } from '@engines/views/helpers'
+import { statusWord, systemLevel } from '@engines/views/helpers'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { type AnnexEntry, freeLines, planAnnex } from '../annex'
@@ -252,7 +252,8 @@ const perSystem = (tab: string) => tab !== 'Systems' && tab !== 'Failed files'
 export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   const data: Record<string, Rows> = Object.fromEntries(Object.keys(COLUMNS).map((k) => [k, []]))
   const raw: [string, AnnexEntry][] = []
-  input.systems.forEach(({ history, analysis, fifer }, i) => {
+  input.systems.forEach((sys, i) => {
+    const { history, analysis, fifer } = sys
     const { identity } = history.latest
     const f = analysis.facts
     const host = identity.hostname
@@ -268,7 +269,7 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         analysis.findings.length,
         identity.uptime,
         f.compression?.totalFactor,
-        statusWord(t, worstLevel(analysis.findings)),
+        statusWord(t, systemLevel(sys)),
       ],
     ]
     for (const [tab, rows] of Object.entries({

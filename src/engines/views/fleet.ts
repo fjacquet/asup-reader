@@ -1,5 +1,5 @@
 import type { DeckInput, SlideCtx } from '@/types/deck'
-import { countLevel, emptyView, na, statusWord, uptimeDays, worstLevel } from './helpers'
+import { countLevel, emptyView, na, statusWord, systemLevel, uptimeDays, worstOf } from './helpers'
 import type { View } from './types'
 
 // Local date (YYYY-MM-DD), like analyze.ts and the rules' local-time clock.
@@ -10,7 +10,7 @@ const localDate = (d: Date) => {
 
 export function titleView(input: DeckInput, { t }: SlideCtx): View {
   const findings = input.systems.flatMap((s) => s.analysis.findings)
-  const worst = worstLevel(findings)
+  const worst = worstOf(input.systems.map(systemLevel))
   const none = input.systems.length === 0 // nothing analysed: unknown, never a green OK
   const red = countLevel(findings, 'red')
   const orange = countLevel(findings, 'orange')
@@ -30,8 +30,16 @@ export function titleView(input: DeckInput, { t }: SlideCtx): View {
         value: none ? t('deck.status.unknown') : statusWord(t, worst),
         tone: none ? 'unknown' : worst,
       },
-      { label: t('fleet.tile.red'), value: String(red), tone: red > 0 ? 'red' : 'ok' },
-      { label: t('fleet.tile.orange'), value: String(orange), tone: orange > 0 ? 'orange' : 'ok' },
+      {
+        label: t('fleet.tile.red'),
+        value: String(red),
+        tone: red > 0 ? 'red' : worst === 'unknown' ? 'unknown' : 'ok',
+      },
+      {
+        label: t('fleet.tile.orange'),
+        value: String(orange),
+        tone: orange > 0 ? 'orange' : worst === 'unknown' ? 'unknown' : 'ok',
+      },
       {
         label: t('fleet.tile.period'),
         value: from && to ? `${from} → ${to}` : t('common.notAvailable'),
@@ -61,7 +69,7 @@ export function titleView(input: DeckInput, { t }: SlideCtx): View {
 }
 
 export function fleetView(input: DeckInput, { t, fmt }: SlideCtx): View {
-  const levels = input.systems.map((s) => worstLevel(s.analysis.findings))
+  const levels = input.systems.map(systemLevel)
   const cols = ['status', 'hostname', 'model', 'ddos', 'uptime', 'used', 'factor', 'alerts']
   return {
     ...emptyView('fleet', 'fleet', t('fleet.overviewTitle')),
@@ -78,7 +86,9 @@ export function fleetView(input: DeckInput, { t, fmt }: SlideCtx): View {
             uptimeDays(t, id.uptime),
             fmt.pct(s.analysis.facts.capacity?.usedPct),
             fmt.factor(s.analysis.facts.compression?.totalFactor),
-            String(s.analysis.facts.alerts.length),
+            s.fifer?.notProvided.includes('alerts')
+              ? t('fifer.notProvided.value')
+              : String(s.analysis.facts.alerts.length),
           ]
         }),
         tones: levels,
@@ -99,7 +109,7 @@ export function fleetAttentionView(input: DeckInput, { t }: SlideCtx): View {
           String(countLevel(s.analysis.findings, 'red')),
           String(countLevel(s.analysis.findings, 'orange')),
         ]),
-        tones: input.systems.map((s) => worstLevel(s.analysis.findings)),
+        tones: input.systems.map(systemLevel),
         sheet: 'Attention',
       },
     ],

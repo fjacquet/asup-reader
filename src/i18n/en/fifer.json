@@ -26,7 +26,7 @@
   "chart": {
     "axis": "TB",
     "used": "Used",
-    "projected": "Projected",
+    "projected": "Projected (fifer)",
     "size": "Size"
   },
   "concerns": {

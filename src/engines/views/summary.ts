@@ -1,6 +1,6 @@
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding } from '@/types/facts'
-import { countLevel, emptyView, levelOf, statusWord, worstLevel } from './helpers'
+import { countLevel, emptyView, levelOf, statusWord, systemLevel, worstLevel } from './helpers'
 import type { DetailKey } from './keys'
 import type { Tile, Tone, View, ViewBuilder } from './types'
 
@@ -34,7 +34,7 @@ export const summaryView: ViewBuilder = (sys: SystemDeckData, { t, fmt }: SlideC
     ...emptyView(
       `s${i}-summary`,
       'summary',
-      t('deck.summary.title', { host: id.hostname, status: statusWord(t, worst) }),
+      t('deck.summary.title', { host: id.hostname, status: statusWord(t, systemLevel(sys)) }),
     ),
     subtitle: t('deck.summary.subtitle', {
       model: id.model,
