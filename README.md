@@ -62,3 +62,7 @@ Real customer ASUPs and generated decks or workbooks are customer data. They are
 
 - Design: `docs/superpowers/specs/`
 - Decisions: `docs/adr/`
+
+## License
+
+[MIT](LICENSE)
