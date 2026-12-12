@@ -10,7 +10,9 @@
     "privacy": "Traitement 100 % local : aucun fichier ne quitte votre navigateur."
   },
   "nav": {
-    "title": "Systèmes"
+    "title": "Systèmes",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier"
   },
   "failedReason": {
     "not-asup": "pas un ASUP",

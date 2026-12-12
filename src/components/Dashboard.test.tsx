@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useAsupStore } from '@/store/asupStore'
 import { Dashboard } from './Dashboard'
@@ -54,5 +54,25 @@ describe('Dashboard', () => {
     const { container } = render(<Dashboard />)
     expect(useAsupStore.getState().deck?.systems.length).toBe(2)
     expect(container.querySelector('nav a[href="#fleet"]')).not.toBeNull()
+  })
+
+  it('collapse all folds every section, expand all opens them again', () => {
+    const { container } = render(<Dashboard />)
+    const open = () => [...container.querySelectorAll('details')].filter((d) => d.open).length
+    const total = container.querySelectorAll('details').length
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }))
+    expect(open()).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Expand all' }))
+    expect(open()).toBe(total)
+  })
+
+  it('opens a folded section when the hash points at it, and all of them before print', () => {
+    const { container } = render(<Dashboard />)
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }))
+    window.location.hash = '#s0-summary'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    expect(container.querySelector<HTMLDetailsElement>('#s0-summary > details')?.open).toBe(true)
+    window.dispatchEvent(new Event('beforeprint'))
+    expect([...container.querySelectorAll('details')].every((d) => d.open)).toBe(true)
   })
 })

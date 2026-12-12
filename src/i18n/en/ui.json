@@ -10,7 +10,9 @@
     "privacy": "100% local processing: no file leaves your browser."
   },
   "nav": {
-    "title": "Systems"
+    "title": "Systems",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
   },
   "failedReason": {
     "not-asup": "not an ASUP",

@@ -35,3 +35,15 @@ it('annex wraps the body in details with the title once', () => {
   expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
   expect(screen.getAllByText('Summary title')).toHaveLength(1)
 })
+
+it('a regular section is a details, open by default, with an h2 summary', () => {
+  const { container } = render(<ViewSection view={view} />)
+  const d = container.querySelector('details')
+  expect(d?.open).toBe(true)
+  expect(d?.querySelector('summary > h2')?.textContent).toBe('Summary title')
+})
+
+it('an annex section starts folded', () => {
+  const { container } = render(<ViewSection view={{ ...view, id: 's0-annex-1', kind: 'annex' }} />)
+  expect(container.querySelector('details')?.open).toBe(false)
+})

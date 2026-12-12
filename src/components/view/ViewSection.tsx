@@ -58,17 +58,16 @@ export function ViewSection({ view }: { view: View }) {
       id={view.id}
       className="break-inside-avoid scroll-mt-4 rounded-xl bg-white p-5 shadow-sm"
     >
-      {annex ? (
-        <details>
-          <summary className="cursor-pointer text-lg font-semibold text-navy">{view.title}</summary>
-          {body}
-        </details>
-      ) : (
-        <>
-          <h2 className="text-xl font-bold text-navy">{view.title}</h2>
-          {body}
-        </>
-      )}
+      <details open={!annex}>
+        <summary className="cursor-pointer">
+          {annex ? (
+            <span className="text-lg font-semibold text-navy">{view.title}</span>
+          ) : (
+            <h2 className="inline text-xl font-bold text-navy">{view.title}</h2>
+          )}
+        </summary>
+        {body}
+      </details>
     </section>
   )
 }
