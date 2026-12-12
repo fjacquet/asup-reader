@@ -39,16 +39,33 @@ describe('identityView', () => {
     const raw = sys.history.latest.identity.uptime ?? 'x'
     expect(JSON.stringify(v.tiles)).not.toContain(raw)
   })
-  it('uptime tile is n/a when the uptime has no day count', () => {
+  it.each([undefined, 'up 3:20'])('uptime tile is n/a when uptime is %s', (uptime) => {
     const sys = minimalSystem()
-    const history = {
-      ...sys.history,
-      latest: {
-        ...sys.history.latest,
-        identity: { ...sys.history.latest.identity, uptime: undefined },
-      },
-    }
+    const identity = { ...sys.history.latest.identity, uptime }
+    const history = { ...sys.history, latest: { ...sys.history.latest, identity } }
     expect(identityView({ ...sys, history }, ctx, 0).tiles[1]?.value).toBe(t('common.notAvailable'))
+  })
+  it('availability tile is unknown (grey) when n/a', () => {
+    const sys = minimalSystem()
+    const v = identityView(
+      {
+        ...sys,
+        analysis: { ...sys.analysis, facts: { ...sys.analysis.facts, availability: undefined } },
+      },
+      ctx,
+      0,
+    )
+    expect(v.tiles[0]?.value).toBe(t('common.notAvailable'))
+    expect(v.tiles[0]?.tone).toBe('unknown')
+  })
+  it('title has host and model, no chart, 10 rows', () => {
+    const sys = richSystem()
+    const id = sys.history.latest.identity
+    const v = identityView(sys, ctx, 0)
+    expect(v.title).toContain(id.hostname)
+    expect(v.title).toContain(id.model)
+    expect(v.charts).toHaveLength(0)
+    expect(v.tables[0]?.rows).toHaveLength(10)
   })
 })
 
@@ -85,14 +102,6 @@ describe('mtreeView', () => {
         : t('deck.title.mtree', { count: sys.analysis.facts.mtrees.length }),
     )
   })
-  it('bar tones: orange when flagged, accent otherwise', () => {
-    const c = v.charts[0]
-    if (c?.kind !== 'bar') return expect(v.charts).toHaveLength(0)
-    for (const [i, p] of c.categories.entries())
-      expect(c.series[0]?.tones?.[i]).toBe(
-        flagged.some((f) => f.subject === p) ? 'orange' : 'accent',
-      )
-  })
   it('keeps the Pre-comp column', () => {
     expect(v.tables[0]?.headers).toContain(t('value.mtree.preComp'))
   })
@@ -127,5 +136,91 @@ describe('cyberView', () => {
     expect(tones(v)).not.toMatch(/"(red|orange|ok)"/)
     expect(v.facts).toHaveLength(1)
     expect(v.notes).toHaveLength(0)
+  })
+})
+
+describe('titles and fallbacks', () => {
+  it('rich titles carry the message', () => {
+    const sys = richSystem()
+    const factor = ctx.fmt.factor(sys.analysis.facts.compression?.totalFactor)
+    expect(valueView(sys, ctx, 0).title).toContain(factor)
+    expect(mtreeView(sys, ctx, 0).title).toContain(`${sys.analysis.facts.mtrees.length} MTrees`)
+  })
+  it('minimal titles fall back to the topic', () => {
+    const sys = minimalSystem()
+    const host = sys.history.latest.identity.hostname
+    for (const [build, k] of [
+      [valueView, 'value'],
+      [mtreeView, 'mtree'],
+      [cyberView, 'cyber'],
+    ] as const)
+      expect(build(sys, ctx, 0).title).toBe(`${host} — ${t(`value.${k}.title`)}`)
+  })
+})
+
+describe('value chart', () => {
+  it('values are TiB with the unit in the axis', () => {
+    const sys = richSystem()
+    const c = sys.analysis.facts.compression
+    const ch = valueView(sys, ctx, 0).charts[0]
+    expect(ch?.kind === 'bar' && ch.series[0]?.values).toEqual([
+      (c?.preCompGiB ?? 0) / 1024,
+      (c?.postCompGiB ?? 0) / 1024,
+    ])
+    expect(ch?.kind === 'bar' && ch.axis).toContain('TiB')
+  })
+})
+
+describe('mtree without 7-day factor', () => {
+  it('stays in the table as n/a, absent from the chart; flagged level reaches bar tones', () => {
+    const base = richSystem()
+    const f: Finding = {
+      ruleId: 'reduction.mtree',
+      category: 'operations',
+      focus: 'f',
+      level: 'red',
+      subject: '/data/col1/a',
+      value: 'v',
+      source: 's',
+    }
+    const mt = (path: string, factor?: number) => ({
+      path,
+      preCompGiB: 1,
+      ...(factor ? { comp7d: { totalFactor: factor } } : {}),
+    })
+    const facts = {
+      ...base.analysis.facts,
+      mtrees: [mt('/data/col1/a', 2), mt('/data/col1/b', 3), mt('/data/col1/nofactor')],
+    }
+    const v = mtreeView({ ...base, analysis: { ...base.analysis, facts, findings: [f] } }, ctx, 0)
+    const ch = v.charts[0]
+    if (ch?.kind !== 'bar') throw new Error('expected bar')
+    expect(ch.categories).toEqual(['/data/col1/b', '/data/col1/a'])
+    expect(ch.series[0]?.tones).toEqual(['accent', 'red'])
+    const row = v.tables[0]?.rows.find((r) => r[0] === '/data/col1/nofactor')
+    expect(row?.at(-1)).toBe(t('common.notAvailable'))
+    expect(v.tables[0]?.tones).toEqual([undefined, 'red', undefined])
+  })
+})
+
+describe('cyber details', () => {
+  it('slices carry labels and counts; encryption fact is yes/no/n/a, notes empty', () => {
+    const sys = richSystem()
+    const withInfo = sys.analysis.facts.mtrees.filter((m) => m.retentionLockEnabled !== undefined)
+    const locked = withInfo.filter((m) => m.retentionLockEnabled).length
+    const v = cyberView(sys, ctx, 0)
+    const ch = v.charts[0]
+    if (ch?.kind !== 'doughnut') throw new Error('expected doughnut')
+    expect(ch.slices.map((x) => x.label)).toEqual([
+      t('deck.chart.locked'),
+      t('deck.chart.unlocked'),
+    ])
+    expect(ch.slices.map((x) => x.value)).toEqual([locked, withInfo.length - locked])
+    const enc = sys.analysis.facts.security.encryptionEnabled
+    expect(v.facts[0]?.value).toBe(
+      enc === undefined ? t('common.notAvailable') : t(enc ? 'common.yes' : 'common.no'),
+    )
+    expect(v.notes).toEqual([])
+    expect(cyberView(minimalSystem(), ctx, 0).facts[0]?.value).toMatch(/^(Yes|No|n\/a)$/)
   })
 })

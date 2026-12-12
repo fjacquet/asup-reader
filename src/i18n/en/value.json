@@ -37,7 +37,6 @@
   "cyber": {
     "title": "Cyber resilience",
     "retentionLock": "Retention lock: {{locked}} / {{total}} MTrees",
-    "encryption": "Encryption at rest: {{state}}",
     "path": "MTree",
     "mode": "Retention lock mode",
     "snapshots": "Snapshots (total / not expired)"

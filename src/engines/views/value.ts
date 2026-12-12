@@ -41,7 +41,11 @@ export const identityView: ViewBuilder = (sys, { t, fmt }, i) => {
         : undefined,
     ),
     tiles: [
-      { label: t('value.identity.availSystem'), value: fmt.pct(av?.systemPct), tone: 'accent' },
+      {
+        label: t('value.identity.availSystem'),
+        value: fmt.pct(av?.systemPct),
+        tone: av?.systemPct === undefined ? 'unknown' : 'accent',
+      },
       { label: t('value.identity.uptime'), value: uptimeDays(t, id.uptime), tone: 'accent' },
     ],
     tables: [
@@ -64,7 +68,6 @@ export const valueView: ViewBuilder = (sys, { t, fmt }, i) => {
     fmt.factor(w?.globalFactor),
     fmt.factor(w?.localFactor),
   ]
-  const n = t('common.notAvailable')
   return {
     ...base(
       sys,
@@ -108,8 +111,8 @@ export const valueView: ViewBuilder = (sys, { t, fmt }, i) => {
           [
             `${t('value.value.reduction')} ${fmt.pct(c?.reductionPct)}`,
             fmt.factor(c?.totalFactor),
-            n,
-            n,
+            na(t, undefined),
+            na(t, undefined),
           ],
         ],
         sheet: 'Systems',
@@ -120,13 +123,15 @@ export const valueView: ViewBuilder = (sys, { t, fmt }, i) => {
 
 export const mtreeView: ViewBuilder = (sys, { t, fmt }, i) => {
   const { findings, facts } = sys.analysis
-  const tone = (path: string) => subjectTone(findings, ['reduction.mtree'], path)
+  const level = new Map(
+    facts.mtrees.map((m) => [m.path, subjectTone(findings, ['reduction.mtree'], m.path)]),
+  )
   // MTrees without a 7-day factor stay in the table (N/A), sorted last; only the chart skips them.
   const ranked = [...facts.mtrees].sort(
     (a, b) => (b.comp7d?.totalFactor ?? -1) - (a.comp7d?.totalFactor ?? -1),
   )
   const top = ranked.filter((m) => m.comp7d?.totalFactor !== undefined).slice(0, 12)
-  const flagged = ranked.filter((m) => tone(m.path)).length
+  const flagged = ranked.filter((m) => level.get(m.path)).length
   const v = base(
     sys,
     i,
@@ -153,7 +158,7 @@ export const mtreeView: ViewBuilder = (sys, { t, fmt }, i) => {
                 name: t('value.mtree.factor'),
                 values: top.map((m) => m.comp7d?.totalFactor ?? 0),
                 tone: 'accent',
-                tones: top.map((m): Tone => (tone(m.path) ? 'orange' : 'accent')),
+                tones: top.map((m): Tone => level.get(m.path) ?? 'accent'),
               },
             ],
           },
@@ -163,7 +168,7 @@ export const mtreeView: ViewBuilder = (sys, { t, fmt }, i) => {
       {
         headers: [t('value.mtree.path'), t('value.mtree.preComp'), t('value.mtree.factor')],
         rows: ranked.map((m) => [m.path, fmt.gib(m.preCompGiB), fmt.factor(m.comp7d?.totalFactor)]),
-        tones: ranked.map((m) => (tone(m.path) ? 'orange' : undefined)),
+        tones: ranked.map((m) => level.get(m.path)),
         sheet: 'MTrees',
       },
     ],
@@ -202,7 +207,7 @@ export const cyberView: ViewBuilder = (sys, { t, fmt }, i) => {
           na(t, m.retentionLock),
           m.snapshots
             ? `${fmt.num(m.snapshots.total)} / ${fmt.num(m.snapshots.notExpired)}`
-            : t('common.notAvailable'),
+            : na(t, undefined),
         ]),
         sheet: 'MTrees',
       },
