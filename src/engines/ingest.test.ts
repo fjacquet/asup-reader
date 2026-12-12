@@ -98,6 +98,22 @@ describe('ingestAsups', () => {
       ])
       expect(r.fifer).toHaveLength(1)
       expect(r.fifer[0]?.fileName).toBe('new.xlsx')
+      const rev = ingestAsups([
+        fx('old.xlsx', withTime('2026-12-01 10:00:00')),
+        fx('new.xlsx', withTime('2026-12-11 10:00:00')),
+      ])
+      expect(rev.fifer.map((e) => e.fileName)).toEqual(['new.xlsx'])
+    })
+
+    it('reports a workbook that sniffs as fifer but fails to parse as unreadable', () => {
+      const wb = '<workbook><sheet name="System Detail"/><sheet name="Concerns"/></workbook>'
+      const bytes = zipSync({
+        'xl/workbook.xml': strToU8(wb),
+        'xl/worksheets/sheet1.xml': strToU8('x'),
+      })
+      const r = ingestAsups([fx('bad.xlsx', bytes)])
+      expect(r.fifer).toEqual([])
+      expect(r.failedFiles[0]).toMatchObject({ file: 'bad.xlsx', reason: 'unreadable' })
     })
 
     it('leaves a non-fifer xlsx as not-asup', () => {
