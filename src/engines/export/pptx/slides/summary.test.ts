@@ -33,4 +33,15 @@ describe('addSummarySlide', () => {
     expect(xml).toContain('n/a')
     expect(xml).not.toMatch(/undefined|NaN/)
   })
+  it('unknown lock info is not a "0 / N" security tile', async () => {
+    const sys = richSystem()
+    const mtrees = [{ name: '/data/a' }, { name: '/data/b' }, { name: '/data/c' }] as never[]
+    const facts = {
+      ...sys.analysis.facts,
+      mtrees,
+      security: { ...sys.analysis.facts.security, encryptionEnabled: undefined },
+    }
+    const xml = await render({ ...sys, analysis: { ...sys.analysis, facts } })
+    expect(xml).not.toContain('0 / 3')
+  })
 })

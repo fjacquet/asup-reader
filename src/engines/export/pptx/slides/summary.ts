@@ -37,7 +37,8 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
   const unknown = t('deck.status.unknown')
 
   const replFailed = findings.filter((f) => f.ruleId === 'replication.state').length
-  const locked = facts.mtrees.filter((m) => m.retentionLockEnabled).length
+  const withLock = facts.mtrees.filter((m) => m.retentionLockEnabled !== undefined)
+  const locked = withLock.filter((m) => m.retentionLockEnabled).length
   const d = facts.diskStates
   const factor = facts.compression?.totalFactor
   const enc = facts.security.encryptionEnabled
@@ -80,9 +81,9 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
     {
       key: 'security',
       detail: 'cyber',
-      level: levelOf(sys, /^(security\.|time\.ntp$)/, facts.mtrees.length > 0 || enc !== undefined),
-      value: facts.mtrees.length
-        ? t('deck.summary.value.locks', { locked, total: facts.mtrees.length })
+      level: levelOf(sys, /^(security\.|time\.ntp$)/, withLock.length > 0 || enc !== undefined),
+      value: withLock.length
+        ? t('deck.summary.value.locks', { locked, total: withLock.length })
         : enc !== undefined
           ? t('deck.summary.encryption', { state: t(enc ? 'common.yes' : 'common.no') })
           : unknown,
