@@ -1,42 +1,28 @@
-import { ANNEX, freeLines, planAnnex } from '@engines/export/annex'
+import { ANNEX, freeLines, planAnnex, SLIDE_BODY } from '@engines/export/annex'
+import { parseKeyValues } from '@engines/parser/keyValues'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import { emptyView } from './helpers'
 import type { View, ViewTable } from './types'
 
-const KV = [/^\s*([A-Z_][A-Z0-9_]*)=(.*)$/, /^\s*([^:]{1,40}):\s+(\S.*)$/]
 const DASHES = /^\s*-{3,}\s*$/
 
-const pairOf = (line: string): [string, string] | undefined => {
-  for (const re of KV) {
-    const m = re.exec(line)
-    if (m) return [(m[1] ?? '').trim(), (m[2] ?? '').trim()]
-  }
-}
+export { parseKeyValues }
 
-/** Key/value lines, only in runs of 2 or more; a lone `Key: value` line stays prose. */
-export function parseKeyValues(lines: string[]): { pairs: [string, string][]; rest: string[] } {
-  const pairs: [string, string][] = []
-  const rest: string[] = []
-  let run: [string, string][] = []
-  let runLines: string[] = []
-  const flush = () => {
-    if (run.length >= 2) pairs.push(...run)
-    else rest.push(...runLines)
-    run = []
-    runLines = []
+const { rowH, lineH, titleH } = SLIDE_BODY
+const WARNINGS_PER_VIEW = 12
+
+/** Preview of a non-fitting section: first rows of each table, only the tables that fit `room`. */
+function preview(tables: ViewTable[], room: number): ViewTable[] {
+  const out: ViewTable[] = []
+  let used = 0
+  for (const tb of tables) {
+    const rows = tb.rows.slice(0, ANNEX.previewLines)
+    used += (tb.title ? titleH : 0) + (rows.length + 1) * rowH + 0.1
+    if (used > room) break
+    // The section's one "continued in Excel" note replaces per-table truncation notes.
+    out.push({ ...tb, rows, sheet: undefined })
   }
-  for (const line of lines) {
-    const p = pairOf(line)
-    if (p) {
-      run.push(p)
-      runLines.push(line)
-    } else {
-      flush()
-      rest.push(line)
-    }
-  }
-  flush()
-  return { pairs, rest }
+  return out
 }
 
 export function annexViews(sys: SystemDeckData, { t }: SlideCtx, sysIndex: number): View[] {
@@ -62,27 +48,45 @@ export function annexViews(sys: SystemDeckData, { t }: SlideCtx, sysIndex: numbe
       return { tables, text: first || !sub.title ? lines : [sub.title, ...lines] }
     })
     const text = parts.flatMap((p) => p.text)
+    const tables = parts.flatMap((p) => p.tables)
+    const shownText = e.fits ? text : text.slice(0, ANNEX.previewLines)
     return {
       ...emptyView(`s${sysIndex}-annex-${n}`, 'annex', t('annex.title', { section: e.section })),
       subtitle: identity.hostname,
-      tables: parts.flatMap((p) => p.tables),
-      text: e.fits ? text : text.slice(0, ANNEX.previewLines),
+      tables: e.fits
+        ? tables
+        : preview(tables, SLIDE_BODY.height - shownText.length * lineH - 0.25),
+      text: shownText,
       notes: e.fits ? [] : [t('deck.badge.sheet', { sheet: e.sheet ?? '' })],
     }
   })
-  const warn: View = {
-    ...emptyView(`s${sysIndex}-annex-warnings`, 'annex', t('annex.warningsTitle')),
+  const chunks = Array.from({ length: Math.ceil(warnings.length / WARNINGS_PER_VIEW) }, (_, k) =>
+    warnings.slice(k * WARNINGS_PER_VIEW, (k + 1) * WARNINGS_PER_VIEW),
+  )
+  const warn = (rows: typeof warnings, k: number): View => ({
+    ...emptyView(
+      k === 0 ? `s${sysIndex}-annex-warnings` : `s${sysIndex}-annex-warnings-${k + 1}`,
+      'annex',
+      t('annex.warningsTitle'),
+    ),
     subtitle: identity.hostname,
-    tables:
-      warnings.length > 0
-        ? [
-            {
-              headers: [t('annex.col.section'), t('annex.col.message')],
-              rows: warnings.map((w) => [w.section ?? '', w.message]),
-            },
-          ]
-        : [],
-    text: warnings.length > 0 ? [] : [t('annex.noWarnings')],
-  }
-  return [...sections, warn]
+    tables: [
+      {
+        headers: [t('annex.col.section'), t('annex.col.message')],
+        rows: rows.map((w) => [w.section ?? '', w.message]),
+      },
+    ],
+  })
+  return [
+    ...sections,
+    ...(chunks.length > 0
+      ? chunks.map(warn)
+      : [
+          {
+            ...emptyView(`s${sysIndex}-annex-warnings`, 'annex', t('annex.warningsTitle')),
+            subtitle: identity.hostname,
+            text: [t('annex.noWarnings')],
+          },
+        ]),
+  ]
 }

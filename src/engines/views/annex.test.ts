@@ -74,7 +74,7 @@ describe('annexViews on rich', () => {
       const note = e.sheet ? t('deck.badge.sheet', { sheet: e.sheet }) : undefined
       expect(views[i]?.notes.includes(note ?? '\0')).toBe(!e.fits)
       if (e.fits) expect(views[i]?.notes).toEqual([])
-      for (const tb of views[i]?.tables ?? []) expect(tb.sheet).toBe(e.sheet)
+      for (const tb of views[i]?.tables ?? []) expect(tb.sheet).toBe(e.fits ? e.sheet : undefined)
     })
   })
 })
@@ -121,5 +121,50 @@ describe('annexViews', () => {
   it('builds on the minimal fixture without undefined', () => {
     const s = JSON.stringify(annexViews(minimalSystem(), ctx, 0))
     expect(s).not.toMatch(/undefined|NaN/)
+  })
+  it('I1: a non-fitting multi-table section shows only previewed, non-empty tables, one note', () => {
+    const tbl = (k: number) => [
+      `Table ${k}`,
+      '-------',
+      'Name   Size',
+      '----   ----',
+      ...Array.from({ length: 40 }, (_, i) => `r${i}     ${i}`),
+      '',
+    ]
+    const sys = withSection('MULTI', [0, 1, 2, 3, 4, 5, 6, 7].flatMap(tbl))
+    const v = annexViews(sys, ctx, 0)[0]
+    const sheet = planAnnex(sys.history.latest, 0)[0]?.sheet
+    expect(sheet).toBeDefined()
+    expect(v?.tables.length).toBeGreaterThan(0)
+    expect(v?.tables.length).toBeLessThan(8)
+    for (const tb of v?.tables ?? []) {
+      expect(tb.rows.length).toBeGreaterThan(0)
+      expect(tb.rows.length).toBeLessThanOrEqual(5)
+      expect(tb.sheet).toBeUndefined()
+    }
+    expect(v?.notes).toEqual([t('deck.badge.sheet', { sheet: sheet ?? '' })])
+  })
+  it('I2: 30 warnings are all present, split over several views, none with a table cut', () => {
+    const sys = richSystem()
+    const warnings = Array.from({ length: 30 }, (_, i) => ({ message: `warn-${i + 1}` }))
+    const latest = { ...sys.history.latest, warnings }
+    const ws = annexViews({ ...sys, history: { ...sys.history, latest } }, ctx, 0).filter((v) =>
+      v.id.startsWith('s0-annex-warnings'),
+    )
+    expect(ws).toHaveLength(3)
+    expect(ws.flatMap((v) => v.tables.flatMap((x) => x.rows.map((r) => r[1])))).toEqual(
+      warnings.map((w) => w.message),
+    )
+    expect(new Set(ws.map((v) => v.id)).size).toBe(3)
+  })
+  it('I3: 28 key/value lines are not silently lost, the note names the sheet', () => {
+    const lines = Array.from({ length: 28 }, (_, i) => `KEY_${i}=value${i}`)
+    const sys = withSection('KVSEC', lines)
+    const [e] = planAnnex(sys.history.latest, 0)
+    const v = annexViews(sys, ctx, 0)[0]
+    expect(e?.fits).toBe(false)
+    expect(e?.sheet).toBeDefined()
+    expect(v?.notes).toEqual([t('deck.badge.sheet', { sheet: e?.sheet ?? '' })])
+    expect(e?.lines).toEqual(lines)
   })
 })

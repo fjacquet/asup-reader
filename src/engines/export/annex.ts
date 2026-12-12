@@ -1,4 +1,5 @@
 import { tableLineIndexes } from '@engines/parser/genericTable'
+import { parseKeyValues } from '@engines/parser/keyValues'
 import type { AsupSnapshot, Subsection } from '@/types/asup'
 
 /** `cellMax`: slide table cells longer than this are clipped, so the section needs an Excel tab. */
@@ -10,11 +11,13 @@ export const SLIDE_BODY = { height: 4.9, rowH: 0.26, lineH: 0.2, titleH: 0.3 } a
 function bodyHeight(subs: Subsection[]): number {
   const { rowH, lineH, titleH } = SLIDE_BODY
   return subs.reduce((h, s) => {
-    const free = freeLines(s).length
+    const { pairs, rest } = parseKeyValues(freeLines(s))
+    const free = rest.length
     return (
       h +
       (s.title ? titleH : 0) +
       s.tables.reduce((a, t) => a + (t.rows.length + 1) * rowH + 0.1, 0) +
+      (pairs.length > 0 ? (pairs.length + 1) * rowH + 0.1 : 0) +
       (free > 0 ? free * lineH + 0.15 : 0)
     )
   }, 0)
@@ -59,7 +62,10 @@ export function planAnnex(snapshot: AsupSnapshot, systemIndex: number): AnnexEnt
   return snapshot.sections.map((s) => {
     const lines = [...s.lines]
     while (lines.length > 0 && (lines[lines.length - 1] ?? '').trim() === '') lines.pop()
-    const hasTables = s.subsections.some((x) => x.tables.length > 0)
+    // Key/value lines are drawn as a table, so they are height-checked like one.
+    const hasTables = s.subsections.some(
+      (x) => x.tables.length > 0 || parseKeyValues(freeLines(x)).pairs.length > 0,
+    )
     const fits =
       lines.length <= ANNEX.maxLines &&
       lines.every((l) => l.length <= ANNEX.maxCols) &&
