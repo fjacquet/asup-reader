@@ -104,7 +104,7 @@ export function extractLicenses(e: FiferExport): Licenses | undefined {
   const entries: LicenseEntry[] = [
     ...caps.map((r) => ({
       feature: r.Feature ?? '',
-      capacity: `${r['Usable Capacity (TiB)']} TiB`,
+      capacity: r['Usable Capacity (TiB)'] ? `${r['Usable Capacity (TiB)']} TiB` : '',
       type: r['License Type'] ?? '',
       state: r['License State'] ?? '',
       expiration: r['Expiration Date'] ?? '',

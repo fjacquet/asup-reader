@@ -56,6 +56,14 @@ export function extractMtrees(e: FiferExport): Mtree[] {
   })
 }
 
+// remote side only when the mode says which side we are; otherwise unknown
+const remoteHost = (mode: string | undefined, r: Record<string, string>) =>
+  mode === 'destination'
+    ? str(r['Source Host'])
+    : mode === 'source'
+      ? str(r['Destination Host'])
+      : undefined
+
 export function extractReplication(e: FiferExport): ReplicationContext[] {
   return fiferRows(e, 'Mtree Replication').flatMap((r) => {
     const ctx = num(r.Context)
@@ -66,7 +74,7 @@ export function extractReplication(e: FiferExport): ReplicationContext[] {
         ctx,
         mode,
         destination: str(r['Destination Path']),
-        connectionHost: str(mode === 'destination' ? r['Source Host'] : r['Destination Host']),
+        connectionHost: remoteHost(mode, r),
         enabled: flag(r.Enabled),
         encryption: flag(r.Encryption),
         state: str(r.State),

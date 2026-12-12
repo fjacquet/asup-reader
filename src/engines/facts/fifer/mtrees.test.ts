@@ -71,6 +71,13 @@ describe('extractReplication', () => {
     })
   })
 
+  it('leaves connectionHost unknown when the mode is blank', () => {
+    const [header = []] = FIFER_DEFAULT['Mtree Replication'] ?? []
+    const row = header.map((h) => (h === 'Context' ? '1' : h === 'Source Host' ? 'x' : ''))
+    const [r] = extractReplication(exp({ 'Mtree Replication': [header, row] }))
+    expect(r?.connectionHost).toBeUndefined()
+  })
+
   it('returns [] for an empty sheet', () => {
     expect(extractReplication(exp({ 'Mtree Replication': [] }))).toEqual([])
   })

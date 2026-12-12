@@ -82,6 +82,14 @@ describe('fifer capacity', () => {
     })
   })
 
+  it('leaves the license capacity empty when the cell is blank', () => {
+    const [header = [], row = []] = FIFER_DEFAULT['Capacity Licenses'] ?? []
+    const at = header.indexOf('Usable Capacity (TiB)')
+    const blank = row.map((c, j) => (j === at ? '' : c))
+    const l = extractLicenses(load({ 'Capacity Licenses': [header, blank] }))
+    expect(l?.entries[0]?.capacity).toBe('')
+  })
+
   it('returns undefined when sheets are missing', () => {
     const m = load({ 'Active Tier Detail': [] })
     expect(extractCapacity(m)).toBeUndefined()
