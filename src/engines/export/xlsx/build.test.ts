@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
 import { minimalSystem, richSystem } from '@/test/deck'
+import type { Subsection } from '@/types/asup'
 import type { DeckInput } from '@/types/deck'
-import { planAnnex } from '../annex'
+import { freeLines, planAnnex } from '../annex'
 import { statusWord } from '../pptx/layout'
 import { worstLevel } from '../pptx/primitives'
 import { buildWorkbook } from './build'
@@ -33,6 +34,19 @@ const input = (systems: DeckInput['systems']): DeckInput => ({
 })
 const aoa = (wb: XLSX.WorkBook, n: string) =>
   XLSX.utils.sheet_to_json<string[]>(wb.Sheets[n] as XLSX.WorkSheet, { header: 1, blankrows: true })
+
+const hasRow = (rows: string[][], cells: string[]) =>
+  rows.some((r) => cells.every((c, i) => String(r[i] ?? '') === c))
+function expectPreserved(rows: string[][], subs: Subsection[]) {
+  for (const s of subs) {
+    if (s.title) expect(rows.some((r) => r[0] === s.title)).toBe(true)
+    for (const t of s.tables) {
+      expect(hasRow(rows, t.columns)).toBe(true)
+      for (const row of t.rows) expect(hasRow(rows, row)).toBe(true)
+    }
+    for (const l of freeLines(s)) expect(rows.filter((r) => r[0] === l).length).toBeGreaterThan(0)
+  }
+}
 
 describe('buildWorkbook', () => {
   const rich = richSystem()
@@ -103,9 +117,9 @@ describe('buildWorkbook', () => {
   it('writes non-fitting annex sections as raw tabs', () => {
     const wb = read([rich])
     for (const e of planAnnex(rich.history.latest, 0).filter((x) => !x.fits)) {
-      const rows = aoa(wb, e.sheet ?? '').length
-      if (e.subsections.some((x) => x.tables.length > 0)) expect(rows).toBeGreaterThan(0)
-      else expect(rows).toBe(e.lines.length)
+      const rows = aoa(wb, e.sheet ?? '')
+      if (!e.subsections.some((x) => x.tables.length > 0)) expect(rows).toHaveLength(e.lines.length)
+      else expectPreserved(rows, e.subsections)
     }
   })
 
@@ -164,6 +178,9 @@ describe('buildWorkbook', () => {
     const rows = aoa(read([sys]), name)
     expect(rows.some((r) => r[0] === 'colA' && r[1] === 'colB' && r[2] === 'colC')).toBe(true)
     expect(rows.filter((r) => r[0] === 'free text')).toHaveLength(1)
+    expect(rows.some((r) => r[0] === 'T')).toBe(true)
+    expect(hasRow(rows, ['a59', 'b59', 'c59'])).toBe(true)
+    expectPreserved(rows, sys.history.latest.sections.at(-1)?.subsections ?? [])
   })
 
   it('keeps a section without tables in one column', () => {
