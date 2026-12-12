@@ -1,0 +1,54 @@
+{
+  "title": {
+    "main": "{{count}} concerns raised by fifer",
+    "cve": "{{count}} CVEs listed for this product"
+  },
+  "tile": {
+    "security": "Security score",
+    "operations": "Operations score",
+    "configuration": "Configuration score",
+    "risk": "Risk factor",
+    "high": "High concerns",
+    "medium": "Medium concerns",
+    "total": "CVEs",
+    "critical": "Critical",
+    "highCve": "High"
+  },
+  "fact": {
+    "modelEos": "Model end of support",
+    "ddosEos": "DDOS end of support",
+    "contractStart": "Contract start",
+    "contractEnd": "Contract end",
+    "customer": "Customer"
+  },
+  "chart": {
+    "axis": "TB",
+    "used": "Used",
+    "projected": "Projected",
+    "size": "Size"
+  },
+  "concerns": {
+    "title": "Concerns",
+    "col": {
+      "category": "Category",
+      "focus": "Focus area",
+      "severity": "Severity",
+      "deduction": "Deduction",
+      "concern": "Concern",
+      "details": "Details"
+    }
+  },
+  "cve": {
+    "col": {
+      "id": "CVE",
+      "cvss": "CVSS",
+      "severity": "Severity",
+      "published": "Published",
+      "summary": "Summary"
+    }
+  },
+  "note": {
+    "scores": "Scores and concerns are fifer's analysis, shown as exported",
+    "cve": "CVEs listed by the export for this product; applicability to this version is not stated"
+  }
+}

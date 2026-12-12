@@ -4,6 +4,7 @@ import enAnnex from './en/annex.json'
 import enCapacity from './en/capacity.json'
 import enCommon from './en/common.json'
 import enDeck from './en/deck.json'
+import enFifer from './en/fifer.json'
 import enFleet from './en/fleet.json'
 import enHealth from './en/health.json'
 import enRules from './en/rules.json'
@@ -14,6 +15,7 @@ import frAnnex from './fr/annex.json'
 import frCapacity from './fr/capacity.json'
 import frCommon from './fr/common.json'
 import frDeck from './fr/deck.json'
+import frFifer from './fr/fifer.json'
 import frFleet from './fr/fleet.json'
 import frHealth from './fr/health.json'
 import frRules from './fr/rules.json'
@@ -28,6 +30,7 @@ export const resources = {
       common: frCommon,
       deck: frDeck,
       fleet: frFleet,
+      fifer: frFifer,
       value: frValue,
       capacity: frCapacity,
       health: frHealth,
@@ -42,6 +45,7 @@ export const resources = {
       common: enCommon,
       deck: enDeck,
       fleet: enFleet,
+      fifer: enFifer,
       value: enValue,
       capacity: enCapacity,
       health: enHealth,
