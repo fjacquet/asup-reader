@@ -1,5 +1,5 @@
 import { RULES } from '@engines/findings/rules'
-import { subjectTone } from '@engines/views/helpers'
+import { na as naOf, subjectTone, yn as ynOf } from '@engines/views/helpers'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding, FindingCategory } from '@/types/facts'
@@ -10,10 +10,6 @@ import { FONT, LEVEL_COLOR, SLIDE_H, SLIDE_W, THEME, TONE_COLOR } from '../theme
 const hostOf = (sys: SystemDeckData) => sys.history.latest.identity.hostname
 const note = (ctx: SlideCtx, sheet: string) => (shown: number, total: number) =>
   ctx.t('common.truncated', { shown, total, sheet })
-const yn = (ctx: SlideCtx, v: boolean | undefined) =>
-  v === undefined ? ctx.t('common.notAvailable') : ctx.t(v ? 'common.yes' : 'common.no')
-const na = (ctx: SlideCtx, v: string | number | undefined) =>
-  v === undefined || v === '' ? ctx.t('common.notAvailable') : String(v)
 const cols = (ctx: SlideCtx, prefix: string, keys: string[]) =>
   keys.map((k) => ctx.t(`health.${prefix}.col.${k}`))
 
@@ -52,11 +48,11 @@ export function addReplicationSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: S
     cols(ctx, 'replication', ['ctx', 'mode', 'destination', 'enabled', 'state', 'error']),
     repl.map((c) => [
       String(c.ctx),
-      na(ctx, c.mode),
-      na(ctx, c.destination),
-      yn(ctx, c.enabled),
-      na(ctx, c.state),
-      na(ctx, c.error),
+      naOf(ctx.t, c.mode),
+      naOf(ctx.t, c.destination),
+      ynOf(ctx.t, c.enabled),
+      naOf(ctx.t, c.state),
+      naOf(ctx.t, c.error),
     ]),
     {
       y: 1.3,
@@ -159,7 +155,7 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
         total: ctx.fmt.num(d?.total),
       }),
       t('health.hardware.nvram', {
-        errors: na(ctx, nvram?.errorsLine),
+        errors: naOf(ctx.t, nvram?.errorsLine),
         batteries: nvram?.batteryStatuses.join(', ') || t('common.notAvailable'),
       }),
     ],
@@ -185,11 +181,11 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
     cols(ctx, 'hardware', ['name', 'speed', 'link', 'mtu']),
     ports.map((p) => [
       p.name,
-      na(ctx, p.speed),
+      naOf(ctx.t, p.speed),
       p.linkUp === undefined
         ? t('common.notAvailable')
         : t(p.linkUp ? 'health.hardware.up' : 'health.hardware.down'),
-      na(ctx, p.mtu),
+      naOf(ctx.t, p.mtu),
     ]),
     {
       ...table,
@@ -230,11 +226,11 @@ export function addSecuritySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
     slide,
     [
       t('health.security.ntp', {
-        enabled: yn(ctx, ntp?.enabled),
-        server: na(ctx, ntp?.lastSyncServer),
+        enabled: ynOf(ctx.t, ntp?.enabled),
+        server: naOf(ctx.t, ntp?.lastSyncServer),
       }),
-      t('health.security.tls', { tls: na(ctx, sec.tlsVersion) }),
-      t('health.security.mfa', { mfa: yn(ctx, sec.mfaEnforced) }),
+      t('health.security.tls', { tls: naOf(ctx.t, sec.tlsVersion) }),
+      t('health.security.mfa', { mfa: ynOf(ctx.t, sec.mfaEnforced) }),
       t('health.security.services', {
         services: sec.servicesEnabled.join(', ') || t('common.notAvailable'),
       }),

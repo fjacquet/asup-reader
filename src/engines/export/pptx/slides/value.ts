@@ -1,4 +1,3 @@
-import { statusWord } from '@engines/views/helpers'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { CompWindow } from '@/types/facts'
@@ -142,9 +141,9 @@ export const addMtreeSlide: Add = (pptx, sys, ctx) => {
     sys.history.latest.identity.hostname,
     ranked.length === 0
       ? undefined
-      : t('deck.title.mtree', {
+      : t(flaggedCount ? 'deck.title.mtreeFlagged' : 'deck.title.mtree', {
           count: ranked.length,
-          flagged: `${flaggedCount} ${statusWord(t, 'orange')}`,
+          flagged: flaggedCount,
         }),
     t('value.mtree.title'),
   )

@@ -1,4 +1,4 @@
-import { statusWord, worstLevel } from '@engines/views/helpers'
+import { levelOf, statusWord, worstLevel } from '@engines/views/helpers'
 import { type DetailKey, detailOffset } from '@engines/views/keys'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
@@ -9,13 +9,14 @@ import { FONT, LEVEL_COLOR, THEME } from '../theme'
 
 const TOP_FINDINGS = 3
 
-/** Worst level of findings whose ruleId matches; undefined (grey) when there is no underlying data. */
-const levelOf = (
+const levelFor = (
   sys: SystemDeckData,
-  ruleMatcher: RegExp,
+  rule: RegExp,
   known: boolean,
-): FindingLevel | 'ok' | undefined =>
-  known ? worstLevel(sys.analysis.findings.filter((f) => ruleMatcher.test(f.ruleId))) : undefined
+): FindingLevel | 'ok' | undefined => {
+  const tone = levelOf(sys.analysis.findings, rule, known)
+  return tone === 'unknown' ? undefined : (tone as FindingLevel | 'ok')
+}
 
 const byLevel = (a: Finding, b: Finding) => Number(b.level === 'red') - Number(a.level === 'red')
 
@@ -49,13 +50,13 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
     {
       key: 'capacity',
       detail: 'capacityNow',
-      level: levelOf(sys, /^capacity\.(used|projection|license)$/, !!facts.capacity),
+      level: levelFor(sys, /^capacity\.(used|projection|license)$/, !!facts.capacity),
       value: facts.capacity ? fmt.pct(facts.capacity.usedPct) : unknown,
     },
     {
       key: 'compression',
       detail: 'value',
-      level: levelOf(sys, /^reduction\.mtree$/, factor !== undefined),
+      level: levelFor(sys, /^reduction\.mtree$/, factor !== undefined),
       value: factor !== undefined ? fmt.factor(factor) : unknown,
     },
     {
@@ -67,7 +68,7 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
     {
       key: 'hardware',
       detail: 'hardware',
-      level: levelOf(sys, /^(disk\.|hardware\.nvram$|network\.)/, hwKnown),
+      level: levelFor(sys, /^(disk\.|hardware\.nvram$|network\.)/, hwKnown),
       value:
         d && hwKnown
           ? t('deck.summary.value.disks', { failed: fmt.num(d.failed), total: fmt.num(d.total) })
@@ -76,7 +77,7 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
     {
       key: 'replication',
       detail: 'replication',
-      level: levelOf(sys, /^replication\./, facts.replication.length > 0),
+      level: levelFor(sys, /^replication\./, facts.replication.length > 0),
       value: facts.replication.length
         ? t('deck.summary.value.contexts', { error: replFailed, total: facts.replication.length })
         : t('deck.summary.noneConfigured'),
@@ -89,7 +90,7 @@ export function addSummarySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slide
       level:
         withLock.length > 0 && locked === 0
           ? undefined
-          : levelOf(sys, /^(security\.|time\.ntp$)/, withLock.length > 0 || enc !== undefined),
+          : levelFor(sys, /^(security\.|time\.ntp$)/, withLock.length > 0 || enc !== undefined),
       value: withLock.length
         ? t('deck.summary.value.locks', { locked, total: withLock.length })
         : enc !== undefined

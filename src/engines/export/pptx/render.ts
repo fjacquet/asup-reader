@@ -1,4 +1,4 @@
-import { SLIDE_BODY } from '@engines/export/annex'
+import { ANNEX, SLIDE_BODY } from '@engines/export/annex'
 import type { Chart, Fact, Tile, View, ViewTable } from '@engines/views/types'
 import type PptxGenJS from 'pptxgenjs'
 import type { Translate } from '@/types/deck'
@@ -12,6 +12,8 @@ const TILE_H = 1.0
 const BODY_BOTTOM = LAYOUT_B.footnoteY - 0.05
 const AXIS = { catAxisLabelFontSize: 10, valAxisLabelFontSize: 10 }
 const FULL_W = SLIDE_W - 1
+const CHAR_W = 0.085 // approx inches per 11pt Calibri character
+type Box = { x: number; y: number; w: number; h: number }
 
 /** Tiles wrap at 4 per row, split evenly: 6 tiles give 3 + 3, 5 give 3 + 2. */
 function tileRows(tiles: Tile[]): Tile[][] {
@@ -46,7 +48,7 @@ function addTiles(
 }
 
 /** pptx draws the first category of a horizontal bar chart at the bottom. */
-function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: object): void {
+function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): void {
   const base = { ...box, showLegend: true, legendPos: 'b' as const }
   if (c.kind === 'doughnut') {
     slide.addChart(
@@ -110,14 +112,24 @@ function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: object
       ...AXIS,
       ...axis,
       catAxisLabelFrequency: String(Math.max(1, Math.ceil(c.categories.length / 12))),
-    } as never,
+    } as unknown as unknown[], // typed any[] upstream, read as an object
   )
 }
 
-/** Rows that fit under `y`, minus the header; a cut table gives up one more row to its note. */
-const rowsFit = (y: number, total: number): number => {
-  const room = Math.floor((BODY_BOTTOM - y) / rowH) - 1
-  return total <= room ? total : Math.max(room - 1, 0)
+/** Row heights: one line is `rowH`, each extra wrapped line of the longest clipped cell `lineH`. */
+const rowHeights = (rows: string[][], colW: number): number[] =>
+  rows.map((r) => {
+    const chars = Math.max(0, ...r.map((c) => Math.min(c.length, ANNEX.cellMax)))
+    const lines = Math.max(1, Math.ceil((chars * CHAR_W) / (colW - 0.1)))
+    return rowH + (lines - 1) * lineH
+  })
+
+/** How many rows fit in `room`; a cut table gives up rows until its note fits too. */
+function rowsFit(heights: number[], room: number): number {
+  const sum = (n: number) => heights.slice(0, n).reduce((a, h) => a + h, 0)
+  const all = heights.length
+  if (sum(all) <= room) return all
+  return Array.from({ length: all }, (_, n) => all - 1 - n).find((n) => sum(n) + rowH <= room) ?? 0
 }
 
 function addViewTable(
@@ -128,8 +140,9 @@ function addViewTable(
   t: Translate,
 ): number {
   const top = tb.title ? y + titleH : y
-  const shown = rowsFit(top, tb.rows.length)
-  if (shown < 1) return y
+  const heights = rowHeights(tb.rows, col.w / tb.headers.length)
+  const shown = rowsFit(heights, BODY_BOTTOM - top - rowH)
+  const used = top + rowH + heights.slice(0, shown).reduce((a, h) => a + h, 0)
   if (tb.title)
     slide.addText(tb.title, {
       ...col,
@@ -145,10 +158,10 @@ function addViewTable(
     y: top,
     maxRows: shown,
     note: (n, total) => t('common.truncated', { shown: n, total, sheet: tb.sheet ?? '' }),
-    noteY: top + (shown + 1) * rowH + 0.05,
+    noteY: used + 0.05,
     colors: tb.tones?.map((tone) => (tone === undefined ? undefined : TONE_COLOR[tone])),
   })
-  return top + (shown + 1) * rowH + (tb.rows.length > shown ? 0.5 : 0.1)
+  return used + (tb.rows.length > shown ? 0.5 : 0.1)
 }
 
 /** Two columns, no header: label bold. */

@@ -142,3 +142,29 @@ describe('renderView', () => {
     expect(r.charts[0]?.match(/prstDash val="dash"/g)).toHaveLength(1)
   })
 })
+
+describe('renderView wrapped rows', () => {
+  it('note clears the wrapped last shown row and stays above the footnote', async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => [`r${i}${'x'.repeat(117)}`, 'y'.repeat(120)])
+    const r = await render(view({ charts: [bar], tables: [{ headers: ['A', 'B'], rows }] }))
+    const shown = (r.xml.match(/<a:t>r\d+/g) ?? []).length
+    expect(shown).toBeGreaterThan(0)
+    expect(shown).toBeLessThan(40)
+    const frame = blocks(r.xml, '<p:graphicFrame>').find((b) => b.includes('a:tbl')) ?? ''
+    const note = blocks(r.xml, '<p:sp>').find((b) => b.includes('Truncated')) ?? ''
+    const twoLines = (SLIDE_BODY.rowH + SLIDE_BODY.lineH) * EMU
+    expect(offY(note)).toBeGreaterThanOrEqual(
+      offY(frame) + SLIDE_BODY.rowH * EMU + shown * twoLines - 1,
+    )
+    expect(offY(note)).toBeLessThanOrEqual(6.85 * EMU)
+  })
+
+  it('still prints the note when no row fits', async () => {
+    const tables = [
+      { headers: ['A'], rows: Array.from({ length: 30 }, () => ['r']) },
+      { headers: ['B'], rows: [['late-1'], ['late-2']], sheet: 'S2' },
+    ]
+    const r = await render(view({ tables }))
+    expect(r.xml).toContain(t('common.truncated', { shown: 0, total: 2, sheet: 'S2' }))
+  })
+})
