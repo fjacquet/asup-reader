@@ -2,6 +2,22 @@ import type { AsupSnapshot, Subsection } from '@/types/asup'
 
 export const ANNEX = { maxLines: 30, maxCols: 160, previewLines: 5 } as const
 
+/** Slide geometry (inches) shared with the renderer, so `fits` means "fits on one slide". */
+export const SLIDE_BODY = { height: 4.9, rowH: 0.26, lineH: 0.2, titleH: 0.3 } as const
+
+function bodyHeight(subs: Subsection[]): number {
+  const { rowH, lineH, titleH } = SLIDE_BODY
+  return subs.reduce((h, s) => {
+    const free = freeLines(s).length
+    return (
+      h +
+      (s.title ? titleH : 0) +
+      s.tables.reduce((a, t) => a + (t.rows.length + 1) * rowH + 0.1, 0) +
+      (free > 0 ? free * lineH + 0.15 : 0)
+    )
+  }, 0)
+}
+
 export interface AnnexEntry {
   section: string
   lines: string[]
@@ -57,7 +73,11 @@ export function planAnnex(snapshot: AsupSnapshot, systemIndex: number): AnnexEnt
   return snapshot.sections.map((s) => {
     const lines = [...s.lines]
     while (lines.length > 0 && (lines[lines.length - 1] ?? '').trim() === '') lines.pop()
-    const fits = lines.length <= ANNEX.maxLines && lines.every((l) => l.length <= ANNEX.maxCols)
+    const hasTables = s.subsections.some((x) => x.tables.length > 0)
+    const fits =
+      lines.length <= ANNEX.maxLines &&
+      lines.every((l) => l.length <= ANNEX.maxCols) &&
+      (!hasTables || bodyHeight(s.subsections) <= SLIDE_BODY.height)
     const entry: AnnexEntry = { section: s.name, lines, subsections: s.subsections, fits }
     if (!fits) entry.sheet = sheetName(`S${systemIndex + 1} ${s.name}`, used)
     return entry

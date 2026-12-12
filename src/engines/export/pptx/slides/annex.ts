@@ -1,4 +1,4 @@
-import { ANNEX, freeLines, planAnnex } from '@engines/export/annex'
+import { ANNEX, freeLines, planAnnex, SLIDE_BODY } from '@engines/export/annex'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import { addBadge } from '../layout'
@@ -8,9 +8,7 @@ import { FONT, SLIDE_H, SLIDE_W, THEME } from '../theme'
 const TOP = 1.5
 /** Content stops here; the cut note and sheet badge sit below. */
 const BOTTOM = SLIDE_H - 1.1
-const ROW_H = 0.26
-const LINE_H = 0.2
-const TITLE_H = 0.3
+const { rowH: ROW_H, lineH: LINE_H, titleH: TITLE_H } = SLIDE_BODY
 const W = SLIDE_W - 1
 
 function addText(slide: PptxGenJS.Slide, lines: string[], y: number, h: number): void {
@@ -38,7 +36,13 @@ export function addAnnexSlides(
     const slide = addTitledSlide(pptx, t('annex.title', { section: e.section }), identity.hostname)
     const colsCut = e.lines.some((l) => l.length > ANNEX.maxCols)
     const cap = (l: string) => l.slice(0, ANNEX.maxCols)
-    if (e.subsections.some((s) => s.tables.length > 0)) {
+    let shownCount = 0
+    const totalCount = e.subsections.reduce(
+      (a, s) => a + freeLines(s).length + s.tables.reduce((b, x) => b + x.rows.length, 0),
+      0,
+    )
+    const hasTables = e.subsections.some((s) => s.tables.length > 0)
+    if (hasTables) {
       let y = TOP
       for (const sub of e.subsections) {
         if (y + TITLE_H > BOTTOM) break
@@ -57,24 +61,26 @@ export function addAnnexSlides(
         }
         for (const tbl of sub.tables) {
           const room = Math.floor((BOTTOM - y) / ROW_H) - 1
-          const maxRows = Math.min(room, e.fits ? TABLE_MAX_ROWS * 2 : ANNEX.previewLines)
+          const maxRows = Math.min(room, e.fits ? tbl.rows.length : ANNEX.previewLines)
           if (maxRows < 1) break
-          addTable(slide, tbl.columns, tbl.rows, {
+          // Pre-sliced so addTable adds no note of its own: one cut note per slide, below.
+          addTable(slide, tbl.columns, tbl.rows.slice(0, maxRows), {
             y,
             x: 0.5,
             w: W,
             fontSize: 9,
             zebra: true,
             maxRows,
-            noteY: BOTTOM,
-            note: (shown, total) => t('annex.cut', { shown, total, sheet: e.sheet ?? '' }),
+            note: () => '',
           })
+          shownCount += Math.min(maxRows, tbl.rows.length)
           y += (Math.min(maxRows, tbl.rows.length) + 1) * ROW_H + 0.1
         }
         const free = freeLines(sub).map(cap)
         const n = Math.min(free.length, Math.floor((BOTTOM - y) / LINE_H), e.fits ? 99 : 3)
         if (n > 0) {
           addText(slide, free.slice(0, n), y, n * LINE_H + 0.1)
+          shownCount += n
           y += n * LINE_H + 0.15
         }
       }
@@ -84,9 +90,9 @@ export function addAnnexSlides(
     }
     if (!e.fits) {
       slide.addText(
-        t(colsCut ? 'annex.cutCols' : 'annex.cut', {
-          shown: Math.min(e.lines.length, ANNEX.previewLines),
-          total: e.lines.length,
+        t(colsCut && !hasTables ? 'annex.cutCols' : 'annex.cut', {
+          shown: hasTables ? shownCount : Math.min(e.lines.length, ANNEX.previewLines),
+          total: hasTables ? totalCount : e.lines.length,
           cols: ANNEX.maxCols,
           sheet: e.sheet ?? '',
         }),

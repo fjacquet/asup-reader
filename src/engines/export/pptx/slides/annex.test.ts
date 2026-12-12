@@ -138,4 +138,24 @@ describe('addAnnexSlides', () => {
     expect(xml[0]).not.toContain(`>row0${ANNEX.previewLines + 1}<`)
     expect(xml[0]).toContain(testCtx().t('deck.badge.sheet', { sheet }))
   })
+
+  it('renders a 25-row table section completely or points to an Excel tab', async () => {
+    const rows = Array.from({ length: 25 }, (_, i) => `r${String(i + 1).padStart(2, '0')}  v`)
+    const sys = withSection('MID', ['Name   Val', '----   ---', ...rows])
+    const e = planAnnex(sys.history.latest, 0)[0]
+    const x = (await render(sys))[0] ?? ''
+    if (e?.fits) expect(x).toContain('>r25<')
+    else {
+      expect(e?.sheet).toBeDefined()
+      expect(x).toContain(testCtx().t('deck.badge.sheet', { sheet: e?.sheet ?? '' }))
+    }
+    expect(x).not.toContain('Excel tab ""')
+  })
+
+  it('shows exactly one cut note on a non-fitting table section', async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => `row${String(i + 1).padStart(2, '0')}  v`)
+    const x = (await render(withSection('LONGTBL', ['Name   Val', '----   ---', ...rows])))[0] ?? ''
+    expect(x.split('lines shown')).toHaveLength(2)
+    expect(x).toContain('5 of 40 lines shown')
+  })
 })
