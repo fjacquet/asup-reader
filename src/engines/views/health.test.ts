@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest'
+import { minimalSystem, richSystem, testCtx } from '@/test/deck'
+import type { SystemDeckData } from '@/types/deck'
+import type { Finding } from '@/types/facts'
+import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
+import type { View } from './types'
+
+const builders = [replicationView, errorsView, hardwareView, securityView, attentionView]
+const all = (sys: SystemDeckData): View[] => builders.map((b) => b(sys, testCtx(), 0))
+const withFacts = (sys: SystemDeckData, facts: object, findings?: Finding[]): SystemDeckData => ({
+  ...sys,
+  analysis: {
+    ...sys.analysis,
+    facts: { ...sys.analysis.facts, ...facts },
+    findings: findings ?? sys.analysis.findings,
+  },
+})
+const finding = (sys: SystemDeckData, o: Partial<Finding>): Finding =>
+  ({ ...(sys.analysis.findings[0] as Finding), ...o }) as Finding
+
+describe('health views', () => {
+  it('have ids, host in title and no loose text', () => {
+    const sys = richSystem()
+    const host = sys.history.latest.identity.hostname
+    const views = all(sys)
+    expect(views.map((v) => v.id)).toEqual(
+      ['replication', 'errors', 'hardware', 'security', 'attention'].map((k) => `s0-${k}`),
+    )
+    for (const v of views) {
+      expect(v.title).toContain(host)
+      expect(v.text).toEqual([])
+    }
+  })
+
+  it('titles are message titles built from the facts', () => {
+    const sys = richSystem()
+    const f = sys.analysis.facts
+    const [repl, err, hw, sec, att] = all(sys)
+    expect(repl?.title).toContain(`${f.replication.length} contexts healthy`)
+    expect(err?.title).toContain(`${f.alerts.length} error(s)`)
+    const d = f.diskStates
+    expect(hw?.title).toContain(
+      d?.failed === undefined || d.total === undefined
+        ? 'Hardware'
+        : `${d.failed} failed disk(s) / ${d.total}`,
+    )
+    const n = sys.analysis.findings.filter(
+      (x) => x.ruleId.startsWith('security.') || x.ruleId === 'time.ntp',
+    ).length
+    expect(sec?.title).toContain(`${n} item(s) to address`)
+    const c = (l: string) => sys.analysis.findings.filter((x) => x.level === l).length
+    expect(att?.title).toContain(`${c('red')} red, ${c('orange')} orange`)
+  })
+
+  it('attention lists findings and a legend table with one row per rule present', () => {
+    const sys = richSystem()
+    const att = attentionView(sys, testCtx(), 0)
+    expect(att.tables[0]?.sheet).toBe('Attention')
+    expect(att.tables[0]?.rows).toHaveLength(sys.analysis.findings.length)
+    const legend = att.tables[1]
+    const rules = new Set(sys.analysis.findings.map((x) => x.ruleId))
+    expect(legend?.headers).toEqual(['Rule', 'Legend'])
+    expect(legend?.rows).toHaveLength(rules.size)
+  })
+
+  it('errors: tiles are ok only when a finding rule backs them', () => {
+    const v = errorsView(richSystem(), testCtx(), 0)
+    expect(v.tiles).toHaveLength(4)
+    const ok = v.tiles.filter((x) => x.tone === 'ok').map((x) => x.label)
+    for (const l of ok) expect(['Active alerts', 'Crashes since boot']).toContain(l)
+    expect(v.tiles[1]?.tone).toBe('primary')
+  })
+
+  it('hardware draws a doughnut and never prints n/a for failed', () => {
+    const sys = richSystem()
+    const d = sys.analysis.facts.diskStates
+    const chart = hardwareView(sys, testCtx(), 0).charts[0]
+    expect(chart?.kind).toBe('doughnut')
+    if (chart?.kind === 'doughnut')
+      expect(chart.slices.map((s) => s.value)).toEqual(
+        [d?.inUse, d?.spare, d?.failed].filter((x) => x !== undefined),
+      )
+    const v = hardwareView(withFacts(sys, { diskStates: { total: 240 } }), testCtx(), 0)
+    expect(v.facts.some((f) => f.label === 'Failed disks')).toBe(false)
+    expect(v.facts.some((f) => f.value.includes('n/a') && f.label.includes('Failed'))).toBe(false)
+    expect(v.charts).toEqual([])
+    expect(v.title).not.toContain('failed disk')
+  })
+
+  it('colours rows by the worst finding naming the subject', () => {
+    const sys = richSystem()
+    const f = (level: string, ruleId: string, subject: string) =>
+      finding(sys, { level, ruleId, subject, value: 'v' } as Partial<Finding>)
+    const custom = withFacts(
+      sys,
+      {
+        alerts: [
+          { id: 'I1', severity: 'INFO', postTime: '', class: 'c', object: 'o', message: 'm' },
+          { id: 'W1', severity: 'WARNING', postTime: '', class: 'c', object: 'o', message: 'm' },
+        ],
+        ports: [{ name: 'eth0', speed: '10G', linkUp: false, mtu: 1500 }],
+        certificates: [{ kind: 'host', subject: 'cn=x', validUntil: '2027-01-01' }],
+      },
+      [
+        f('orange', 'alerts.active', 'W1'),
+        f('red', 'network.linkDown', 'eth0'),
+        f('orange', 'security.certificate', 'cn=x'),
+        f('red', 'security.certificate', 'cn=x'),
+      ],
+    )
+    expect(errorsView(custom, testCtx(), 0).tables[0]?.tones).toEqual([undefined, 'orange'])
+    expect(hardwareView(custom, testCtx(), 0).tables[1]?.tones).toEqual(['red'])
+    expect(securityView(custom, testCtx(), 0).tables[0]?.tones).toEqual(['red'])
+  })
+
+  it('replication tiles: ok only when every context is healthy', () => {
+    const sys = richSystem()
+    const ctxs = sys.analysis.facts.replication
+    const healthy = replicationView(withFacts(sys, {}, []), testCtx(), 0)
+    expect(healthy.tiles[0]).toMatchObject({ value: `${ctxs.length} / ${ctxs.length}`, tone: 'ok' })
+    expect(healthy.tiles[1]?.tone).toBe('primary')
+  })
+
+  it('minimal system: clean, no green on unknown', () => {
+    for (const v of all(minimalSystem())) {
+      expect(JSON.stringify(v)).not.toMatch(/undefined|NaN/)
+      for (const tb of v.tables.filter((x) => x.rows.length === 0))
+        expect(tb.headers.length).toBeGreaterThan(0)
+    }
+    const err = errorsView(minimalSystem(), testCtx(), 0)
+    const reboots = err.tiles.find((x) => x.label === 'Reboots')
+    expect(reboots?.tone).toBe('unknown')
+    expect(err.tiles.find((x) => x.label === 'Crashes since boot')?.tone).toBe('unknown')
+    expect(replicationView(minimalSystem(), testCtx(), 0).tiles).toEqual([])
+  })
+})

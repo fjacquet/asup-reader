@@ -27,8 +27,6 @@
       "object": "Objet",
       "message": "Message"
     },
-    "history": "Alertes dans l'historique : {{count}}",
-    "stability": "Redémarrages : {{reboots}} | Crashs : {{lifetime}} au total, {{sinceBoot}} depuis le démarrage | Lignes d'erreur noyau : {{kernel}} | Lignes d'erreur PCI : {{pci}}",
     "tile": {
       "active": "Alertes actives",
       "history": "Alertes dans l'historique",
@@ -56,8 +54,6 @@
     },
     "up": "Actif",
     "down": "Inactif",
-    "disks": "Disques : {{inUse}} utilisés, {{spare}} de rechange, {{failed}} en échec, {{total}} au total",
-    "nvram": "NVRAM : {{errors}} | Batteries : {{batteries}}",
     "fact": {
       "total": "Disques au total",
       "failed": "Disques en panne",
@@ -72,10 +68,6 @@
       "subject": "Sujet",
       "validUntil": "Valide jusqu'au"
     },
-    "ntp": "NTP activé : {{enabled}} (dernière synchro : {{server}})",
-    "tls": "Version TLS : {{tls}}",
-    "mfa": "MFA imposée : {{mfa}}",
-    "services": "Services activés : {{services}}",
     "fact": {
       "ntp": "NTP activé",
       "ntpServer": "Dernière synchro NTP",

@@ -1,40 +1,44 @@
 import { makeFmt } from '@engines/export/format'
 import { capacityNowView, capacityTrendView, diskPerfView, perfView } from '@engines/views/capacity'
+import {
+  attentionView,
+  errorsView,
+  hardwareView,
+  replicationView,
+  securityView,
+} from '@engines/views/health'
 import { DETAIL_KEYS, type DetailKey } from '@engines/views/keys'
+import type { ViewBuilder } from '@engines/views/types'
 import PptxGenJS from 'pptxgenjs'
 import type { DeckInput, SlideCtx, SystemDeckData, Translate } from '@/types/deck'
 import { renderView } from './render'
 import { addAnnexSlides } from './slides/annex'
 import { addFleetAttention, addFleetOverview, addTitleSlide } from './slides/fleet'
-import {
-  addAttentionSlide,
-  addErrorsSlide,
-  addHardwareSlide,
-  addReplicationSlide,
-  addSecuritySlide,
-} from './slides/health'
 import { addSummarySlide } from './slides/summary'
 import { addCyberSlide, addIdentitySlide, addMtreeSlide, addValueSlide } from './slides/value'
 
 type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx, i: number) => void
+
+// Interim: tile links are wired in T5 (buildViews).
+const via =
+  (build: ViewBuilder): Add =>
+  (pptx, sys, ctx, i) =>
+    renderView(pptx, build(sys, ctx, i), () => undefined, ctx.t)
 
 const ADDERS: Record<DetailKey, Add> = {
   identity: addIdentitySlide,
   value: addValueSlide,
   mtree: addMtreeSlide,
   cyber: addCyberSlide,
-  capacityNow: (pptx, sys, ctx, i) =>
-    renderView(pptx, capacityNowView(sys, ctx, i), () => undefined, ctx.t),
-  capacityTrend: (pptx, sys, ctx, i) =>
-    renderView(pptx, capacityTrendView(sys, ctx, i), () => undefined, ctx.t),
-  perf: (pptx, sys, ctx, i) => renderView(pptx, perfView(sys, ctx, i), () => undefined, ctx.t),
-  diskPerf: (pptx, sys, ctx, i) =>
-    renderView(pptx, diskPerfView(sys, ctx, i), () => undefined, ctx.t),
-  replication: addReplicationSlide,
-  errors: addErrorsSlide,
-  hardware: addHardwareSlide,
-  security: addSecuritySlide,
-  attention: addAttentionSlide,
+  capacityNow: via(capacityNowView),
+  capacityTrend: via(capacityTrendView),
+  perf: via(perfView),
+  diskPerf: via(diskPerfView),
+  replication: via(replicationView),
+  errors: via(errorsView),
+  hardware: via(hardwareView),
+  security: via(securityView),
+  attention: via(attentionView),
 }
 
 export async function buildDeck(input: DeckInput, t: Translate): Promise<ArrayBuffer> {
