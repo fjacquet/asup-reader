@@ -91,7 +91,8 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
     : t('deck.title.trendNone')
   const size = projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB
   const categories = capacitySeries.map((p) => p.date)
-  const flat = (pct: number) => categories.map(() => ((size ?? 0) * (pct / 100)) / 1024)
+  const flat = (sizeGiB: number, pct: number) =>
+    categories.map(() => (sizeGiB * (pct / 100)) / 1024)
   const charts: Chart[] =
     capacitySeries.length > 0 && size !== undefined
       ? [
@@ -107,13 +108,13 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
               },
               {
                 name: t('deck.chart.thresholdOrange'),
-                values: flat(THRESHOLDS.usedPctOrange),
+                values: flat(size, THRESHOLDS.usedPctOrange),
                 tone: 'orange',
                 dashed: true,
               },
               {
                 name: t('deck.chart.thresholdRed'),
-                values: flat(THRESHOLDS.usedPctRed),
+                values: flat(size, THRESHOLDS.usedPctRed),
                 tone: 'red',
                 dashed: true,
               },
@@ -194,7 +195,9 @@ export const diskPerfView: ViewBuilder = (sys, { t, fmt }, i) => {
     (a, b) => (b.latencyMs ?? -1) - (a.latencyMs ?? -1),
   )
   const worst = disks[0]?.latencyMs
-  const top = disks.slice(0, TOP_DISKS).filter((d) => d.latencyMs !== undefined)
+  const top = disks
+    .slice(0, TOP_DISKS)
+    .flatMap((d) => (d.latencyMs === undefined ? [] : [{ id: d.id, ms: d.latencyMs }]))
   return {
     ...emptyView(
       `s${i}-diskPerf`,
@@ -217,7 +220,7 @@ export const diskPerfView: ViewBuilder = (sys, { t, fmt }, i) => {
               series: [
                 {
                   name: t('deck.chart.latency'),
-                  values: top.map((d) => d.latencyMs ?? 0),
+                  values: top.map((d) => d.ms),
                   tone: 'accent',
                 },
               ],

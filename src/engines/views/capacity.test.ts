@@ -25,7 +25,7 @@ describe('capacity views', () => {
     expect(c?.kind).toBe('doughnut')
     if (c?.kind !== 'doughnut') return
     expect(c.percent).toBe(true)
-    expect(c.slices.map((s) => s.tone.toString()).slice(1)).toEqual(['orange', 'muted'])
+    expect(c.slices.map((s) => s.tone).slice(1)).toEqual(['orange', 'muted'])
     expect(v.tables[0]?.tones?.[1]).toBe(c.slices[0]?.tone)
   })
 
@@ -69,6 +69,16 @@ describe('capacity views', () => {
     )
     expect(v.charts).toHaveLength(0)
     expect(dump(v)).not.toContain('NaN')
+  })
+
+  it('trend without a size has no chart', () => {
+    const sys = richSystem()
+    const facts = { ...sys.analysis.facts, capacity: undefined }
+    const analysis = { ...sys.analysis, facts, projection: undefined }
+    const v = capacityTrendView({ ...sys, analysis }, ctx, 0)
+    expect(sys.analysis.capacitySeries.length).toBeGreaterThan(0)
+    expect(v.charts).toHaveLength(0)
+    expect(dump(v)).not.toMatch(/undefined|NaN/)
   })
 
   it('perf: 2 line charts, short MM-DD HH:mm labels, peak/average table', () => {
