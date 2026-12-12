@@ -28,9 +28,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': resolve(__dirname, './src'),
-      '@engines': resolve(__dirname, './src/engines'),
-      '@utils': resolve(__dirname, './src/utils'),
+      '@': resolve(import.meta.dirname, './src'),
+      '@engines': resolve(import.meta.dirname, './src/engines'),
+      '@utils': resolve(import.meta.dirname, './src/utils'),
     },
   },
 })
