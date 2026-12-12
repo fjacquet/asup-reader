@@ -1,6 +1,7 @@
 import { makeFmt } from '@engines/export/format'
 import PptxGenJS from 'pptxgenjs'
-import type { DeckInput, Translate } from '@/types/deck'
+import type { DeckInput, SlideCtx, SystemDeckData, Translate } from '@/types/deck'
+import { DETAIL_KEYS, type DetailKey } from './detail'
 import { addAnnexSlides } from './slides/annex'
 import {
   addCapacityNowSlide,
@@ -16,7 +17,26 @@ import {
   addReplicationSlide,
   addSecuritySlide,
 } from './slides/health'
+import { addSummarySlide } from './slides/summary'
 import { addCyberSlide, addIdentitySlide, addMtreeSlide, addValueSlide } from './slides/value'
+
+type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx) => void
+
+const ADDERS: Record<DetailKey, Add> = {
+  identity: addIdentitySlide,
+  value: addValueSlide,
+  mtree: addMtreeSlide,
+  cyber: addCyberSlide,
+  capacityNow: addCapacityNowSlide,
+  capacityTrend: addCapacityTrendSlide,
+  perf: addPerfSlide,
+  diskPerf: addDiskPerfSlide,
+  replication: addReplicationSlide,
+  errors: addErrorsSlide,
+  hardware: addHardwareSlide,
+  security: addSecuritySlide,
+  attention: addAttentionSlide,
+}
 
 export async function buildDeck(input: DeckInput, t: Translate): Promise<ArrayBuffer> {
   const pptx = new PptxGenJS()
@@ -28,22 +48,8 @@ export async function buildDeck(input: DeckInput, t: Translate): Promise<ArrayBu
   addFleetOverview(pptx, input, ctx)
   addFleetAttention(pptx, input, ctx)
   for (const sys of input.systems) {
-    for (const add of [
-      addIdentitySlide,
-      addValueSlide,
-      addMtreeSlide,
-      addCyberSlide,
-      addCapacityNowSlide,
-      addCapacityTrendSlide,
-      addPerfSlide,
-      addDiskPerfSlide,
-      addReplicationSlide,
-      addErrorsSlide,
-      addHardwareSlide,
-      addSecuritySlide,
-      addAttentionSlide,
-    ])
-      add(pptx, sys, ctx)
+    addSummarySlide(pptx, sys, ctx)
+    for (const k of DETAIL_KEYS) ADDERS[k](pptx, sys, ctx)
   }
   if (input.annex) {
     for (const [i, sys] of input.systems.entries()) addAnnexSlides(pptx, sys, ctx, i)

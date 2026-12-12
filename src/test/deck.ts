@@ -29,6 +29,16 @@ export function slideXml(buf: ArrayBuffer): string[] {
     .map((e) => strFromU8(files[e.k] ?? new Uint8Array()))
 }
 
+/** Slide rels XML of a PPTX, ordered by slide number. */
+export function slideRels(buf: ArrayBuffer): string[] {
+  const files = unzipSync(new Uint8Array(buf))
+  return Object.keys(files)
+    .map((k) => ({ k, n: /^ppt\/slides\/_rels\/slide(\d+)\.xml\.rels$/.exec(k)?.[1] }))
+    .filter((e): e is { k: string; n: string } => e.n !== undefined)
+    .sort((a, b) => Number(a.n) - Number(b.n))
+    .map((e) => strFromU8(files[e.k] ?? new Uint8Array()))
+}
+
 export function testCtx(lang: Lang = 'en'): SlideCtx {
   const t = createT(lang)
   return { t, fmt: makeFmt(lang, t), lang, now: DEFAULT_NOW }
