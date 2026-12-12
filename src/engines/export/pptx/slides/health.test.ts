@@ -1,3 +1,4 @@
+import { strFromU8, unzipSync } from 'fflate'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { minimalSystem, richSystem, slideXml, testCtx } from '@/test/deck'
@@ -42,18 +43,53 @@ describe('health slides', () => {
       expect(xml[3]).toContain(f.subject)
   })
 
-  it('titles read "host - X" like the value and capacity slides', async () => {
+  it('titles are message titles built from the facts', async () => {
     const sys = richSystem()
+    const f = sys.analysis.facts
     const host = sys.history.latest.identity.hostname
     const xml = await build(sys)
-    for (const [i, title] of [
-      'Replication',
-      'Errors and alerts',
-      'Hardware',
-      'Security',
-      'Points of attention',
-    ].entries())
-      expect(xml[i]).toContain(`${host} - ${title}`)
+    const ok = f.replication.filter(
+      (c) =>
+        !sys.analysis.findings.some(
+          (x) =>
+            x.ruleId === 'replication.state' && x.subject === (c.destination ?? `ctx ${c.ctx}`),
+        ),
+    ).length
+    expect(xml[0]).toContain(`${host} — ${ok} / ${f.replication.length} contexts healthy`)
+    expect(xml[1]).toContain(`${host} — ${f.alerts.length} error(s)`)
+    const d = f.diskStates
+    expect(xml[2]).toContain(`${host} — ${d?.failed ?? 0} failed disk(s) / ${d?.total}`)
+    const sec = sys.analysis.findings.filter(
+      (x) => x.ruleId.startsWith('security.') || x.ruleId === 'time.ntp',
+    ).length
+    expect(xml[3]).toContain(`${host} — ${sec} item(s) to address`)
+    const n = (l: string) => sys.analysis.findings.filter((x) => x.level === l).length
+    expect(xml[4]).toContain(`${host} — ${n('red')} red, ${n('orange')} orange`)
+    expect(xml[4]).toContain('Legend')
+  })
+
+  it('hardware draws a disk-state doughnut', async () => {
+    const sys = richSystem()
+    const d = sys.analysis.facts.diskStates
+    const pptx = new PptxGenJS()
+    addHardwareSlide(pptx, sys, testCtx())
+    const files = unzipSync(
+      new Uint8Array((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer),
+    )
+    const name = Object.keys(files).find((k) => /^ppt\/charts\/chart\d+\.xml$/.test(k)) ?? ''
+    const chart = strFromU8(files[name] ?? new Uint8Array())
+    expect(chart).toContain('doughnutChart')
+    for (const v of [d?.inUse, d?.spare, d?.failed]) expect(chart).toContain(`<c:v>${v ?? 0}</c:v>`)
+    expect(chart).toContain('In use')
+  })
+
+  it('minimal system: unknown values fall back to the topic title, no undefined/NaN', async () => {
+    const m = minimalSystem()
+    const host = m.history.latest.identity.hostname
+    const xml = await build(m)
+    expect(xml[0]).toContain(`${host} — Replication`)
+    expect(xml[2]).toContain(`${host} — Hardware`)
+    for (const x of xml) expect(x).not.toMatch(/undefined|NaN/)
   })
 
   it('colours an alert only when a finding flags it (INFO stays plain)', async () => {

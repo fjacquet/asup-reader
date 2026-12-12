@@ -2,7 +2,8 @@ import { RULES } from '@engines/findings/rules'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding, FindingCategory } from '@/types/facts'
-import { addTable, addTitledSlide, TABLE_MAX_ROWS, worstLevel } from '../primitives'
+import { addMessageSlide, LAYOUT_B } from '../layout'
+import { addTable, TABLE_MAX_ROWS, worstLevel } from '../primitives'
 import { FONT, LEVEL_COLOR, SLIDE_H, SLIDE_W, THEME } from '../theme'
 
 const hostOf = (sys: SystemDeckData) => sys.history.latest.identity.hostname
@@ -37,8 +38,16 @@ function colorOf(sys: SystemDeckData, ruleIds: string[], subject: string): strin
 }
 
 export function addReplicationSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
-  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${ctx.t('health.replication.title')}`)
   const repl = sys.analysis.facts.replication
+  const replColor = (c: (typeof repl)[number]) =>
+    colorOf(sys, ['replication.state'], c.destination ?? `ctx ${c.ctx}`)
+  const okCount = repl.filter((c) => !replColor(c)).length
+  const slide = addMessageSlide(
+    pptx,
+    hostOf(sys),
+    repl.length ? ctx.t('deck.title.replication', { ok: okCount, total: repl.length }) : undefined,
+    ctx.t('health.replication.title'),
+  )
   addTable(
     slide,
     cols(ctx, 'replication', ['ctx', 'mode', 'destination', 'enabled', 'state', 'error']),
@@ -54,7 +63,7 @@ export function addReplicationSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: S
       y: 1.3,
       maxRows: TABLE_MAX_ROWS,
       note: note(ctx, 'Replication'),
-      colors: repl.map((c) => colorOf(sys, ['replication.state'], c.destination ?? `ctx ${c.ctx}`)),
+      colors: repl.map(replColor),
     },
   )
 }
@@ -62,7 +71,12 @@ export function addReplicationSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: S
 export function addErrorsSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
   const { alerts, alertsHistory, stability: s } = sys.analysis.facts
-  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.errors.title')}`)
+  const slide = addMessageSlide(
+    pptx,
+    hostOf(sys),
+    t('deck.title.errors', { count: alerts.length }),
+    t('health.errors.title'),
+  )
   addTable(
     slide,
     cols(ctx, 'errors', ['id', 'severity', 'class', 'object', 'message']),
@@ -94,29 +108,73 @@ export function addErrorsSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideC
 export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
   const { enclosures, ports, diskStates: d, nvram } = sys.analysis.facts
-  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.hardware.title')}`)
-  const encMax = 3
-  // Sliced here (no addTable note) so the two tables' notes do not collide at the slide bottom.
+  const slide = addMessageSlide(
+    pptx,
+    hostOf(sys),
+    d?.total === undefined
+      ? undefined
+      : t('deck.title.hardware', { failed: d.failed ?? 0, total: d.total }),
+    t('health.hardware.title'),
+  )
+  const { chart, table } = LAYOUT_B
+  if (d)
+    slide.addChart(
+      pptx.ChartType.doughnut,
+      [
+        {
+          name: t('health.hardware.title'),
+          labels: [t('deck.chart.inUse'), t('deck.chart.spare'), t('deck.chart.failed')],
+          values: [d.inUse ?? 0, d.spare ?? 0, d.failed ?? 0],
+        },
+      ],
+      {
+        x: chart.x,
+        y: chart.y,
+        w: chart.w,
+        h: 3.9,
+        holeSize: 55,
+        chartColors: [THEME.teal, THEME.grey, LEVEL_COLOR.red],
+        showLegend: true,
+        legendPos: 'b',
+        legendFontFace: FONT,
+        legendFontSize: 12,
+        showValue: true,
+        showPercent: false,
+        dataLabelColor: THEME.white,
+        dataLabelFontFace: FONT,
+        dataLabelFontSize: 12,
+      },
+    )
+  lines(
+    slide,
+    [
+      t('health.hardware.disks', {
+        inUse: ctx.fmt.num(d?.inUse),
+        spare: ctx.fmt.num(d?.spare),
+        failed: ctx.fmt.num(d?.failed),
+        total: ctx.fmt.num(d?.total),
+      }),
+      t('health.hardware.nvram', {
+        errors: na(ctx, nvram?.errorsLine),
+        batteries: nvram?.batteryStatuses.join(', ') || t('common.notAvailable'),
+      }),
+    ],
+    5.3,
+    1.3,
+  )
   addTable(
     slide,
     cols(ctx, 'hardware', ['id', 'model', 'serial', 'state', 'capacity']),
-    enclosures.slice(0, encMax).map((e) => [e.id, e.model, e.serial, e.state, e.capacity]),
-    { y: 1.3, maxRows: encMax, note: note(ctx, 'Enclosures') },
+    enclosures.map((e) => [e.id, e.model, e.serial, e.state, e.capacity]),
+    {
+      ...table,
+      y: chart.y,
+      maxRows: 3,
+      fontSize: 9,
+      note: note(ctx, 'Enclosures'),
+      noteY: 3.4,
+    },
   )
-  const info = [
-    t('health.hardware.disks', {
-      inUse: ctx.fmt.num(d?.inUse),
-      spare: ctx.fmt.num(d?.spare),
-      failed: ctx.fmt.num(d?.failed),
-      total: ctx.fmt.num(d?.total),
-    }),
-    t('health.hardware.nvram', {
-      errors: na(ctx, nvram?.errorsLine),
-      batteries: nvram?.batteryStatuses.join(', ') || t('common.notAvailable'),
-    }),
-  ]
-  if (enclosures.length > encMax) info.push(note(ctx, 'Enclosures')(encMax, enclosures.length))
-  lines(slide, info, 2.9, 0.9)
   const flagged = ['network.drops', 'network.linkDown', 'network.mtu']
   addTable(
     slide,
@@ -130,9 +188,12 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
       na(ctx, p.mtu),
     ]),
     {
+      ...table,
       y: 3.9,
       maxRows: 6,
+      fontSize: 10,
       note: note(ctx, 'Ports'),
+      noteY: 6.5,
       colors: ports.map((p) => colorOf(sys, flagged, p.name)),
     },
   )
@@ -141,7 +202,15 @@ export function addHardwareSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: Slid
 export function addSecuritySlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
   const { certificates, security: sec, ntp } = sys.analysis.facts
-  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.security.title')}`)
+  const items = sys.analysis.findings.filter(
+    (f) => f.ruleId.startsWith('security.') || f.ruleId === 'time.ntp',
+  ).length
+  const slide = addMessageSlide(
+    pptx,
+    hostOf(sys),
+    t('deck.title.security', { count: items }),
+    t('health.security.title'),
+  )
   addTable(
     slide,
     cols(ctx, 'security', ['kind', 'subject', 'validUntil']),
@@ -175,9 +244,15 @@ const CATEGORIES: FindingCategory[] = ['security', 'configuration', 'operations'
 
 export function addAttentionSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {
   const { t } = ctx
-  const slide = addTitledSlide(pptx, `${hostOf(sys)} - ${t('health.attention.title')}`)
   const findings: Finding[] = CATEGORIES.flatMap((c) =>
     sys.analysis.findings.filter((f) => f.category === c),
+  )
+  const count = (level: Finding['level']) => findings.filter((f) => f.level === level).length
+  const slide = addMessageSlide(
+    pptx,
+    hostOf(sys),
+    t('deck.title.attention', { red: count('red'), orange: count('orange') }),
+    t('health.attention.title'),
   )
   addTable(
     slide,
