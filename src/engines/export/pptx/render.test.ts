@@ -39,6 +39,14 @@ const bar: Chart = {
 }
 const offY = (block: string) => Number(/<a:off x="\d+" y="(\d+)"/.exec(block)?.[1])
 const blocks = (xml: string, tag: string) => xml.split(tag).slice(1)
+const BODY_BOTTOM = 6.8 // footnoteY 6.85 minus 0.05
+/** Lowest shape edge (EMU) of the slide body; the title band is at the top, so only bottoms matter. */
+const lowest = (xml: string): number =>
+  Math.max(
+    ...[...xml.matchAll(/<a:off x="\d+" y="(\d+)"\/>\s*<a:ext cx="\d+" cy="(\d+)"/g)].map(
+      (m) => Number(m[1]) + Number(m[2]),
+    ),
+  )
 
 describe('renderView', () => {
   it('renders title, tiles, chart and table in layout B', async () => {
@@ -168,12 +176,34 @@ describe('renderView wrapped rows', () => {
     expect(offY(note)).toBeLessThanOrEqual(6.85 * EMU)
   })
 
-  it('still prints the note when no row fits', async () => {
+  it('prints only the note when no row fits, and nothing below the body', async () => {
     const tables = [
-      { headers: ['A'], rows: Array.from({ length: 30 }, () => ['r']) },
+      { headers: ['A'], rows: Array.from({ length: 18 }, () => ['r']) },
       { headers: ['B'], rows: [['late-1'], ['late-2']], sheet: 'S2' },
     ]
     const r = await render(view({ tables }))
     expect(r.xml).toContain(t('common.truncated', { shown: 0, total: 2, sheet: 'S2' }))
+    expect(r.xml).not.toContain('>B<')
+    expect(lowest(r.xml)).toBeLessThanOrEqual(BODY_BOTTOM * EMU)
+  })
+
+  it('facts come before a cut table and every shape stays above the footnote', async () => {
+    const facts = [1, 2, 3].map((n) => ({ label: `F${n}`, value: `V${n}` }))
+    const rows = Array.from({ length: 40 }, (_, i) => [`row-${i}`])
+    const r = await render(view({ facts, tables: [{ headers: ['A'], rows, sheet: 'S1' }] }))
+    expect(r.xml).toContain('V3')
+    expect(r.xml.indexOf('V3')).toBeLessThan(r.xml.indexOf('row-0'))
+    expect(lowest(r.xml)).toBeLessThanOrEqual(BODY_BOTTOM * EMU)
+  })
+
+  it('a second table after a cut one draws nothing below the body', async () => {
+    const big = (h: string) => ({
+      headers: [h],
+      rows: Array.from({ length: 40 }, (_, i) => [`${h}${i}`]),
+      sheet: h,
+    })
+    const r = await render(view({ tables: [big('FIRST'), big('SECOND')] }))
+    expect(r.xml).not.toContain('SECOND')
+    expect(lowest(r.xml)).toBeLessThanOrEqual(BODY_BOTTOM * EMU)
   })
 })

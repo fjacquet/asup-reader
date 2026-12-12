@@ -1,4 +1,4 @@
-import type { Translate } from '@/types/deck'
+import type { SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingLevel } from '@/types/facts'
 import type { Level, Tone, View, ViewKind, ViewTable } from './types'
 
@@ -65,3 +65,17 @@ export const emptyView = (id: string, kind: ViewKind, title: string): View => ({
   text: [],
   notes: [],
 })
+
+/** Empty detail view titled "host — message", or "host — topic" when the data gives no message. */
+export const detailView = (
+  sys: SystemDeckData,
+  i: number,
+  kind: ViewKind,
+  message: string | undefined,
+  topic: string,
+): View =>
+  emptyView(
+    `s${i}-${kind}`,
+    kind,
+    messageTitle(sys.history.latest.identity.hostname, message ?? topic),
+  )

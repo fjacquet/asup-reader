@@ -133,9 +133,23 @@ describe('cyberView', () => {
     const c = v.charts[0]
     expect(c?.kind).toBe('doughnut')
     if (c?.kind === 'doughnut') expect(c.slices.map((s) => s.tone)).toEqual(['primary', 'muted'])
-    expect(tones(v)).not.toMatch(/"(red|orange|ok)"/)
+    expect(tones({ ...v, facts: [] })).not.toMatch(/"(red|orange|ok)"/)
     expect(v.facts).toHaveLength(1)
     expect(v.notes).toHaveLength(0)
+  })
+
+  it('encryption fact takes the security.encryption finding tone', () => {
+    const base = richSystem()
+    const f = {
+      ...(base.analysis.findings[0] as Finding),
+      ruleId: 'security.encryption',
+      subject: 'system',
+      level: 'orange' as const,
+    }
+    const none = { ...base, analysis: { ...base.analysis, findings: [] } }
+    const bad = { ...base, analysis: { ...base.analysis, findings: [f] } }
+    expect(cyberView(none, ctx, 0).facts[0]?.tone).toBeUndefined()
+    expect(cyberView(bad, ctx, 0).facts[0]?.tone).toBe('orange')
   })
 })
 

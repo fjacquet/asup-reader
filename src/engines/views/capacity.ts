@@ -1,6 +1,6 @@
 import { THRESHOLDS } from '@engines/findings/rules'
 import type { Translate } from '@/types/deck'
-import { emptyView, levelOf, messageTitle } from './helpers'
+import { detailView, levelOf } from './helpers'
 import type { Chart, ViewBuilder } from './types'
 
 const TOP_DISKS = 12
@@ -18,15 +18,12 @@ export const capacityNowView: ViewBuilder = (sys, { t, fmt }, i) => {
   const { capacity, licenses } = sys.analysis.facts
   const pct = capacity?.usedPct
   const tone = levelOf(sys.analysis.findings, /^capacity\.used$/, pct !== undefined)
-  const view = emptyView(
-    `s${i}-capacityNow`,
+  const view = detailView(
+    sys,
+    i,
     'capacityNow',
-    messageTitle(
-      host,
-      pct === undefined
-        ? topicOf(t, 'capacity.nowTitle', host)
-        : t('deck.title.capacityNow', { pct: fmt.pct(pct) }),
-    ),
+    pct === undefined ? undefined : t('deck.title.capacityNow', { pct: fmt.pct(pct) }),
+    topicOf(t, 'capacity.nowTitle', host),
   )
   const charts: Chart[] =
     capacity?.usedGiB !== undefined && capacity.availGiB !== undefined
@@ -136,7 +133,7 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
       ].filter((l): l is string => !!l)
     : [t('capacity.insufficientHistory')]
   return {
-    ...emptyView(`s${i}-capacityTrend`, 'capacityTrend', messageTitle(host, message)),
+    ...detailView(sys, i, 'capacityTrend', message, topic),
     charts,
     tables: [{ headers: [topic], rows: lines.map((l) => [l]) }],
     notes: projection ? [t('capacity.historyNote', { sheet: 'Capacity history' })] : [],
@@ -147,15 +144,14 @@ export const perfView: ViewBuilder = (sys, { t, fmt }, i) => {
   const host = sys.history.latest.identity.hostname
   const { perf } = sys.analysis.facts
   const peakWrite = max(perf.map((p) => p.writeMBs))
-  const view = emptyView(
-    `s${i}-perf`,
+  const view = detailView(
+    sys,
+    i,
     'perf',
-    messageTitle(
-      host,
-      peakWrite === undefined
-        ? topicOf(t, 'capacity.perfTitle', host)
-        : t('deck.title.perf', { peak: `${fmt.num(peakWrite, 1)} MB/s` }),
-    ),
+    peakWrite === undefined
+      ? undefined
+      : t('deck.title.perf', { peak: `${fmt.num(peakWrite, 1)} MB/s` }),
+    topicOf(t, 'capacity.perfTitle', host),
   )
   if (perf.length === 0) return { ...view, notes: [t('capacity.noPerf')] }
   const categories = perf.map((p) => p.time.slice(5, 16).replace('T', ' '))
@@ -199,15 +195,14 @@ export const diskPerfView: ViewBuilder = (sys, { t, fmt }, i) => {
     .slice(0, TOP_DISKS)
     .flatMap((d) => (d.latencyMs === undefined ? [] : [{ id: d.id, ms: d.latencyMs }]))
   return {
-    ...emptyView(
-      `s${i}-diskPerf`,
+    ...detailView(
+      sys,
+      i,
       'diskPerf',
-      messageTitle(
-        host,
-        worst === undefined
-          ? topicOf(t, 'capacity.diskPerfTitle', host)
-          : t('deck.title.diskPerf', { max: `${fmt.num(worst, 1)} ms` }),
-      ),
+      worst === undefined
+        ? undefined
+        : t('deck.title.diskPerf', { max: `${fmt.num(worst, 1)} ms` }),
+      topicOf(t, 'capacity.diskPerfTitle', host),
     ),
     charts:
       top.length > 0

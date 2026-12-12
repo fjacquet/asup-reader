@@ -1,23 +1,11 @@
+import { findSubsection } from '@engines/facts/lookup'
 import { RULES } from '@engines/findings/rules'
 import type { SlideCtx, SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingCategory } from '@/types/facts'
-import { countLevel, emptyView, levelOf, messageTitle, na, subjectTone, yn } from './helpers'
-import type { Tone, View, ViewKind, ViewTable } from './types'
+import { countLevel, detailView, levelOf, na, subjectTone, yn } from './helpers'
+import type { Tone, View, ViewTable } from './types'
 
 const CATEGORIES: FindingCategory[] = ['security', 'configuration', 'operations']
-
-const viewOf = (
-  sys: SystemDeckData,
-  i: number,
-  kind: ViewKind,
-  message: string | undefined,
-  topic: string,
-): View =>
-  emptyView(
-    `s${i}-${kind}`,
-    kind,
-    messageTitle(sys.history.latest.identity.hostname, message ?? topic),
-  )
 
 const cols = (t: Translate, prefix: string, keys: string[]) =>
   keys.map((k) => t(`health.${prefix}.col.${k}`))
@@ -44,7 +32,7 @@ export function replicationView(sys: SystemDeckData, ctx: SlideCtx, i: number): 
     sheet: 'Replication',
   }
   return {
-    ...viewOf(
+    ...detailView(
       sys,
       i,
       'replication',
@@ -73,9 +61,11 @@ export function errorsView(sys: SystemDeckData, ctx: SlideCtx, i: number): View 
   const { t, fmt } = ctx
   const { findings, facts } = sys.analysis
   const { alerts, alertsHistory, stability: s } = facts
+  // Without the section there is no data: unknown, never a green 0.
+  const hasAlerts = findSubsection(sys.history.latest, 'Current Alerts') !== undefined
   const known = (v: number | undefined): Tone => (v === undefined ? 'unknown' : 'primary')
   return {
-    ...viewOf(
+    ...detailView(
       sys,
       i,
       'errors',
@@ -85,8 +75,8 @@ export function errorsView(sys: SystemDeckData, ctx: SlideCtx, i: number): View 
     tiles: [
       {
         label: t('health.errors.tile.active'),
-        value: String(alerts.length),
-        tone: levelOf(findings, /^alerts\.active$/, true),
+        value: hasAlerts ? String(alerts.length) : t('common.notAvailable'),
+        tone: levelOf(findings, /^alerts\.active$/, hasAlerts),
       },
       {
         label: t('health.errors.tile.history'),
@@ -132,7 +122,7 @@ export function hardwareView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
   const known = slices.flatMap((s) => (s.value === undefined ? [] : [{ ...s, value: s.value }]))
   const flagged = ['network.drops', 'network.linkDown', 'network.mtu']
   return {
-    ...viewOf(
+    ...detailView(
       sys,
       i,
       'hardware',
@@ -195,7 +185,7 @@ export function securityView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
   ).length
   const tone = (rule: string) => subjectTone(findings, [rule], 'system')
   return {
-    ...viewOf(
+    ...detailView(
       sys,
       i,
       'security',
@@ -241,7 +231,7 @@ export function attentionView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vi
   )
   const present = RULES.filter((r) => findings.some((f) => f.ruleId === r.id))
   return {
-    ...viewOf(
+    ...detailView(
       sys,
       i,
       'attention',

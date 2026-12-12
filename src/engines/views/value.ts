@@ -1,19 +1,6 @@
 import type { CompWindow } from '@/types/facts'
-import { emptyView, messageTitle, na, subjectTone, uptimeDays, yn } from './helpers'
-import type { Tone, View, ViewBuilder } from './types'
-
-const base = (
-  sys: Parameters<ViewBuilder>[0],
-  i: number,
-  kind: 'identity' | 'value' | 'mtree' | 'cyber',
-  topic: string,
-  message?: string,
-): View =>
-  emptyView(
-    `s${i}-${kind}`,
-    kind,
-    messageTitle(sys.history.latest.identity.hostname, message ?? topic),
-  )
+import { detailView, na, subjectTone, uptimeDays, yn } from './helpers'
+import type { Tone, ViewBuilder } from './types'
 
 export const identityView: ViewBuilder = (sys, { t, fmt }, i) => {
   const id = sys.history.latest.identity
@@ -31,14 +18,14 @@ export const identityView: ViewBuilder = (sys, { t, fmt }, i) => {
     ['availFs', fmt.pct(av?.fsPct)],
   ]
   return {
-    ...base(
+    ...detailView(
       sys,
       i,
       'identity',
-      t('value.identity.title'),
       id.model && id.ddosVersion
         ? t('deck.title.identity', { model: id.model, ddos: id.ddosVersion })
         : undefined,
+      t('value.identity.title'),
     ),
     tiles: [
       {
@@ -69,14 +56,14 @@ export const valueView: ViewBuilder = (sys, { t, fmt }, i) => {
     fmt.factor(w?.localFactor),
   ]
   return {
-    ...base(
+    ...detailView(
       sys,
       i,
       'value',
-      t('value.value.title'),
       c?.totalFactor === undefined
         ? undefined
         : t('deck.title.value', { factor: fmt.factor(c.totalFactor) }),
+      t('value.value.title'),
     ),
     charts:
       pre === undefined || post === undefined
@@ -132,17 +119,17 @@ export const mtreeView: ViewBuilder = (sys, { t, fmt }, i) => {
   )
   const top = ranked.filter((m) => m.comp7d?.totalFactor !== undefined).slice(0, 12)
   const flagged = ranked.filter((m) => level.get(m.path)).length
-  const v = base(
+  const v = detailView(
     sys,
     i,
     'mtree',
-    t('value.mtree.title'),
     ranked.length === 0
       ? undefined
       : t(flagged ? 'deck.title.mtreeFlagged' : 'deck.title.mtree', {
           count: ranked.length,
           flagged,
         }),
+    t('value.mtree.title'),
   )
   if (ranked.length === 0) return { ...v, notes: [t('value.mtree.none')] }
   return {
@@ -180,12 +167,12 @@ export const cyberView: ViewBuilder = (sys, { t, fmt }, i) => {
   const withInfo = mtrees.filter((m) => m.retentionLockEnabled !== undefined)
   const locked = withInfo.filter((m) => m.retentionLockEnabled).length
   return {
-    ...base(
+    ...detailView(
       sys,
       i,
       'cyber',
-      t('value.cyber.title'),
       withInfo.length > 0 ? t('deck.title.cyber', { locked, total: withInfo.length }) : undefined,
+      t('value.cyber.title'),
     ),
     // Retention lock is a fact, not a verdict: primary/muted, never a status tone.
     charts: withInfo.length
@@ -212,6 +199,12 @@ export const cyberView: ViewBuilder = (sys, { t, fmt }, i) => {
         sheet: 'MTrees',
       },
     ],
-    facts: [{ label: t('xlsx.encryption'), value: yn(t, security.encryptionEnabled) }],
+    facts: [
+      {
+        label: t('xlsx.encryption'),
+        value: yn(t, security.encryptionEnabled),
+        tone: subjectTone(sys.analysis.findings, ['security.encryption'], 'system'),
+      },
+    ],
   }
 }

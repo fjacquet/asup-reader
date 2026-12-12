@@ -3,7 +3,7 @@ import type { Chart, Fact, Tile, View, ViewTable } from '@engines/views/types'
 import type PptxGenJS from 'pptxgenjs'
 import type { Translate } from '@/types/deck'
 import { addFootnote, addStatusTile, LAYOUT_B } from './layout'
-import { addTable, addTitledSlide, clip } from './primitives'
+import { addNote, addTable, addTitledSlide, clip, NOTE_H } from './primitives'
 import { FONT, THEME, TONE_COLOR } from './theme'
 
 const { rowH, lineH, titleH } = SLIDE_BODY
@@ -122,8 +122,15 @@ function rowsFit(heights: number[], room: number): number {
   const sum = (n: number) => heights.slice(0, n).reduce((a, h) => a + h, 0)
   const all = heights.length
   if (sum(all) <= room) return all
-  return Array.from({ length: all }, (_, n) => all - 1 - n).find((n) => sum(n) + rowH <= room) ?? 0
+  return (
+    Array.from({ length: all }, (_, n) => all - 1 - n).find(
+      (n) => sum(n) + NOTE_H + 0.05 <= room,
+    ) ?? 0
+  )
 }
+
+/** Fewer rows than this and the table is not worth a header: only its note is drawn. */
+const MIN_ROWS = 2
 
 function addViewTable(
   slide: PptxGenJS.Slide,
@@ -135,6 +142,14 @@ function addViewTable(
   const top = tb.title ? y + titleH : y
   const heights = rowHeights(tb.rows, col.w / tb.headers.length)
   const shown = rowsFit(heights, BODY_BOTTOM - top - rowH)
+  const note = (n: number) =>
+    t('common.truncated', { shown: n, total: tb.rows.length, sheet: tb.sheet ?? '' })
+  if (shown < Math.min(MIN_ROWS, tb.rows.length)) {
+    // No room for a useful table: the note alone, and only if it fits above the footnote.
+    if (y + NOTE_H > BODY_BOTTOM) return y
+    addNote(slide, note(0), { x: col.x, y, w: col.w })
+    return y + NOTE_H
+  }
   const used = top + rowH + heights.slice(0, shown).reduce((a, h) => a + h, 0)
   if (tb.title)
     slide.addText(tb.title, {
@@ -150,11 +165,11 @@ function addViewTable(
     ...col,
     y: top,
     maxRows: shown,
-    note: (n, total) => t('common.truncated', { shown: n, total, sheet: tb.sheet ?? '' }),
+    note: (n) => note(n),
     noteY: used + 0.05,
     colors: tb.tones?.map((tone) => (tone === undefined ? undefined : TONE_COLOR[tone])),
   })
-  return used + (tb.rows.length > shown ? 0.5 : 0.1)
+  return used + (tb.rows.length > shown ? 0.05 + NOTE_H : 0.1)
 }
 
 /** Two columns, no header: label bold. */
@@ -163,6 +178,10 @@ function addFacts(slide: PptxGenJS.Slide, facts: Fact[], y: number, col: { x: nu
     text: clip(text),
     options: { fontFace: FONT, fontSize: 11, color: THEME.darkText, ...o },
   })
+  const heights = rowHeights(
+    facts.map((f) => [f.label, f.value]),
+    col.w / 2,
+  )
   slide.addTable(
     facts.map((f) => [
       cell(f.label, { bold: true }),
@@ -172,10 +191,11 @@ function addFacts(slide: PptxGenJS.Slide, facts: Fact[], y: number, col: { x: nu
       ...col,
       y,
       colW: [col.w / 2, col.w / 2],
+      rowH: heights,
       border: { type: 'solid', pt: 0.5, color: THEME.ice },
     },
   )
-  return y + facts.length * rowH + 0.1
+  return y + heights.reduce((a, h) => a + h, 0) + 0.1
 }
 
 /** Draws one view on a new slide; every value, tone and order decision is already in the view. */
@@ -213,7 +233,8 @@ export function renderView(
     })
     y += view.text.length * lineH + 0.25
   }
+  // Facts are bounded (1-5 rows), so they go first; tables take whatever room is left.
+  if (view.facts.length) y = addFacts(slide, view.facts, y, col)
   for (const tb of view.tables) y = addViewTable(slide, tb, y, col, t)
-  if (view.facts.length) addFacts(slide, view.facts, y, col)
   if (view.notes.length) addFootnote(slide, view.notes.join('\n'))
 }

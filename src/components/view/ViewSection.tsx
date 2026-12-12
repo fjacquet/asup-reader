@@ -25,10 +25,6 @@ export function ViewSection({ view }: { view: View }) {
           ))}
         </div>
       )}
-      {view.tables.map((t, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: tables have no identity
-        <DataTable key={i} table={t} />
-      ))}
       {view.facts.length > 0 && (
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
           {view.facts.map((f) => (
@@ -41,6 +37,10 @@ export function ViewSection({ view }: { view: View }) {
           ))}
         </dl>
       )}
+      {view.tables.map((t, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: tables have no identity
+        <DataTable key={i} table={t} />
+      ))}
       {view.text.map((p, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs may repeat
         <p key={i}>{p}</p>

@@ -98,3 +98,18 @@ it('long bar labels are trimmed and keep the full text in a title', () => {
   expect(t?.querySelector('title')?.textContent).toBe(long)
   expect(container.innerHTML).toContain('…')
 })
+
+it('percent doughnut legend shows shares of the total, not the raw values', () => {
+  const chart: ChartModel = {
+    kind: 'doughnut',
+    percent: true,
+    slices: [
+      { label: 'Used', value: 750, tone: 'orange' },
+      { label: 'Avail', value: 250, tone: 'ok' },
+    ],
+  }
+  const { container } = render(<Chart chart={chart} />)
+  const items = [...container.querySelectorAll('li')].map((li) => li.textContent)
+  expect(items.join('|')).toContain('75')
+  expect(items.join('|')).not.toContain('750')
+})

@@ -73,6 +73,27 @@ describe('health views', () => {
     expect(errorsView(sys, testCtx(), 0).tiles[1]?.tone).toBe('primary')
   })
 
+  it('errors: no Current Alerts section is unknown, never a green 0', () => {
+    const sys = richSystem()
+    const { latest } = sys.history
+    const stripped = {
+      ...sys,
+      history: {
+        ...sys.history,
+        latest: {
+          ...latest,
+          sections: latest.sections.map((sec) => ({
+            ...sec,
+            subsections: sec.subsections.filter((x) => x.title !== 'Current Alerts'),
+          })),
+        },
+      },
+    }
+    const tile = errorsView(stripped, testCtx(), 0).tiles.find((x) => x.label === 'Active alerts')
+    expect(tile?.tone).toBe('unknown')
+    expect(tile?.value).toBe('n/a')
+  })
+
   it('hardware draws a doughnut and never prints n/a for failed', () => {
     const sys = richSystem()
     const d = sys.analysis.facts.diskStates

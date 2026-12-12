@@ -33,6 +33,24 @@ export function addTitledSlide(pptx: PptxGenJS, title: string, subtitle?: string
   return slide
 }
 
+export const NOTE_H = 0.4
+
+/** Italic grey note line, used for truncation notes. */
+export function addNote(
+  slide: PptxGenJS.Slide,
+  text: string,
+  box: { x: number; y: number; w: number },
+): void {
+  slide.addText(text, {
+    ...box,
+    h: NOTE_H,
+    fontFace: FONT,
+    fontSize: 11,
+    italic: true,
+    color: THEME.grey,
+  })
+}
+
 export function addTable(
   slide: PptxGenJS.Slide,
   columns: string[],
@@ -74,14 +92,5 @@ export function addTable(
     border: { type: 'solid', pt: 0.5, color: THEME.ice },
   })
   if (rows.length > shown.length)
-    slide.addText(opts.note(shown.length, rows.length), {
-      x,
-      y: opts.noteY ?? SLIDE_H - 0.6,
-      w,
-      h: 0.4,
-      fontFace: FONT,
-      fontSize: 11,
-      italic: true,
-      color: THEME.grey,
-    })
+    addNote(slide, opts.note(shown.length, rows.length), { x, y: opts.noteY ?? SLIDE_H - 0.6, w })
 }

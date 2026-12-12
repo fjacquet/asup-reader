@@ -146,13 +146,14 @@ const label = (c: ChartModel) =>
 
 export function Chart({ chart }: { chart: ChartModel }) {
   const name = label(chart)
+  const total = chart.kind === 'doughnut' ? chart.slices.reduce((a, s) => a + s.value, 0) : 0
   const legend =
     chart.kind === 'doughnut'
       ? chart.slices.map((s) => ({
           name: s.label,
           tone: s.tone,
           note: chart.percent ? '%' : '',
-          v: s.value,
+          v: chart.percent ? scale(s.value, total, 100) : s.value,
         }))
       : chart.series.map((s) => ({ name: s.name, tone: s.tone, note: '', v: undefined }))
   return (
