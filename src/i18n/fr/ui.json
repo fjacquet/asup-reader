@@ -12,30 +12,6 @@
   "nav": {
     "title": "Systèmes"
   },
-  "systems": {
-    "title": "Systèmes",
-    "col": {
-      "hostname": "Nom d'hôte",
-      "model": "Modèle",
-      "ddos": "DD OS",
-      "serial": "Série",
-      "points": "Points ASUP",
-      "period": "Période",
-      "red": "Rouge",
-      "orange": "Orange"
-    }
-  },
-  "attention": {
-    "title": "Points d'attention",
-    "none": "Aucun point d'attention",
-    "col": {
-      "system": "Système",
-      "level": "Niveau",
-      "rule": "Règle",
-      "subject": "Sujet",
-      "value": "Valeur"
-    }
-  },
   "failedReason": {
     "not-asup": "pas un ASUP",
     "no-identity": "identité introuvable",

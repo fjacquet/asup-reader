@@ -23,7 +23,7 @@ export function Dashboard() {
           </a>
         )}
         {deck.systems.map((s, i) => (
-          <a key={s.history.latest.identity.hostname} href={`#s${i}-summary`} className={link}>
+          <a key={s.history.latest.identity.serial} href={`#s${i}-summary`} className={link}>
             {s.history.latest.identity.hostname}
           </a>
         ))}
