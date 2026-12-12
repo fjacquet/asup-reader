@@ -267,7 +267,7 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         ...rows.map((r) => (tab === 'Systems' ? [host, ...r] : [host, history.serial, ...r])),
       )
     }
-    for (const e of planAnnex(history.latest, i)) if (!e.fits && e.sheet) raw.push([e.sheet, e])
+    for (const e of planAnnex(history.latest, i)) if (e.sheet) raw.push([e.sheet, e])
   })
   data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
   const wb = XLSX.utils.book_new()

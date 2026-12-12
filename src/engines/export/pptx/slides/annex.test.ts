@@ -158,4 +158,19 @@ describe('addAnnexSlides', () => {
     expect(x.split('lines shown')).toHaveLength(2)
     expect(x).toContain('5 of 40 lines shown')
   })
+
+  it('a fitting section with an over-long cell keeps all rows, gets the sheet badge', async () => {
+    const lines = ['Id   Name', '--   ----', `1    ${'x'.repeat(100)}`, '2    short']
+    const sys = richSystem()
+    const latest = {
+      ...sys.history.latest,
+      sections: [{ name: 'LONGCELL', startLine: 0, lines, subsections: splitSubsections(lines) }],
+    }
+    const custom = { ...sys, history: { ...sys.history, latest } }
+    const [e] = planAnnex(latest, 0)
+    expect(e?.fits).toBe(true)
+    const xml = (await render(custom))[0] ?? ''
+    expect(xml).toContain('short')
+    expect(xml).toContain(testCtx().t('deck.badge.sheet', { sheet: e?.sheet ?? '' }))
+  })
 })

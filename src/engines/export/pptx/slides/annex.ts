@@ -88,7 +88,7 @@ export function addAnnexSlides(
       const shown = (e.fits ? e.lines : e.lines.slice(0, ANNEX.previewLines)).map(cap)
       addText(slide, shown, TOP, BOTTOM - TOP)
     }
-    if (!e.fits) {
+    if (!e.fits)
       slide.addText(
         t(colsCut && !hasTables ? 'annex.cutCols' : 'annex.cut', {
           shown: hasTables ? shownCount : Math.min(e.lines.length, ANNEX.previewLines),
@@ -107,13 +107,13 @@ export function addAnnexSlides(
           color: THEME.grey,
         },
       )
+    if (e.sheet)
       addBadge(slide, {
         x: 0.5,
         y: BOTTOM + 0.5,
         w: 5,
-        text: t('deck.badge.sheet', { sheet: e.sheet ?? '' }),
+        text: t('deck.badge.sheet', { sheet: e.sheet }),
       })
-    }
   }
   const lines =
     warnings.length > 0

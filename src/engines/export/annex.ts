@@ -1,7 +1,8 @@
 import { tableLineIndexes } from '@engines/parser/genericTable'
 import type { AsupSnapshot, Subsection } from '@/types/asup'
 
-export const ANNEX = { maxLines: 30, maxCols: 160, previewLines: 5 } as const
+/** `cellMax`: slide table cells longer than this are clipped, so the section needs an Excel tab. */
+export const ANNEX = { maxLines: 30, maxCols: 160, previewLines: 5, cellMax: 60 } as const
 
 /** Slide geometry (inches) shared with the renderer, so `fits` means "fits on one slide". */
 export const SLIDE_BODY = { height: 4.9, rowH: 0.26, lineH: 0.2, titleH: 0.3 } as const
@@ -64,7 +65,12 @@ export function planAnnex(snapshot: AsupSnapshot, systemIndex: number): AnnexEnt
       lines.every((l) => l.length <= ANNEX.maxCols) &&
       (!hasTables || bodyHeight(s.subsections) <= SLIDE_BODY.height)
     const entry: AnnexEntry = { section: s.name, lines, subsections: s.subsections, fits }
-    if (!fits) entry.sheet = sheetName(`S${systemIndex + 1} ${s.name}`, used)
+    const longCell = s.subsections.some((x) =>
+      x.tables.some((t) =>
+        [t.columns, ...t.rows].some((r) => r.some((c) => c.length > ANNEX.cellMax)),
+      ),
+    )
+    if (!fits || longCell) entry.sheet = sheetName(`S${systemIndex + 1} ${s.name}`, used)
     return entry
   })
 }

@@ -1,3 +1,4 @@
+import { splitSubsections } from '@engines/parser/splitSections'
 import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
@@ -206,5 +207,17 @@ describe('buildWorkbook', () => {
     )
     const wb = readStyled([sys])
     expect(wb.Sheets[synthSheet([sys])]?.['!cols']?.length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('writes a raw tab with the full text of a fitting section with an over-long cell', () => {
+    const lines = ['Id   Name', '--   ----', `1    ${'x'.repeat(100)}`]
+    const latest = {
+      ...rich.history.latest,
+      sections: [{ name: 'LONGCELL', startLine: 0, lines, subsections: splitSubsections(lines) }],
+    }
+    const sys = { ...rich, history: { ...rich.history, latest } }
+    const [e] = planAnnex(latest, 0)
+    const rows = aoa(read([sys]), e?.sheet ?? 'missing')
+    expect(rows.some((r) => r[1] === 'x'.repeat(100))).toBe(true)
   })
 })

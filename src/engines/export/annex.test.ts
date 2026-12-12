@@ -140,4 +140,22 @@ describe('planAnnex subsections and freeLines', () => {
       'Trailing note 12',
     ])
   })
+
+  describe('planAnnex long cells', () => {
+    const section = (cell: string) => {
+      const lines = ['Id   Name', '--   ----', `1    ${cell}`]
+      return { name: 'S', startLine: 0, lines, subsections: splitSubsections(['T', '-', ...lines]) }
+    }
+    const plan = (cell: string) => planAnnex({ ...snap({}), sections: [section(cell)] }, 0)[0]
+    it('a fitting section with a cell over ANNEX.cellMax gets a sheet', () => {
+      const e = plan('x'.repeat(ANNEX.cellMax + 1))
+      expect(e?.fits).toBe(true)
+      expect(e?.sheet).toBeDefined()
+    })
+    it('a fitting section with short cells has no sheet', () => {
+      const e = plan('short')
+      expect(e?.fits).toBe(true)
+      expect(e?.sheet).toBeUndefined()
+    })
+  })
 })
