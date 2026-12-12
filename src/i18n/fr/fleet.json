@@ -3,7 +3,6 @@
   "systems": "{{count}} système(s)",
   "uptimeDays_one": "{{count}} jour",
   "uptimeDays_other": "{{count}} jours",
-  "period": "Période : du {{from}} au {{to}}",
   "overviewTitle": "Vue d'ensemble du parc",
   "attentionTitle": "Synthèse des points d'attention",
   "failedFiles": "Fichiers non analysés",

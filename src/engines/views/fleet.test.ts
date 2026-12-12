@@ -40,7 +40,10 @@ describe('titleView', () => {
     expect(tile(v, 'status')).toMatchObject({ value: statusWord(t, worst), tone: worst })
     const red = rich.analysis.findings.filter((f) => f.level === 'red').length
     expect(tile(v, 'red')).toMatchObject({ value: String(red), tone: red > 0 ? 'red' : 'ok' })
-    expect(tile(v, 'orange')?.tone).toMatch(/orange|ok/)
+    const orange = rich.analysis.findings
+      .concat(minimal.analysis.findings)
+      .filter((f) => f.level === 'orange').length
+    expect(tile(v, 'orange')?.tone).toBe(orange > 0 ? 'orange' : 'ok')
     expect(tile(v, 'period')?.value).toMatch(/^\d{4}-\d{2}-\d{2} → \d{4}-\d{2}-\d{2}$/)
     expect(tile(v, 'period')?.tone).toBe('primary')
     expect(v.tiles.map((x) => x.value)).toContain('2')
@@ -54,7 +57,8 @@ describe('titleView', () => {
     expect(titleView(input({ failedFiles: [] }), ctx).tables).toEqual([])
   })
   it('does not throw on a zero-system deck', () => {
-    expect(() => titleView(input({ systems: [], failedFiles: [] }), ctx)).not.toThrow()
+    const v = titleView(input({ systems: [], failedFiles: [] }), ctx)
+    expect(tile(v, 'status')).toMatchObject({ value: t('deck.status.unknown'), tone: 'unknown' })
   })
 })
 

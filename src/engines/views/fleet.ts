@@ -11,6 +11,7 @@ const localDate = (d: Date) => {
 export function titleView(input: DeckInput, { t }: SlideCtx): View {
   const findings = input.systems.flatMap((s) => s.analysis.findings)
   const worst = worstLevel(findings)
+  const none = input.systems.length === 0 // nothing analysed: unknown, never a green OK
   const red = countLevel(findings, 'red')
   const orange = countLevel(findings, 'orange')
   const epochs = input.systems
@@ -24,7 +25,11 @@ export function titleView(input: DeckInput, { t }: SlideCtx): View {
     ...emptyView('title', 'title', t('fleet.titleSlide')),
     subtitle: [input.customer, localDate(input.now)].filter(Boolean).join(' · '),
     tiles: [
-      { label: t('fleet.tile.status'), value: statusWord(t, worst), tone: worst },
+      {
+        label: t('fleet.tile.status'),
+        value: none ? t('deck.status.unknown') : statusWord(t, worst),
+        tone: none ? 'unknown' : worst,
+      },
       { label: t('fleet.tile.red'), value: String(red), tone: red > 0 ? 'red' : 'ok' },
       { label: t('fleet.tile.orange'), value: String(orange), tone: orange > 0 ? 'orange' : 'ok' },
       {
@@ -90,7 +95,7 @@ export function fleetAttentionView(input: DeckInput, { t }: SlideCtx): View {
       {
         headers: ['hostname', 'red', 'orange'].map((c) => t(`fleet.col.${c}`)),
         rows: input.systems.map((s) => [
-          s.history.latest.identity.hostname,
+          na(t, s.history.latest.identity.hostname),
           String(countLevel(s.analysis.findings, 'red')),
           String(countLevel(s.analysis.findings, 'orange')),
         ]),

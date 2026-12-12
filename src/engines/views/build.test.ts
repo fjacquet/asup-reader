@@ -58,6 +58,7 @@ describe('buildViews', () => {
   it('drops all-n/a columns', () => {
     const na = createT('en')('common.notAvailable')
     const mtree = views().find((v) => v.id === 's0-mtree')
+    expect(mtree?.tables.length).toBeGreaterThan(0)
     for (const tb of mtree?.tables ?? [])
       for (const j of tb.headers.keys())
         expect(tb.rows.length === 0 || tb.rows.some((r) => r[j] !== na)).toBe(true)

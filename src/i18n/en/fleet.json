@@ -3,7 +3,6 @@
   "systems": "{{count}} system(s)",
   "uptimeDays_one": "{{count}} day",
   "uptimeDays_other": "{{count}} days",
-  "period": "Period: {{from}} to {{to}}",
   "overviewTitle": "Fleet overview",
   "attentionTitle": "Attention summary",
   "failedFiles": "Files not analysed",
