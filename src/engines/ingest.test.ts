@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { FIFER_DEFAULT, fiferBytes } from '@/test/fifer'
 import type { SystemHistory } from '@/types/asup'
-import { ingestAsups } from './ingest'
+import { countSystems, ingestAsups } from './ingest'
 
 const base = readFileSync('src/test/fixtures/asup-minimal.txt', 'utf8')
 const variant = (serial: string, host: string, epoch: number) =>
@@ -70,5 +71,64 @@ describe('ingestAsups', () => {
     const r = ingestAsups([file('a.txt', t)])
     expect(r.failedFiles[0]?.reason).toBe('no-identity')
     expect(r.failedFiles[0]?.detail).toBeTruthy()
+  })
+
+  describe('fifer', () => {
+    const fx = (name: string, bytes = fiferBytes()) => ({ name, bytes })
+    const withTime = (t: string) =>
+      fiferBytes({
+        'System Detail': (FIFER_DEFAULT['System Detail'] ?? []).map((r) =>
+          r[0] === 'Report Generation Time' ? [r[0], t] : r,
+        ),
+      })
+
+    it('ingests a fifer xlsx', () => {
+      const r = ingestAsups([fx('x.xlsx')])
+      expect(r.fifer).toHaveLength(1)
+      expect(r.systems).toHaveLength(0)
+      expect(r.failedFiles).toEqual([])
+      expect(countSystems(r)).toBe(1)
+    })
+
+    it('dedupes by serial, the later report wins', () => {
+      expect(ingestAsups([fx('x.xlsx'), fx('y.xlsx')]).fifer).toHaveLength(1)
+      const r = ingestAsups([
+        fx('new.xlsx', withTime('2026-12-11 10:00:00')),
+        fx('old.xlsx', withTime('2026-12-01 10:00:00')),
+      ])
+      expect(r.fifer).toHaveLength(1)
+      expect(r.fifer[0]?.fileName).toBe('new.xlsx')
+    })
+
+    it('leaves a non-fifer xlsx as not-asup', () => {
+      const r = ingestAsups([
+        { name: 'r.xlsx', bytes: zipSync({ 'xl/workbook.xml': strToU8('<x/>') }) },
+      ])
+      expect(r.failedFiles).toEqual([{ file: 'r.xlsx', reason: 'not-asup' }])
+    })
+
+    it('reports a truncated xlsx as unreadable', () => {
+      const r = ingestAsups([fx('t.xlsx', fiferBytes().slice(0, 40))])
+      expect(r.failedFiles[0]).toMatchObject({ file: 't.xlsx', reason: 'unreadable' })
+    })
+
+    it('reports a missing serial as no-identity', () => {
+      const bytes = fiferBytes({
+        'System Detail': (FIFER_DEFAULT['System Detail'] ?? []).filter(
+          (r) => r[0] !== 'System Serial Number',
+        ),
+      })
+      expect(ingestAsups([fx('n.xlsx', bytes)]).failedFiles[0]).toMatchObject({
+        file: 'n.xlsx',
+        reason: 'no-identity',
+      })
+    })
+
+    it('returns an ASUP and a fifer together', () => {
+      const r = ingestAsups([file('a.txt', base), fx('x.xlsx')])
+      expect(r.systems).toHaveLength(1)
+      expect(r.fifer).toHaveLength(1)
+      expect(countSystems(r)).toBe(2)
+    })
   })
 })

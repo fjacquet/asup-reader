@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { fiferBytes } from '@/test/fifer'
 import { analyzeSystem } from './analyze'
 import { assembleDeckInput } from './assemble'
 import { ingestAsups } from './ingest'
@@ -18,5 +19,17 @@ describe('assembleDeckInput', () => {
     expect(d.annex).toBe(false)
     expect(d.now).toBe(now)
     expect(d.failedFiles).toEqual(r.failedFiles)
+  })
+
+  it('lists ASUP systems first, then fifer systems', () => {
+    const bytes = new Uint8Array(readFileSync('src/test/fixtures/asup-rich.txt'))
+    const r = ingestAsups([
+      { name: 'x.xlsx', bytes: fiferBytes() },
+      { name: 'asup-rich.txt', bytes },
+    ])
+    const d = assembleDeckInput(r, { customer: '', lang: 'en', annex: false }, new Date())
+    expect(d.systems).toHaveLength(2)
+    expect(d.systems[0]?.fifer).toBeUndefined()
+    expect(d.systems[1]?.fifer).toBeDefined()
   })
 })

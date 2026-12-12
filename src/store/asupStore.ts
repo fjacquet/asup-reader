@@ -1,5 +1,5 @@
 import { assembleDeckInput } from '@engines/assemble'
-import { ingestAsups } from '@engines/ingest'
+import { countSystems, ingestAsups } from '@engines/ingest'
 import { create } from 'zustand'
 import type { IngestResult } from '@/types/asup'
 import type { DeckInput, Lang } from '@/types/deck'
@@ -30,7 +30,7 @@ const defaultLang = (): Lang =>
     : 'en'
 
 const buildDeck = (s: State): DeckInput | null =>
-  s.result && s.result.systems.length > 0
+  s.result && countSystems(s.result) > 0
     ? assembleDeckInput(
         s.result,
         { customer: s.customer, lang: s.lang, annex: s.annex },

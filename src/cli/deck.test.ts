@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fiferBytes } from '@/test/fifer'
 import { runCli } from './deck'
 
 const fixture = 'src/test/fixtures/asup-rich.txt'
@@ -116,5 +117,13 @@ describe('asup-deck', () => {
     writeFileSync(f, 'hello')
     expect(await runCli([f])).toBe(1)
     expect(existsSync(join(dir, 'x_deck.pptx'))).toBe(false)
+  })
+
+  it('builds a deck from a fifer xlsx', async () => {
+    const f = join(dir, 'fifer.xlsx')
+    const out = join(dir, 'f.pptx')
+    writeFileSync(f, fiferBytes())
+    expect(await runCli([f, '--out', out, '--quiet'])).toBe(0)
+    expect(readFileSync(out).length).toBeGreaterThan(0)
   })
 })
