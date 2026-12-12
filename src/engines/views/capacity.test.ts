@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest'
+import { minimalSystem, richSystem, testCtx } from '@/test/deck'
+import { capacityNowView, capacityTrendView, diskPerfView, perfView } from './capacity'
+
+const ctx = testCtx()
+const builders = [capacityNowView, capacityTrendView, perfView, diskPerfView]
+const dump = (v: unknown) => JSON.stringify(v)
+
+describe('capacity views', () => {
+  for (const [name, sys] of [
+    ['rich', richSystem()],
+    ['minimal', minimalSystem()],
+  ] as const)
+    it(`${name}: no undefined/NaN text, host in title`, () => {
+      for (const b of builders) {
+        const v = b(sys, ctx, 0)
+        expect(dump(v)).not.toMatch(/undefined|NaN/)
+        expect(v.title).toContain(sys.history.latest.identity.hostname)
+      }
+    })
+
+  it('capacity now: doughnut used/cleanable/free, used tone shared with the table', () => {
+    const v = capacityNowView(richSystem(), ctx, 0)
+    const c = v.charts[0]
+    expect(c?.kind).toBe('doughnut')
+    if (c?.kind !== 'doughnut') return
+    expect(c.percent).toBe(true)
+    expect(c.slices.map((s) => s.tone.toString()).slice(1)).toEqual(['orange', 'muted'])
+    expect(v.tables[0]?.tones?.[1]).toBe(c.slices[0]?.tone)
+  })
+
+  it('capacity now: unknown, never green, on the minimal fixture', () => {
+    const sys = minimalSystem()
+    const facts = { ...sys.analysis.facts, capacity: undefined }
+    const v = capacityNowView({ ...sys, analysis: { ...sys.analysis, facts } }, ctx, 0)
+    expect(v.charts).toHaveLength(0)
+    expect(v.tables[0]?.tones?.[1]).toBe('unknown')
+  })
+
+  it('trend: accent used series + dashed orange/red references', () => {
+    const v = capacityTrendView(richSystem(), ctx, 0)
+    const c = v.charts[0]
+    if (c?.kind !== 'line') throw new Error('line chart expected')
+    expect(c.series.map((s) => [s.tone, !!s.dashed])).toEqual([
+      ['accent', false],
+      ['orange', true],
+      ['red', true],
+    ])
+    expect(v.notes[0]).toContain('Capacity history')
+  })
+
+  it('trend: insufficient history without a projection', () => {
+    const sys = richSystem()
+    const v = capacityTrendView(
+      { ...sys, analysis: { ...sys.analysis, projection: undefined } },
+      ctx,
+      0,
+    )
+    expect(v.tables[0]?.rows[0]?.[0]).toContain('Insufficient history')
+    expect(v.title).toContain('not enough history')
+  })
+
+  it('trend without history has no chart', () => {
+    const sys = minimalSystem()
+    const v = capacityTrendView(
+      { ...sys, analysis: { ...sys.analysis, capacitySeries: [] } },
+      ctx,
+      0,
+    )
+    expect(v.charts).toHaveLength(0)
+    expect(dump(v)).not.toContain('NaN')
+  })
+
+  it('perf: 2 line charts, short MM-DD HH:mm labels, peak/average table', () => {
+    const v = perfView(richSystem(), ctx, 0)
+    expect(v.charts).toHaveLength(2)
+    for (const c of v.charts) {
+      if (c.kind !== 'line') throw new Error('line expected')
+      for (const l of c.categories) expect(l).not.toMatch(/T\d|\d{4}/)
+    }
+    expect(v.tables[0]?.rows).toHaveLength(3)
+  })
+
+  it('perf without data keeps a note', () => {
+    const v = perfView(minimalSystem(), ctx, 0)
+    expect(v.charts).toHaveLength(0)
+    expect(v.notes).toEqual(['No performance data available'])
+  })
+
+  it('disk perf: worst first, undefined latency last, top 12, sheet Disks', () => {
+    const sys = richSystem()
+    const disk = (id: string, latencyMs?: number) => ({ id, latencyMs })
+    const disks = [
+      disk('NOLAT'),
+      disk('LOW', 1),
+      disk('SLOW', 9),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => disk(`D${n}`, 2 + n / 100)),
+    ]
+    const facts = { ...sys.analysis.facts, disks }
+    const v = diskPerfView({ ...sys, analysis: { ...sys.analysis, facts } }, ctx, 0)
+    const c = v.charts[0]
+    if (c?.kind !== 'bar') throw new Error('bar expected')
+    expect(c.categories).toHaveLength(12)
+    expect(c.categories[0]).toBe('SLOW')
+    const vals = c.series[0]?.values ?? []
+    expect(vals).toEqual([...vals].sort((a, b) => b - a))
+    expect(v.tables[0]?.rows).toHaveLength(15)
+    expect(v.tables[0]?.rows.at(-1)?.[0]).toBe('NOLAT')
+    expect(v.tables[0]?.sheet).toBe('Disks')
+  })
+})

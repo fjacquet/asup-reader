@@ -1,14 +1,10 @@
 import { makeFmt } from '@engines/export/format'
+import { capacityNowView, capacityTrendView, diskPerfView, perfView } from '@engines/views/capacity'
 import { DETAIL_KEYS, type DetailKey } from '@engines/views/keys'
 import PptxGenJS from 'pptxgenjs'
 import type { DeckInput, SlideCtx, SystemDeckData, Translate } from '@/types/deck'
+import { renderView } from './render'
 import { addAnnexSlides } from './slides/annex'
-import {
-  addCapacityNowSlide,
-  addCapacityTrendSlide,
-  addDiskPerfSlide,
-  addPerfSlide,
-} from './slides/capacity'
 import { addFleetAttention, addFleetOverview, addTitleSlide } from './slides/fleet'
 import {
   addAttentionSlide,
@@ -27,10 +23,13 @@ const ADDERS: Record<DetailKey, Add> = {
   value: addValueSlide,
   mtree: addMtreeSlide,
   cyber: addCyberSlide,
-  capacityNow: addCapacityNowSlide,
-  capacityTrend: addCapacityTrendSlide,
-  perf: addPerfSlide,
-  diskPerf: addDiskPerfSlide,
+  capacityNow: (pptx, sys, ctx, i) =>
+    renderView(pptx, capacityNowView(sys, ctx, i), () => undefined, ctx.t),
+  capacityTrend: (pptx, sys, ctx, i) =>
+    renderView(pptx, capacityTrendView(sys, ctx, i), () => undefined, ctx.t),
+  perf: (pptx, sys, ctx, i) => renderView(pptx, perfView(sys, ctx, i), () => undefined, ctx.t),
+  diskPerf: (pptx, sys, ctx, i) =>
+    renderView(pptx, diskPerfView(sys, ctx, i), () => undefined, ctx.t),
   replication: addReplicationSlide,
   errors: addErrorsSlide,
   hardware: addHardwareSlide,

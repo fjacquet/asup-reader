@@ -1,0 +1,245 @@
+import { THRESHOLDS } from '@engines/findings/rules'
+import type { Translate } from '@/types/deck'
+import { emptyView, levelOf, messageTitle } from './helpers'
+import type { Chart, ViewBuilder } from './types'
+
+const TOP_DISKS = 12
+
+const max = (xs: number[]) => (xs.length > 0 ? Math.max(...xs) : undefined)
+const avg = (xs: number[]) =>
+  xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : undefined
+
+/** Topic title without the "{{host}} - " prefix, since the message title adds the host itself. */
+const topicOf = (t: Translate, key: string, host: string) =>
+  t(key, { host }).replace(`${host} - `, '')
+
+export const capacityNowView: ViewBuilder = (sys, { t, fmt }, i) => {
+  const host = sys.history.latest.identity.hostname
+  const { capacity, licenses } = sys.analysis.facts
+  const pct = capacity?.usedPct
+  const tone = levelOf(sys.analysis.findings, /^capacity\.used$/, pct !== undefined)
+  const view = emptyView(
+    `s${i}-capacityNow`,
+    'capacityNow',
+    messageTitle(
+      host,
+      pct === undefined
+        ? topicOf(t, 'capacity.nowTitle', host)
+        : t('deck.title.capacityNow', { pct: fmt.pct(pct) }),
+    ),
+  )
+  const charts: Chart[] =
+    capacity?.usedGiB !== undefined && capacity.availGiB !== undefined
+      ? [
+          {
+            kind: 'doughnut',
+            percent: true,
+            slices: [
+              {
+                label: t('deck.chart.used'),
+                value: capacity.usedGiB - Math.min(capacity.cleanableGiB ?? 0, capacity.usedGiB),
+                tone,
+              },
+              {
+                label: t('deck.chart.cleanable'),
+                value: Math.min(capacity.cleanableGiB ?? 0, capacity.usedGiB),
+                tone: 'orange',
+              },
+              { label: t('deck.chart.free'), value: capacity.availGiB, tone: 'muted' },
+            ],
+          },
+        ]
+      : []
+  const rows = [
+    [t('capacity.size'), fmt.gib(capacity?.sizeGiB)],
+    [t('capacity.used'), `${fmt.gib(capacity?.usedGiB)} (${fmt.pct(pct)})`],
+    [t('capacity.avail'), fmt.gib(capacity?.availGiB)],
+    [t('capacity.cleanable'), fmt.gib(capacity?.cleanableGiB)],
+    ...(licenses?.activeTierTiB === undefined
+      ? []
+      : [
+          [
+            t('capacity.licensed'),
+            t('capacity.licensedVsSize', {
+              licensed: fmt.gib(licenses.activeTierTiB * 1024),
+              size: fmt.gib(capacity?.sizeGiB),
+            }),
+          ],
+        ]),
+  ]
+  return {
+    ...view,
+    charts,
+    tables: [
+      {
+        headers: [t('deck.perf.metric'), t('xlsx.value')],
+        rows,
+        tones: [undefined, tone],
+      },
+    ],
+  }
+}
+
+export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
+  const host = sys.history.latest.identity.hostname
+  const { capacitySeries, projection } = sys.analysis
+  const topic = topicOf(t, 'capacity.trendTitle', host)
+  const message = projection
+    ? projection.dateFull
+      ? t('deck.title.trendFull', { date: fmt.date(projection.dateFull) })
+      : topic
+    : t('deck.title.trendNone')
+  const size = projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB
+  const categories = capacitySeries.map((p) => p.date)
+  const flat = (pct: number) => categories.map(() => ((size ?? 0) * (pct / 100)) / 1024)
+  const charts: Chart[] =
+    capacitySeries.length > 0 && size !== undefined
+      ? [
+          {
+            kind: 'line',
+            categories,
+            axis: t('capacity.usedSeries'),
+            series: [
+              {
+                name: t('capacity.usedSeries'),
+                values: capacitySeries.map((p) => (size - p.availableGiB) / 1024),
+                tone: 'accent',
+              },
+              {
+                name: t('deck.chart.thresholdOrange'),
+                values: flat(THRESHOLDS.usedPctOrange),
+                tone: 'orange',
+                dashed: true,
+              },
+              {
+                name: t('deck.chart.thresholdRed'),
+                values: flat(THRESHOLDS.usedPctRed),
+                tone: 'red',
+                dashed: true,
+              },
+            ],
+          },
+        ]
+      : []
+  const lines = projection
+    ? [
+        t('capacity.slope', { slope: fmt.num(projection.slopeGiBPerDay, 1) }),
+        t('capacity.window', {
+          points: projection.points,
+          from: fmt.date(projection.fromDate),
+          to: fmt.date(projection.toDate),
+        }),
+        projection.date80 && t('capacity.date80', { date: fmt.date(projection.date80) }),
+        projection.date90 && t('capacity.date90', { date: fmt.date(projection.date90) }),
+        projection.dateFull && t('capacity.dateFull', { date: fmt.date(projection.dateFull) }),
+      ].filter((l): l is string => !!l)
+    : [t('capacity.insufficientHistory')]
+  return {
+    ...emptyView(`s${i}-capacityTrend`, 'capacityTrend', messageTitle(host, message)),
+    charts,
+    tables: [{ headers: [topic], rows: lines.map((l) => [l]) }],
+    notes: projection ? [t('capacity.historyNote', { sheet: 'Capacity history' })] : [],
+  }
+}
+
+export const perfView: ViewBuilder = (sys, { t, fmt }, i) => {
+  const host = sys.history.latest.identity.hostname
+  const { perf } = sys.analysis.facts
+  const peakWrite = max(perf.map((p) => p.writeMBs))
+  const view = emptyView(
+    `s${i}-perf`,
+    'perf',
+    messageTitle(
+      host,
+      peakWrite === undefined
+        ? topicOf(t, 'capacity.perfTitle', host)
+        : t('deck.title.perf', { peak: `${fmt.num(peakWrite, 1)} MB/s` }),
+    ),
+  )
+  if (perf.length === 0) return { ...view, notes: [t('capacity.noPerf')] }
+  const categories = perf.map((p) => p.time.slice(5, 16).replace('T', ' '))
+  const read = { name: t('capacity.readMBs'), values: perf.map((p) => p.readMBs) }
+  const write = { name: t('capacity.writeMBs'), values: perf.map((p) => p.writeMBs) }
+  const ops = { name: t('capacity.opsSeries'), values: perf.map((p) => p.opsPerSec) }
+  return {
+    ...view,
+    charts: [
+      {
+        kind: 'line',
+        categories,
+        series: [
+          { ...read, tone: 'accent' },
+          { ...write, tone: 'orange' },
+        ],
+      },
+      { kind: 'line', categories, series: [{ ...ops, tone: 'primary' }] },
+    ],
+    tables: [
+      {
+        headers: [t('deck.perf.metric'), t('deck.perf.peak'), t('deck.perf.average')],
+        rows: [read, write, ops].map((s) => [
+          s.name,
+          fmt.num(max(s.values), 1),
+          fmt.num(avg(s.values), 1),
+        ]),
+      },
+    ],
+  }
+}
+
+export const diskPerfView: ViewBuilder = (sys, { t, fmt }, i) => {
+  const host = sys.history.latest.identity.hostname
+  // Disks without latency stay (n/a), sorted last, so the note total matches the Disks tab.
+  const disks = [...sys.analysis.facts.disks].sort(
+    (a, b) => (b.latencyMs ?? -1) - (a.latencyMs ?? -1),
+  )
+  const worst = disks[0]?.latencyMs
+  const top = disks.slice(0, TOP_DISKS).filter((d) => d.latencyMs !== undefined)
+  return {
+    ...emptyView(
+      `s${i}-diskPerf`,
+      'diskPerf',
+      messageTitle(
+        host,
+        worst === undefined
+          ? topicOf(t, 'capacity.diskPerfTitle', host)
+          : t('deck.title.diskPerf', { max: `${fmt.num(worst, 1)} ms` }),
+      ),
+    ),
+    charts:
+      top.length > 0
+        ? [
+            {
+              kind: 'bar',
+              horizontal: true,
+              categories: top.map((d) => d.id),
+              axis: t('deck.chart.latency'),
+              series: [
+                {
+                  name: t('deck.chart.latency'),
+                  values: top.map((d) => d.latencyMs ?? 0),
+                  tone: 'accent',
+                },
+              ],
+            },
+          ]
+        : [],
+    tables: [
+      {
+        headers: [
+          t('capacity.colDisk'),
+          t('capacity.colType'),
+          t('capacity.colLatency'),
+          t('capacity.colBusy'),
+        ],
+        rows: disks.map((d) => [
+          d.id,
+          d.type ?? t('common.notAvailable'),
+          fmt.num(d.latencyMs, 1),
+          fmt.num(d.busyPct, 1),
+        ]),
+        sheet: 'Disks',
+      },
+    ],
+  }
+}
