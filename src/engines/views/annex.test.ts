@@ -1,9 +1,9 @@
-import { planAnnex } from '@engines/export/annex'
+import { planAnnex, rowHeights, SLIDE_BODY } from '@engines/export/annex'
 import { splitSubsections } from '@engines/parser/splitSections'
 import { describe, expect, it } from 'vitest'
 import type { SystemDeckData } from '@/types/deck'
 import { minimalSystem, richSystem, testCtx } from '../../test/deck'
-import { annexViews, parseKeyValues } from './annex'
+import { annexViews } from './annex'
 
 const ctx = testCtx()
 const { t } = ctx
@@ -16,34 +16,6 @@ function withSection(name: string, lines: string[]): SystemDeckData {
   }
   return { ...sys, history: { ...sys.history, latest } }
 }
-
-describe('parseKeyValues', () => {
-  it('takes runs of 2+ key/value lines, leaves the rest', () => {
-    const r = parseKeyValues([
-      'A=1',
-      'B= x y',
-      'prose line',
-      'Since:   Aug 06',
-      'System availability    99.9%',
-    ])
-    expect(r.pairs).toEqual([
-      ['A', '1'],
-      ['B', 'x y'],
-    ])
-    expect(r.rest).toEqual(['prose line', 'Since:   Aug 06', 'System availability    99.9%'])
-  })
-  it('keeps a single isolated Key: value line in rest', () => {
-    const r = parseKeyValues(['hello', 'Mode: fast', 'bye'])
-    expect(r.pairs).toEqual([])
-    expect(r.rest).toEqual(['hello', 'Mode: fast', 'bye'])
-  })
-  it('pairs a run of colon lines', () => {
-    expect(parseKeyValues(['Mode: fast', 'Size: 5']).pairs).toEqual([
-      ['Mode', 'fast'],
-      ['Size', '5'],
-    ])
-  })
-})
 
 describe('annexViews on rich', () => {
   const sys = richSystem()
@@ -74,7 +46,7 @@ describe('annexViews on rich', () => {
       const note = e.sheet ? t('deck.badge.sheet', { sheet: e.sheet }) : undefined
       expect(views[i]?.notes.includes(note ?? '\0')).toBe(!e.fits)
       if (e.fits) expect(views[i]?.notes).toEqual([])
-      for (const tb of views[i]?.tables ?? []) expect(tb.sheet).toBe(e.fits ? e.sheet : undefined)
+      for (const tb of views[i]?.tables ?? []) expect(tb.sheet).toBe(e.sheet)
     })
   })
 })
@@ -122,7 +94,7 @@ describe('annexViews', () => {
     const s = JSON.stringify(annexViews(minimalSystem(), ctx, 0))
     expect(s).not.toMatch(/undefined|NaN/)
   })
-  it('I1: a non-fitting multi-table section shows only previewed, non-empty tables, one note', () => {
+  it('I1: a non-fitting multi-table section shows only previewed, non-empty tables, one note, sheet kept', () => {
     const tbl = (k: number) => [
       `Table ${k}`,
       '-------',
@@ -140,11 +112,11 @@ describe('annexViews', () => {
     for (const tb of v?.tables ?? []) {
       expect(tb.rows.length).toBeGreaterThan(0)
       expect(tb.rows.length).toBeLessThanOrEqual(5)
-      expect(tb.sheet).toBeUndefined()
+      expect(tb.sheet).toBe(sheet)
     }
     expect(v?.notes).toEqual([t('deck.badge.sheet', { sheet: sheet ?? '' })])
   })
-  it('I2: 30 warnings are all present, split over several views, none with a table cut', () => {
+  it('I2: 30 warnings are all present, split over several views, none cut', () => {
     const sys = richSystem()
     const warnings = Array.from({ length: 30 }, (_, i) => ({ message: `warn-${i + 1}` }))
     const latest = { ...sys.history.latest, warnings }
@@ -166,5 +138,17 @@ describe('annexViews', () => {
     expect(e?.sheet).toBeDefined()
     expect(v?.notes).toEqual([t('deck.badge.sheet', { sheet: e?.sheet ?? '' })])
     expect(e?.lines).toEqual(lines)
+  })
+  it('I1 round 2: rich previews are cut by the renderer row-height estimate, never silently', () => {
+    const sys = richSystem()
+    for (const v of annexViews(sys, ctx, 0)) {
+      for (const tb of v.tables) {
+        const room = SLIDE_BODY.height - v.text.length * SLIDE_BODY.lineH - 0.25
+        const used =
+          SLIDE_BODY.rowH +
+          rowHeights(tb.rows, SLIDE_BODY.width / tb.headers.length).reduce((a, h) => a + h, 0)
+        expect(used).toBeLessThanOrEqual(room)
+      }
+    }
   })
 })

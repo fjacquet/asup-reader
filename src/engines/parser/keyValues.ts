@@ -8,7 +8,7 @@ const pairOf = (line: string): [string, string] | undefined => {
 }
 
 /** Key/value lines, only in runs of 2 or more; a lone `Key: value` line stays prose. */
-export function parseKeyValues(lines: string[]): { pairs: [string, string][]; rest: string[] } {
+export function splitKeyValues(lines: string[]): { pairs: [string, string][]; rest: string[] } {
   const pairs: [string, string][] = []
   const rest: string[] = []
   let run: [string, string][] = []

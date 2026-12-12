@@ -1,17 +1,33 @@
 import { tableLineIndexes } from '@engines/parser/genericTable'
-import { parseKeyValues } from '@engines/parser/keyValues'
+import { splitKeyValues } from '@engines/parser/keyValues'
 import type { AsupSnapshot, Subsection } from '@/types/asup'
 
 /** `cellMax`: slide table cells longer than this are clipped, so the section needs an Excel tab. */
 export const ANNEX = { maxLines: 30, maxCols: 160, previewLines: 5, cellMax: 60 } as const
 
 /** Slide geometry (inches) shared with the renderer, so `fits` means "fits on one slide". */
-export const SLIDE_BODY = { height: 4.9, rowH: 0.26, lineH: 0.2, titleH: 0.3 } as const
+export const SLIDE_BODY = {
+  height: 4.9,
+  width: 12.333,
+  rowH: 0.26,
+  lineH: 0.2,
+  titleH: 0.3,
+} as const
+
+const CHAR_W = 0.085 // approx inches per 11pt Calibri character
+
+/** Row heights: one line is `rowH`, each extra wrapped line of the longest clipped cell `lineH`. */
+export const rowHeights = (rows: string[][], colW: number): number[] =>
+  rows.map((r) => {
+    const chars = Math.max(0, ...r.map((c) => Math.min(c.length, ANNEX.cellMax)))
+    const lines = Math.max(1, Math.ceil((chars * CHAR_W) / (colW - 0.1)))
+    return SLIDE_BODY.rowH + (lines - 1) * SLIDE_BODY.lineH
+  })
 
 function bodyHeight(subs: Subsection[]): number {
   const { rowH, lineH, titleH } = SLIDE_BODY
   return subs.reduce((h, s) => {
-    const { pairs, rest } = parseKeyValues(freeLines(s))
+    const { pairs, rest } = splitKeyValues(freeLines(s))
     const free = rest.length
     return (
       h +
@@ -64,7 +80,7 @@ export function planAnnex(snapshot: AsupSnapshot, systemIndex: number): AnnexEnt
     while (lines.length > 0 && (lines[lines.length - 1] ?? '').trim() === '') lines.pop()
     // Key/value lines are drawn as a table, so they are height-checked like one.
     const hasTables = s.subsections.some(
-      (x) => x.tables.length > 0 || parseKeyValues(freeLines(x)).pairs.length > 0,
+      (x) => x.tables.length > 0 || splitKeyValues(freeLines(x)).pairs.length > 0,
     )
     const fits =
       lines.length <= ANNEX.maxLines &&

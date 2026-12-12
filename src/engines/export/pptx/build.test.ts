@@ -45,6 +45,10 @@ describe('buildDeck', () => {
     expect(slideXml(buf)).toHaveLength(views.length)
     expect(views.filter((v) => v.kind === 'annex').length).toBeGreaterThan(1)
   })
+  it('rich annex renders no truncated table with an empty sheet name', async () => {
+    const buf = await buildDeck(input([richSystem()], true), createT('en'))
+    expect(slideXml(buf).join('')).not.toMatch(/see Excel, sheet (<|$)/)
+  })
   it('handles rich + minimal with annex', async () => {
     const buf = await buildDeck(input([richSystem(), minimalSystem()], true), createT('en'))
     const all = slideXml(buf).join('')

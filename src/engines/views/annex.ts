@@ -1,12 +1,10 @@
-import { ANNEX, freeLines, planAnnex, SLIDE_BODY } from '@engines/export/annex'
-import { parseKeyValues } from '@engines/parser/keyValues'
+import { ANNEX, freeLines, planAnnex, rowHeights, SLIDE_BODY } from '@engines/export/annex'
+import { splitKeyValues } from '@engines/parser/keyValues'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import { emptyView } from './helpers'
 import type { View, ViewTable } from './types'
 
 const DASHES = /^\s*-{3,}\s*$/
-
-export { parseKeyValues }
 
 const { rowH, lineH, titleH } = SLIDE_BODY
 const WARNINGS_PER_VIEW = 12
@@ -17,10 +15,10 @@ function preview(tables: ViewTable[], room: number): ViewTable[] {
   let used = 0
   for (const tb of tables) {
     const rows = tb.rows.slice(0, ANNEX.previewLines)
-    used += (tb.title ? titleH : 0) + (rows.length + 1) * rowH + 0.1
+    const heights = rowHeights(rows, SLIDE_BODY.width / tb.headers.length)
+    used += (tb.title ? titleH : 0) + rowH + heights.reduce((a, h) => a + h, 0) + 0.1
     if (used > room) break
-    // The section's one "continued in Excel" note replaces per-table truncation notes.
-    out.push({ ...tb, rows, sheet: undefined })
+    out.push({ ...tb, rows })
   }
   return out
 }
@@ -30,7 +28,7 @@ export function annexViews(sys: SystemDeckData, { t }: SlideCtx, sysIndex: numbe
   const sections = planAnnex(sys.history.latest, sysIndex).map((e, n): View => {
     const subs = e.subsections.length ? e.subsections : [{ title: '', lines: e.lines, tables: [] }]
     const parts = subs.map((sub) => {
-      const { pairs, rest } = parseKeyValues(freeLines(sub))
+      const { pairs, rest } = splitKeyValues(freeLines(sub))
       const tables: ViewTable[] = sub.tables.map((tb) => ({
         headers: tb.columns,
         rows: tb.rows,

@@ -1,18 +1,17 @@
-import { ANNEX, SLIDE_BODY } from '@engines/export/annex'
+import { rowHeights, SLIDE_BODY } from '@engines/export/annex'
 import type { Chart, Fact, Tile, View, ViewTable } from '@engines/views/types'
 import type PptxGenJS from 'pptxgenjs'
 import type { Translate } from '@/types/deck'
 import { addFootnote, addStatusTile, LAYOUT_B } from './layout'
 import { addTable, addTitledSlide, clip } from './primitives'
-import { FONT, SLIDE_W, THEME, TONE_COLOR } from './theme'
+import { FONT, THEME, TONE_COLOR } from './theme'
 
 const { rowH, lineH, titleH } = SLIDE_BODY
 const GAP = 0.15
 const TILE_H = 1.0
 const BODY_BOTTOM = LAYOUT_B.footnoteY - 0.05
 const AXIS = { catAxisLabelFontSize: 10, valAxisLabelFontSize: 10 }
-const FULL_W = SLIDE_W - 1
-const CHAR_W = 0.085 // approx inches per 11pt Calibri character
+const FULL_W = SLIDE_BODY.width
 type Box = { x: number; y: number; w: number; h: number }
 
 /** Tiles wrap at 4 per row, split evenly: 6 tiles give 3 + 3, 5 give 3 + 2. */
@@ -117,14 +116,6 @@ function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): 
     } as unknown as unknown[], // typed any[] upstream, read as an object
   )
 }
-
-/** Row heights: one line is `rowH`, each extra wrapped line of the longest clipped cell `lineH`. */
-const rowHeights = (rows: string[][], colW: number): number[] =>
-  rows.map((r) => {
-    const chars = Math.max(0, ...r.map((c) => Math.min(c.length, ANNEX.cellMax)))
-    const lines = Math.max(1, Math.ceil((chars * CHAR_W) / (colW - 0.1)))
-    return rowH + (lines - 1) * lineH
-  })
 
 /** How many rows fit in `room`; a cut table gives up rows until its note fits too. */
 function rowsFit(heights: number[], room: number): number {
