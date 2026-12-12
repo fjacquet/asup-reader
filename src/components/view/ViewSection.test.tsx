@@ -1,0 +1,37 @@
+// @vitest-environment jsdom
+import type { View } from '@engines/views/types'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, expect, it } from 'vitest'
+import { ViewSection } from './ViewSection'
+
+afterEach(cleanup)
+
+const view: View = {
+  id: 's0-summary',
+  kind: 'summary',
+  title: 'Summary title',
+  subtitle: 'Sub',
+  tiles: [{ label: 'T', value: '1', tone: 'ok', link: 's0-x' }],
+  charts: [],
+  tables: [{ headers: ['h'], rows: [['c']] }],
+  facts: [{ label: 'Model', value: 'DD9400' }],
+  text: ['para'],
+  notes: ['note'],
+}
+
+it('renders id, title, facts, text and notes', () => {
+  const { container } = render(<ViewSection view={view} />)
+  expect(container.querySelector('section#s0-summary')).toBeTruthy()
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Summary title')
+  expect(container.querySelector('dt')?.textContent).toBe('Model')
+  expect(container.querySelector('dd')?.textContent).toBe('DD9400')
+  expect(screen.getByText('para')).toBeTruthy()
+  expect(screen.getByText('note').className).toContain('italic')
+})
+
+it('annex wraps the body in details with the title once', () => {
+  const { container } = render(<ViewSection view={{ ...view, id: 's0-annex-1', kind: 'annex' }} />)
+  expect(container.querySelector('details > summary')?.textContent).toBe('Summary title')
+  expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
+  expect(screen.getAllByText('Summary title')).toHaveLength(1)
+})
