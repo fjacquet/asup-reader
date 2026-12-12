@@ -1,8 +1,11 @@
+import { makeFmt } from '@engines/export/format'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
+import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
 import type { DeckInput, Lang } from '@/types/deck'
 import { minimalSystem, richSystem, slideRels, slideXml, testCtx } from '../../../test/deck'
+import { buildWorkbook } from '../xlsx/build'
 import { buildDeck } from './build'
 import { detailOffset } from './detail'
 import { addAnnexSlides } from './slides/annex'
@@ -62,5 +65,40 @@ describe('buildDeck', () => {
   it.each(['en', 'fr'] as const)('builds in %s', async (lang) => {
     const buf = await buildDeck(input([richSystem()], true, lang), createT(lang))
     expect(buf.byteLength).toBeGreaterThan(0)
+  })
+  describe.each(['en', 'fr'] as const)('whole-deck invariants (%s)', (lang) => {
+    const systems = () => [richSystem(), minimalSystem()]
+    it('never uses Courier New', async () => {
+      const buf = await buildDeck(input(systems(), true, lang), createT(lang))
+      expect(slideXml(buf).join('')).not.toContain('Courier New')
+    })
+    it('per-system block is 14 slides', async () => {
+      for (const sys of [richSystem(), minimalSystem()]) {
+        const buf = await buildDeck(input([sys], false, lang), createT(lang))
+        expect(slideXml(buf)).toHaveLength(3 + 14)
+      }
+    })
+    it('summary capacity % matches the Systems tab; links stay in range', async () => {
+      const t = createT(lang)
+      const inp = input(systems(), true, lang)
+      const buf = await buildDeck(inp, t)
+      const xml = slideXml(buf)
+      const fmt = makeFmt(lang, t)
+      const wb = XLSX.read(buildWorkbook(inp, t), { type: 'array' })
+      const rows = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets.Systems as XLSX.WorkSheet, {
+        header: 1,
+      })
+      rows.slice(1).forEach((row, i) => {
+        const used = row[7]
+        if (typeof used !== 'number') return
+        expect(xml[3 + 14 * i]).toContain(fmt.pct(used))
+      })
+      const rels = slideRels(buf)
+      for (const r of rels) {
+        for (const m of r.matchAll(/Target="(?:\.\.\/slides\/)?slide(\d+)\.xml"/g)) {
+          expect(Number(m[1])).toBeLessThanOrEqual(xml.length)
+        }
+      }
+    })
   })
 })
