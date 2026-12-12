@@ -1,5 +1,5 @@
 import { makeFmt } from '@engines/export/format'
-import { detailOffset } from '@engines/views/keys'
+import { buildViews, slideOf } from '@engines/views/build'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
@@ -26,35 +26,30 @@ async function annexCount(sys: DeckInput['systems'][number]): Promise<number> {
 }
 
 describe('buildDeck', () => {
-  it('3 fleet + 14 per-system slides without annex', async () => {
+  it('1 title + 14 per-system slides, fleet slides only for several systems', async () => {
     const buf = await buildDeck(input([richSystem()], false), createT('en'))
-    expect(slideXml(buf)).toHaveLength(17)
+    expect(slideXml(buf)).toHaveLength(15)
     const two = await buildDeck(input([richSystem(), minimalSystem()], false), createT('en'))
     expect(slideXml(two)).toHaveLength(3 + 28)
   })
   it('summary tiles link into their own system block', async () => {
     const buf = await buildDeck(input([richSystem(), minimalSystem()], false), createT('en'))
     const rels = slideRels(buf)
-    const tiles = [
-      ['capacityNow', 'Capacity'],
-      ['value', 'Compression'],
-      ['attention', 'Alerts'],
-      ['hardware', 'Hardware'],
-      ['replication', 'Replication'],
-      ['cyber', 'Security'],
-    ] as const
-    for (const n of [4, 3 + 14 + 1]) {
+    const at = slideOf(buildViews(input([richSystem(), minimalSystem()], false), createT('en')))
+    const tiles = ['capacityNow', 'value', 'attention', 'hardware', 'replication', 'cyber']
+    for (const [i, n] of [4, 18].entries()) {
+      expect(at(`s${i}-summary`)).toBe(n)
       const targets = [
         ...(rels[n - 1]?.matchAll(/Target="(?:\.\.\/slides\/)?slide(\d+)\.xml"/g) ?? []),
       ]
       const got = targets.map((m) => Number(m[1]))
-      for (const [k] of tiles) expect(got).toContain(n + detailOffset(k))
+      for (const k of tiles) expect(got).toContain(at(`s${i}-${k}`))
     }
   })
   it('adds the annex slides when on', async () => {
     const sys = richSystem()
     const buf = await buildDeck(input([sys], true), createT('en'))
-    expect(slideXml(buf)).toHaveLength(17 + (await annexCount(sys)))
+    expect(slideXml(buf)).toHaveLength(15 + (await annexCount(sys)))
   })
   it('handles rich + minimal with annex', async () => {
     const buf = await buildDeck(input([richSystem(), minimalSystem()], true), createT('en'))
@@ -72,10 +67,10 @@ describe('buildDeck', () => {
       const buf = await buildDeck(input(systems(), true, lang), createT(lang))
       expect(slideXml(buf).join('')).not.toContain('Courier New')
     })
-    it('per-system block is 14 slides', async () => {
+    it('a single system is 15 slides', async () => {
       for (const sys of [richSystem(), minimalSystem()]) {
         const buf = await buildDeck(input([sys], false, lang), createT(lang))
-        expect(slideXml(buf)).toHaveLength(3 + 14)
+        expect(slideXml(buf)).toHaveLength(15)
       }
     })
     it('summary capacity % matches the Systems tab; links stay in range', async () => {

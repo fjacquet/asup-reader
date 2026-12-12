@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { createT } from '@/i18n'
 import { slideXml } from '../../../test/deck'
 import { renderView } from './render'
-import { FONT, TONE_COLOR } from './theme'
+import { FONT, THEME, TONE_COLOR } from './theme'
 
 const t = createT('en')
 const EMU = 914400
@@ -109,6 +109,15 @@ describe('renderView', () => {
     expect(r.xml).toContain('para-1')
     expect(r.xml).toContain(`typeface="${FONT}"`)
     expect(r.xml).not.toMatch(/Courier|Consolas/)
+  })
+
+  it('doughnut data labels show values in a dark colour, readable on light slices', async () => {
+    const slices = [{ label: 'a', value: 3, tone: 'muted' as const }]
+    const r = await render(view({ charts: [{ kind: 'doughnut', slices }] }))
+    const dl = /<c:dLbls>([\s\S]*?)<\/c:dLbls>/.exec(r.charts[0] ?? '')?.[1] ?? ''
+    expect(dl).toContain('<c:showVal val="1"/>')
+    expect(dl).toContain(THEME.darkText)
+    expect(dl).not.toContain('FFFFFF')
   })
 
   it('horizontal bar lists the first category on top', async () => {

@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { slideXml } from '../../../test/deck'
-import { addBadge, addMessageSlide, addStatusTile, levelColor } from './layout'
+import { addBadge, addStatusTile } from './layout'
 import { THEME } from './theme'
 
 type Build = (pptx: PptxGenJS) => void
@@ -13,17 +13,6 @@ async function render(build: Build): Promise<{ xml: string; rels: string }> {
   const rels = unzipSync(new Uint8Array(buf))['ppt/slides/_rels/slide1.xml.rels']
   return { xml: slideXml(buf).join(''), rels: strFromU8(rels ?? new Uint8Array()) }
 }
-
-describe('addMessageSlide', () => {
-  it('falls back to the topic, else uses the message', async () => {
-    expect((await render((p) => addMessageSlide(p, 'h', undefined, 'Topic'))).xml).toContain(
-      'h — Topic',
-    )
-    expect((await render((p) => addMessageSlide(p, 'h', '78 %', 'Topic'))).xml).toContain(
-      'h — 78 %',
-    )
-  })
-})
 
 describe('addStatusTile', () => {
   const tile =
@@ -53,12 +42,5 @@ describe('addBadge', () => {
   it('writes its text', async () => {
     const r = await render((p) => addBadge(p.addSlide(), { x: 1, y: 1, w: 3, text: 'BADGE-T' }))
     expect(r.xml).toContain('BADGE-T')
-  })
-})
-
-describe('levelColor', () => {
-  it('is grey when unknown', () => {
-    expect(levelColor(undefined)).toBe(THEME.grey)
-    expect(levelColor('red')).toBe(THEME.red)
   })
 })

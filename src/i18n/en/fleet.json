@@ -1,6 +1,5 @@
 {
   "titleSlide": "ASUP analysis",
-  "subtitle": "{{customer}} - {{date}}",
   "systems": "{{count}} system(s)",
   "uptimeDays_one": "{{count}} day",
   "uptimeDays_other": "{{count}} days",
@@ -18,11 +17,19 @@
     "factor": "Total factor",
     "alerts": "Active alerts",
     "red": "Red findings",
-    "orange": "Orange findings"
+    "orange": "Orange findings",
+    "file": "File",
+    "reason": "Reason"
   },
   "level": {
     "ok": "OK",
     "orange": "Warning",
     "red": "Critical"
+  },
+  "tile": {
+    "status": "Overall status",
+    "red": "Critical findings",
+    "orange": "Warning findings",
+    "period": "Period"
   }
 }

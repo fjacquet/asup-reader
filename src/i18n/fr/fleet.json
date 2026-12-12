@@ -1,6 +1,5 @@
 {
   "titleSlide": "Analyse ASUP",
-  "subtitle": "{{customer}} - {{date}}",
   "systems": "{{count}} système(s)",
   "uptimeDays_one": "{{count}} jour",
   "uptimeDays_other": "{{count}} jours",
@@ -18,11 +17,19 @@
     "factor": "Facteur total",
     "alerts": "Alertes actives",
     "red": "Constats rouges",
-    "orange": "Constats orange"
+    "orange": "Constats orange",
+    "file": "Fichier",
+    "reason": "Raison"
   },
   "level": {
     "ok": "OK",
     "orange": "Alerte",
     "red": "Critique"
+  },
+  "tile": {
+    "status": "Statut global",
+    "red": "Constats critiques",
+    "orange": "Avertissements",
+    "period": "Période"
   }
 }

@@ -65,6 +65,8 @@ function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): 
         holeSize: 55,
         chartColors: c.slices.map((s) => TONE_COLOR[s.tone]),
         showPercent: !!c.percent,
+        showValue: !c.percent,
+        dataLabelColor: THEME.darkText,
         dataLabelFontSize: 11,
       },
     )

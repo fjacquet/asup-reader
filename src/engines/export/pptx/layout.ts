@@ -1,23 +1,11 @@
-import { messageTitle } from '@engines/views/helpers'
 import type PptxGenJS from 'pptxgenjs'
-import type { FindingLevel } from '@/types/facts'
-import { addTitledSlide } from './primitives'
-import { FONT, LEVEL_COLOR, THEME } from './theme'
+import { FONT, THEME } from './theme'
 
 export const LAYOUT_B = {
   chart: { x: 0.5, y: 1.3, w: 6.7, h: 5.2 },
   table: { x: 7.4, y: 1.3, w: 5.43 },
   footnoteY: 6.85,
 } as const
-
-export function addMessageSlide(
-  pptx: PptxGenJS,
-  host: string,
-  message: string | undefined,
-  topic: string,
-): PptxGenJS.Slide {
-  return addTitledSlide(pptx, messageTitle(host, message ?? topic))
-}
 
 export function addStatusTile(
   slide: PptxGenJS.Slide,
@@ -100,6 +88,3 @@ export function addFootnote(slide: PptxGenJS.Slide, text: string): void {
     color: THEME.grey,
   })
 }
-
-export const levelColor = (level: FindingLevel | 'ok' | undefined): string =>
-  level === undefined ? THEME.grey : LEVEL_COLOR[level]

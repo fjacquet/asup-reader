@@ -1,60 +1,20 @@
 import { makeFmt } from '@engines/export/format'
-import { capacityNowView, capacityTrendView, diskPerfView, perfView } from '@engines/views/capacity'
-import {
-  attentionView,
-  errorsView,
-  hardwareView,
-  replicationView,
-  securityView,
-} from '@engines/views/health'
-import { DETAIL_KEYS, type DetailKey } from '@engines/views/keys'
-import type { ViewBuilder } from '@engines/views/types'
-import { cyberView, identityView, mtreeView, valueView } from '@engines/views/value'
+import { buildViews, slideOf } from '@engines/views/build'
 import PptxGenJS from 'pptxgenjs'
-import type { DeckInput, SlideCtx, SystemDeckData, Translate } from '@/types/deck'
+import type { DeckInput, Translate } from '@/types/deck'
 import { renderView } from './render'
 import { addAnnexSlides } from './slides/annex'
-import { addFleetAttention, addFleetOverview, addTitleSlide } from './slides/fleet'
-import { addSummarySlide } from './slides/summary'
-
-type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx, i: number) => void
-
-// Interim: tile links are wired in T5 (buildViews).
-const via =
-  (build: ViewBuilder): Add =>
-  (pptx, sys, ctx, i) =>
-    renderView(pptx, build(sys, ctx, i), () => undefined, ctx.t)
-
-const ADDERS: Record<DetailKey, Add> = {
-  identity: via(identityView),
-  value: via(valueView),
-  mtree: via(mtreeView),
-  cyber: via(cyberView),
-  capacityNow: via(capacityNowView),
-  capacityTrend: via(capacityTrendView),
-  perf: via(perfView),
-  diskPerf: via(diskPerfView),
-  replication: via(replicationView),
-  errors: via(errorsView),
-  hardware: via(hardwareView),
-  security: via(securityView),
-  attention: via(attentionView),
-}
 
 export async function buildDeck(input: DeckInput, t: Translate): Promise<ArrayBuffer> {
   const pptx = new PptxGenJS()
   pptx.layout = 'LAYOUT_WIDE'
   pptx.title = input.customer
-  const ctx = { t, fmt: makeFmt(input.lang, t), lang: input.lang, now: input.now }
-
-  addTitleSlide(pptx, input, ctx)
-  addFleetOverview(pptx, input, ctx)
-  addFleetAttention(pptx, input, ctx)
-  for (const [i, sys] of input.systems.entries()) {
-    addSummarySlide(pptx, sys, ctx)
-    for (const k of DETAIL_KEYS) ADDERS[k](pptx, sys, ctx, i)
-  }
+  const views = buildViews(input, t)
+  const at = slideOf(views)
+  for (const v of views) renderView(pptx, v, at, t)
+  // Interim until T6 moves the annex into buildViews.
   if (input.annex) {
+    const ctx = { t, fmt: makeFmt(input.lang, t), lang: input.lang, now: input.now }
     for (const [i, sys] of input.systems.entries()) addAnnexSlides(pptx, sys, ctx, i)
   }
   return (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer

@@ -15,6 +15,3 @@ export const DETAIL_KEYS = [
 ] as const
 
 export type DetailKey = (typeof DETAIL_KEYS)[number]
-
-/** Slide offset of a detail slide from its system's summary slide. */
-export const detailOffset = (k: DetailKey): number => 1 + DETAIL_KEYS.indexOf(k)
