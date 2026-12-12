@@ -17,6 +17,7 @@ dashboard, export the deck and the workbook.
 - A dashboard per system: summary, capacity, compression, availability, replication, alerts,
   and an annex with the detail tables. Sections fold and unfold, with expand/collapse all.
 - A customer deck (PPTX) and an Excel workbook built from the same view model, in French or English.
+- Reads fifer Trending `.xlsx` exports: scores, concerns, CVEs.
 - Findings with a severity level. Unknown data is never shown as fact or as green.
 
 ## How it works

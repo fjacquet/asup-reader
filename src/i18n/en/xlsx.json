@@ -83,5 +83,13 @@
   "uptime": "Uptime",
   "totalFactor": "Total reduction factor",
   "file": "File",
-  "reason": "Reason"
+  "reason": "Reason",
+  "deduction": "Deduction",
+  "concern": "Concern",
+  "details": "Details",
+  "cve": "CVE",
+  "cvss": "CVSS",
+  "published": "Published",
+  "summary": "Summary",
+  "url": "URL"
 }

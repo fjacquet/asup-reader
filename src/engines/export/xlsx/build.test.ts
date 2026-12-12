@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
 import { minimalSystem, richSystem } from '@/test/deck'
+import { fiferSystem } from '@/test/fifer'
 import type { Subsection } from '@/types/asup'
 import type { DeckInput } from '@/types/deck'
 import { freeLines, planAnnex } from '../annex'
@@ -52,6 +53,18 @@ describe('buildWorkbook', () => {
   const rich = richSystem()
   const read = (sys: DeckInput['systems'], lang: 'en' | 'fr' = 'en') =>
     XLSX.read(buildWorkbook(input(sys), createT(lang)), { type: 'array' })
+
+  it('adds Concerns and CVEs tabs only with a fifer system', () => {
+    const f = fiferSystem()
+    const wb = read([f])
+    for (const n of ['Concerns', 'CVEs']) {
+      const rows = aoa(wb, n)
+      expect(rows.length).toBe(4)
+      expect(rows[1]?.[0]).toBe(f.history.latest.identity.hostname)
+    }
+    expect(read([rich]).SheetNames).not.toContain('Concerns')
+    expect(read([rich]).SheetNames).not.toContain('CVEs')
+  })
 
   it('returns a real Uint8Array', () => {
     expect(buildWorkbook(input([rich]), createT('en'))).toBeInstanceOf(Uint8Array)

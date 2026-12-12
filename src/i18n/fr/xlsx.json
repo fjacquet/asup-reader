@@ -83,5 +83,13 @@
   "uptime": "Disponibilité",
   "totalFactor": "Facteur de réduction total",
   "file": "Fichier",
-  "reason": "Motif"
+  "reason": "Motif",
+  "deduction": "Déduction",
+  "concern": "Point d’attention",
+  "details": "Détails",
+  "cve": "CVE",
+  "cvss": "CVSS",
+  "published": "Publié le",
+  "summary": "Résumé",
+  "url": "URL"
 }
