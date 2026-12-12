@@ -1,7 +1,8 @@
+import { statusWord, worstLevel } from '@engines/views/helpers'
 import type PptxGenJS from 'pptxgenjs'
 import type { DeckInput, SlideCtx } from '@/types/deck'
-import { addStatusTile, levelColor, statusWord } from '../layout'
-import { addTable, addTitledSlide, TABLE_MAX_ROWS, worstLevel } from '../primitives'
+import { addStatusTile, levelColor } from '../layout'
+import { addTable, addTitledSlide, TABLE_MAX_ROWS } from '../primitives'
 import { FONT, SLIDE_H, SLIDE_W, THEME } from '../theme'
 
 // The overview column is narrow; the full uptime is on the identity slide.

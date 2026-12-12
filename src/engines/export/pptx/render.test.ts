@@ -1,0 +1,144 @@
+import { ANNEX, SLIDE_BODY } from '@engines/export/annex'
+import { emptyView } from '@engines/views/helpers'
+import type { Chart, Tile, View } from '@engines/views/types'
+import { strFromU8, unzipSync } from 'fflate'
+import PptxGenJS from 'pptxgenjs'
+import { describe, expect, it } from 'vitest'
+import { createT } from '@/i18n'
+import { slideXml } from '../../../test/deck'
+import { renderView } from './render'
+import { FONT, TONE_COLOR } from './theme'
+
+const t = createT('en')
+const EMU = 914400
+
+async function render(view: View, slideOf: (id: string) => number | undefined = () => undefined) {
+  const pptx = new PptxGenJS()
+  pptx.layout = 'LAYOUT_WIDE'
+  renderView(pptx, view, slideOf, t)
+  const buf = (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer
+  const files = unzipSync(new Uint8Array(buf))
+  const charts = Object.keys(files)
+    .filter((k) => /^ppt\/charts\/chart\d+\.xml$/.test(k))
+    .map((k) => strFromU8(files[k] ?? new Uint8Array()))
+  return { xml: slideXml(buf).join(''), charts }
+}
+
+const view = (o: Partial<View>): View => ({ ...emptyView('v', 'summary', 'Title'), ...o })
+const tile = (value: string, link?: string): Tile => ({
+  label: `L${value}`,
+  value,
+  tone: 'ok',
+  link,
+})
+const bar: Chart = {
+  kind: 'bar',
+  horizontal: false,
+  categories: ['a', 'b'],
+  series: [{ name: 's', values: [1, 2], tone: 'accent' }],
+}
+const offY = (block: string) => Number(/<a:off x="\d+" y="(\d+)"/.exec(block)?.[1])
+const blocks = (xml: string, tag: string) => xml.split(tag).slice(1)
+
+describe('renderView', () => {
+  it('renders title, tiles, chart and table in layout B', async () => {
+    const r = await render(
+      view({
+        title: 'Host — 58.0% used',
+        tiles: [tile('T-1'), tile('T-2'), tile('T-3')],
+        charts: [bar],
+        tables: [{ headers: ['HDR-A', 'HDR-B'], rows: [['1', '2']] }],
+      }),
+    )
+    for (const s of ['Host — 58.0% used', 'T-1', 'T-2', 'T-3', 'HDR-A']) expect(r.xml).toContain(s)
+    expect(r.xml.match(/<c:chart /g)).toHaveLength(1)
+  })
+
+  it('full-width table when there is no chart', async () => {
+    const r = await render(view({ tables: [{ headers: ['A'], rows: [['1']] }] }))
+    const frame = blocks(r.xml, '<p:graphicFrame>').find((b) => b.includes('a:tbl')) ?? ''
+    expect(Number(/<a:ext cx="(\d+)"/.exec(frame)?.[1])).toBeGreaterThan(10 * EMU)
+  })
+
+  it('wraps 6 tiles into 2 rows below the subtitle', async () => {
+    const tiles = ['1', '2', '3', '4', '5', '6'].map((v) => tile(v, 'x'))
+    const r = await render(view({ subtitle: 'Sub', tiles }), () => 2)
+    const ys = blocks(r.xml, '<p:sp>')
+      .filter((b) => b.includes('hlinksldjump'))
+      .map(offY)
+    expect(ys).toHaveLength(6)
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(1.5 * EMU)
+    expect(new Set(ys).size).toBe(2)
+  })
+
+  it('facts render as a 2-column table without header', async () => {
+    const r = await render(view({ facts: [{ label: 'TLS', value: 'TLSv1.2' }] }))
+    expect(r.xml).toContain('a:tbl')
+    expect(r.xml).toContain('TLSv1.2')
+    expect(r.xml.indexOf('TLS<')).toBeLessThan(r.xml.indexOf('TLSv1.2'))
+    const tbl = r.xml.slice(r.xml.indexOf('<a:tbl>'))
+    expect(tbl).not.toContain(`val="1E2761"`)
+  })
+
+  it('tile value is not a hyperlink', async () => {
+    const r = await render(view({ tiles: [tile('V-9', 'x')] }), () => 5)
+    expect(r.xml.match(/hlinksldjump/g)).toHaveLength(1)
+    expect(r.xml).not.toMatch(/<a:rPr[^>]*>(?:(?!<\/a:rPr>)[\s\S])*hlinkClick/)
+  })
+
+  it('truncation note sits under the last shown row', async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => [`row-${i}-x`])
+    const r = await render(view({ tables: [{ headers: ['A'], rows, sheet: 'S1' }] }))
+    const shown = (r.xml.match(/<a:t>row-/g) ?? []).length
+    expect(shown).toBeGreaterThan(0)
+    expect(shown).toBeLessThan(40)
+    expect(r.xml).toContain(t('common.truncated', { shown, total: 40, sheet: 'S1' }))
+    const frame = blocks(r.xml, '<p:graphicFrame>').find((b) => b.includes('a:tbl')) ?? ''
+    const note = blocks(r.xml, '<p:sp>').find((b) => b.includes('Truncated')) ?? ''
+    expect(offY(note)).toBeGreaterThanOrEqual(offY(frame) + (shown + 1) * SLIDE_BODY.rowH * EMU - 1)
+  })
+
+  it('clips long cells at ANNEX.cellMax', async () => {
+    const r = await render(view({ tables: [{ headers: ['A'], rows: [['x'.repeat(200)]] }] }))
+    expect(r.xml).toContain(`${'x'.repeat(ANNEX.cellMax - 1)}…`)
+    expect(r.xml).not.toContain('x'.repeat(ANNEX.cellMax + 1))
+  })
+
+  it('renders annex text as proportional font', async () => {
+    const r = await render(view({ text: ['para-1'] }))
+    expect(r.xml).toContain('para-1')
+    expect(r.xml).toContain(`typeface="${FONT}"`)
+    expect(r.xml).not.toMatch(/Courier|Consolas/)
+  })
+
+  it('horizontal bar lists the first category on top', async () => {
+    const chart: Chart = { ...bar, kind: 'bar', horizontal: true, categories: ['a', 'b', 'c'] }
+    chart.series = [{ name: 's', values: [1, 2, 3], tone: 'accent' }]
+    const r = await render(view({ charts: [chart] }))
+    const cat = /<c:cat>([\s\S]*?)<\/c:cat>/.exec(r.charts[0] ?? '')?.[1] ?? ''
+    expect([...cat.matchAll(/<c:v>([^<]*)<\/c:v>/g)].map((m) => m[1])).toEqual(['c', 'b', 'a'])
+  })
+
+  it('per-point tones color each bar', async () => {
+    const chart: Chart = {
+      ...bar,
+      series: [{ name: 's', values: [1, 2], tone: 'accent', tones: ['accent', 'orange'] }],
+    }
+    const r = await render(view({ charts: [chart] }))
+    expect(r.charts[0]).toContain(TONE_COLOR.accent)
+    expect(r.charts[0]).toContain(TONE_COLOR.orange)
+  })
+
+  it('dashed series render as a second dashed line group', async () => {
+    const chart: Chart = {
+      kind: 'line',
+      categories: ['a', 'b'],
+      series: [
+        { name: 'used', values: [1, 2], tone: 'accent' },
+        { name: 'limit', values: [5, 5], tone: 'red', dashed: true },
+      ],
+    }
+    const r = await render(view({ charts: [chart] }))
+    expect(r.charts[0]?.match(/prstDash val="dash"/g)).toHaveLength(1)
+  })
+})

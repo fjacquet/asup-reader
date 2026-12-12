@@ -1,8 +1,7 @@
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
-import type { Finding } from '@/types/facts'
 import { slideXml } from '../../../test/deck'
-import { addTable, addTitledSlide, worstLevel } from './primitives'
+import { addTable, addTitledSlide } from './primitives'
 import { ZEBRA } from './theme'
 
 async function render(nRows: number): Promise<string> {
@@ -61,22 +60,5 @@ describe('addTable layout options', () => {
   it('zebra-fills odd body rows unless disabled', async () => {
     expect(await xmlOf()).toContain(`srgbClr val="${ZEBRA}"`)
     expect(await xmlOf(false)).not.toContain(`srgbClr val="${ZEBRA}"`)
-  })
-})
-
-describe('worstLevel', () => {
-  const f = (level: Finding['level']): Finding => ({
-    ruleId: 'r',
-    category: 'security',
-    focus: 'f',
-    level,
-    subject: 's',
-    value: 'v',
-    source: 'x',
-  })
-  it('ranks findings', () => {
-    expect(worstLevel([])).toBe('ok')
-    expect(worstLevel([f('orange')])).toBe('orange')
-    expect(worstLevel([f('orange'), f('red')])).toBe('red')
   })
 })

@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { slideXml } from '../../../test/deck'
-import { addBadge, addMessageSlide, addStatusTile, levelColor, messageTitle } from './layout'
+import { addBadge, addMessageSlide, addStatusTile, levelColor } from './layout'
 import { THEME } from './theme'
 
 type Build = (pptx: PptxGenJS) => void
@@ -13,14 +13,6 @@ async function render(build: Build): Promise<{ xml: string; rels: string }> {
   const rels = unzipSync(new Uint8Array(buf))['ppt/slides/_rels/slide1.xml.rels']
   return { xml: slideXml(buf).join(''), rels: strFromU8(rels ?? new Uint8Array()) }
 }
-
-describe('messageTitle', () => {
-  it('clips to 90 chars with an ellipsis', () => {
-    const s = messageTitle('h', 'x'.repeat(200))
-    expect(s.length).toBeLessThanOrEqual(90)
-    expect(s.endsWith('…')).toBe(true)
-  })
-})
 
 describe('addMessageSlide', () => {
   it('falls back to the topic, else uses the message', async () => {

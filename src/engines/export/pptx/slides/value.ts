@@ -1,7 +1,8 @@
+import { statusWord } from '@engines/views/helpers'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { CompWindow } from '@/types/facts'
-import { addFootnote, addMessageSlide, addStatusTile, LAYOUT_B, statusWord } from '../layout'
+import { addFootnote, addMessageSlide, addStatusTile, LAYOUT_B } from '../layout'
 import { addTable, TABLE_MAX_ROWS } from '../primitives'
 import { FONT, THEME } from '../theme'
 

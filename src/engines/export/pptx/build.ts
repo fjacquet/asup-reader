@@ -1,7 +1,7 @@
 import { makeFmt } from '@engines/export/format'
+import { DETAIL_KEYS, type DetailKey } from '@engines/views/keys'
 import PptxGenJS from 'pptxgenjs'
 import type { DeckInput, SlideCtx, SystemDeckData, Translate } from '@/types/deck'
-import { DETAIL_KEYS, type DetailKey } from './detail'
 import { addAnnexSlides } from './slides/annex'
 import {
   addCapacityNowSlide,
@@ -20,7 +20,7 @@ import {
 import { addSummarySlide } from './slides/summary'
 import { addCyberSlide, addIdentitySlide, addMtreeSlide, addValueSlide } from './slides/value'
 
-type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx) => void
+type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx, i: number) => void
 
 const ADDERS: Record<DetailKey, Add> = {
   identity: addIdentitySlide,
@@ -47,9 +47,9 @@ export async function buildDeck(input: DeckInput, t: Translate): Promise<ArrayBu
   addTitleSlide(pptx, input, ctx)
   addFleetOverview(pptx, input, ctx)
   addFleetAttention(pptx, input, ctx)
-  for (const sys of input.systems) {
+  for (const [i, sys] of input.systems.entries()) {
     addSummarySlide(pptx, sys, ctx)
-    for (const k of DETAIL_KEYS) ADDERS[k](pptx, sys, ctx)
+    for (const k of DETAIL_KEYS) ADDERS[k](pptx, sys, ctx, i)
   }
   if (input.annex) {
     for (const [i, sys] of input.systems.entries()) addAnnexSlides(pptx, sys, ctx, i)

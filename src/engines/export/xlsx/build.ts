@@ -1,8 +1,7 @@
+import { statusWord, worstLevel } from '@engines/views/helpers'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { type AnnexEntry, freeLines, planAnnex } from '../annex'
-import { statusWord } from '../pptx/layout'
-import { worstLevel } from '../pptx/primitives'
 
 type Cell = string | number | boolean | undefined
 type Rows = Cell[][]

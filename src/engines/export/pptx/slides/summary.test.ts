@@ -1,7 +1,7 @@
+import { worstLevel } from '@engines/views/helpers'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { minimalSystem, richSystem, slideXml, testCtx } from '../../../../test/deck'
-import { worstLevel } from '../primitives'
 import { addSummarySlide } from './summary'
 
 async function render(sys: ReturnType<typeof richSystem>, lang: 'en' | 'fr' = 'en') {

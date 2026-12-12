@@ -1,3 +1,4 @@
+import type { Tone } from '@engines/views/types'
 import type { FindingLevel } from '@/types/facts'
 
 /** Palette as pptxgenjs expects it: 6-char hex without `#`. Same as vsizer. */
@@ -28,4 +29,12 @@ export const LEVEL_COLOR: Record<FindingLevel | 'ok', string> = {
   ok: THEME.green,
   orange: THEME.orange,
   red: THEME.red,
+}
+
+export const TONE_COLOR: Record<Tone, string> = {
+  ...LEVEL_COLOR,
+  unknown: THEME.grey,
+  primary: THEME.navy,
+  accent: THEME.teal,
+  muted: THEME.ice,
 }

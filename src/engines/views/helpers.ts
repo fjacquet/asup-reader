@@ -1,0 +1,67 @@
+import type { Translate } from '@/types/deck'
+import type { Finding, FindingLevel } from '@/types/facts'
+import type { Level, Tone, View, ViewKind, ViewTable } from './types'
+
+const TITLE_MAX = 90
+
+export function worstLevel(findings: Finding[]): Level {
+  if (findings.some((f) => f.level === 'red')) return 'red'
+  return findings.some((f) => f.level === 'orange') ? 'orange' : 'ok'
+}
+
+/** Worst level of findings whose ruleId matches; unknown (grey) when there is no underlying data. */
+export const levelOf = (findings: Finding[], rule: RegExp, known: boolean): Tone =>
+  known ? worstLevel(findings.filter((f) => rule.test(f.ruleId))) : 'unknown'
+
+/** Level of the worst finding of `ruleIds` naming `subject`; undefined when there is none. */
+export function subjectTone(
+  findings: Finding[],
+  ruleIds: string[],
+  subject: string,
+): Tone | undefined {
+  const level = worstLevel(
+    findings.filter((f) => ruleIds.includes(f.ruleId) && f.subject === subject),
+  )
+  return level === 'ok' ? undefined : level
+}
+
+export const countLevel = (findings: Finding[], level: FindingLevel): number =>
+  findings.filter((f) => f.level === level).length
+
+export const messageTitle = (host: string, message: string): string => {
+  const s = `${host} — ${message}`
+  return s.length > TITLE_MAX ? `${s.slice(0, TITLE_MAX - 1)}…` : s
+}
+
+export const statusWord = (t: Translate, level: Level): string => t(`deck.status.${level}`)
+
+export function uptimeDays(t: Translate, uptime: string | undefined): string {
+  const n = /\bup\s+(\d+)\s+days?\b/.exec(uptime ?? '')?.[1]
+  return n ? t('fleet.uptimeDays', { count: Number(n) }) : t('common.notAvailable')
+}
+
+export const na = (t: Translate, v: string | number | undefined): string =>
+  v === undefined || v === '' ? t('common.notAvailable') : String(v)
+
+export const yn = (t: Translate, v: boolean | undefined): string =>
+  v === undefined ? t('common.notAvailable') : t(v ? 'common.yes' : 'common.no')
+
+/** Removes columns whose every cell is empty or `na`; a table without rows keeps its columns. */
+export function dropEmptyColumns(table: ViewTable, na: string): ViewTable {
+  if (table.rows.length === 0) return table
+  const keep = table.headers.map((_, j) => table.rows.some((r) => !['', na].includes(r[j] ?? '')))
+  const pick = <T>(xs: T[]): T[] => xs.filter((_, j) => keep[j])
+  return { ...table, headers: pick(table.headers), rows: table.rows.map(pick) }
+}
+
+export const emptyView = (id: string, kind: ViewKind, title: string): View => ({
+  id,
+  kind,
+  title,
+  tiles: [],
+  charts: [],
+  tables: [],
+  facts: [],
+  text: [],
+  notes: [],
+})

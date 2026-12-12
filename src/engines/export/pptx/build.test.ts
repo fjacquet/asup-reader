@@ -1,4 +1,5 @@
 import { makeFmt } from '@engines/export/format'
+import { detailOffset } from '@engines/views/keys'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
@@ -7,7 +8,6 @@ import type { DeckInput, Lang } from '@/types/deck'
 import { minimalSystem, richSystem, slideRels, slideXml, testCtx } from '../../../test/deck'
 import { buildWorkbook } from '../xlsx/build'
 import { buildDeck } from './build'
-import { detailOffset } from './detail'
 import { addAnnexSlides } from './slides/annex'
 
 const input = (systems: DeckInput['systems'], annex: boolean, lang: Lang = 'en'): DeckInput => ({

@@ -1,10 +1,11 @@
 import { RULES } from '@engines/findings/rules'
+import { subjectTone } from '@engines/views/helpers'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding, FindingCategory } from '@/types/facts'
 import { addMessageSlide, LAYOUT_B } from '../layout'
-import { addTable, TABLE_MAX_ROWS, worstLevel } from '../primitives'
-import { FONT, LEVEL_COLOR, SLIDE_H, SLIDE_W, THEME } from '../theme'
+import { addTable, TABLE_MAX_ROWS } from '../primitives'
+import { FONT, LEVEL_COLOR, SLIDE_H, SLIDE_W, THEME, TONE_COLOR } from '../theme'
 
 const hostOf = (sys: SystemDeckData) => sys.history.latest.identity.hostname
 const note = (ctx: SlideCtx, sheet: string) => (shown: number, total: number) =>
@@ -31,10 +32,8 @@ function lines(slide: PptxGenJS.Slide, text: string[], y: number, h: number, siz
 
 /** Colour of the worst finding of `ruleIds` naming `subject`, if any. */
 function colorOf(sys: SystemDeckData, ruleIds: string[], subject: string): string | undefined {
-  const level = worstLevel(
-    sys.analysis.findings.filter((x) => ruleIds.includes(x.ruleId) && x.subject === subject),
-  )
-  return level === 'ok' ? undefined : LEVEL_COLOR[level]
+  const level = subjectTone(sys.analysis.findings, ruleIds, subject)
+  return level === undefined ? undefined : TONE_COLOR[level]
 }
 
 export function addReplicationSlide(pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx): void {

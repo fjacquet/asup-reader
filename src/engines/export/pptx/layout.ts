@@ -1,5 +1,5 @@
+import { messageTitle } from '@engines/views/helpers'
 import type PptxGenJS from 'pptxgenjs'
-import type { Translate } from '@/types/deck'
 import type { FindingLevel } from '@/types/facts'
 import { addTitledSlide } from './primitives'
 import { FONT, LEVEL_COLOR, THEME } from './theme'
@@ -9,13 +9,6 @@ export const LAYOUT_B = {
   table: { x: 7.4, y: 1.3, w: 5.43 },
   footnoteY: 6.85,
 } as const
-
-const TITLE_MAX = 90
-
-export const messageTitle = (host: string, message: string): string => {
-  const s = `${host} — ${message}`
-  return s.length > TITLE_MAX ? `${s.slice(0, TITLE_MAX - 1)}…` : s
-}
 
 export function addMessageSlide(
   pptx: PptxGenJS,
@@ -60,7 +53,6 @@ export function addStatusTile(
     bold: true,
     color: o.color,
     valign: 'middle',
-    hyperlink,
   })
   slide.addText(o.label, {
     x: o.x + 0.25,
@@ -108,9 +100,6 @@ export function addFootnote(slide: PptxGenJS.Slide, text: string): void {
     color: THEME.grey,
   })
 }
-
-export const statusWord = (t: Translate, level: FindingLevel | 'ok'): string =>
-  t(`deck.status.${level}`)
 
 export const levelColor = (level: FindingLevel | 'ok' | undefined): string =>
   level === undefined ? THEME.grey : LEVEL_COLOR[level]

@@ -1,5 +1,8 @@
 {
-  "level": { "red": "Critical", "orange": "Warning" },
+  "level": {
+    "red": "Critical",
+    "orange": "Warning"
+  },
   "replication": {
     "title": "Replication",
     "col": {
@@ -9,6 +12,10 @@
       "enabled": "Enabled",
       "state": "State",
       "error": "Error"
+    },
+    "tile": {
+      "healthy": "Healthy contexts",
+      "total": "Contexts"
     }
   },
   "errors": {
@@ -21,7 +28,18 @@
       "message": "Message"
     },
     "history": "Alerts in history: {{count}}",
-    "stability": "Reboots: {{reboots}} | Crashes: {{lifetime}} lifetime, {{sinceBoot}} since boot | Kernel error lines: {{kernel}} | PCI error lines: {{pci}}"
+    "stability": "Reboots: {{reboots}} | Crashes: {{lifetime}} lifetime, {{sinceBoot}} since boot | Kernel error lines: {{kernel}} | PCI error lines: {{pci}}",
+    "tile": {
+      "active": "Active alerts",
+      "history": "Alerts in history",
+      "reboots": "Reboots",
+      "crashes": "Crashes since boot"
+    },
+    "fact": {
+      "crashesLifetime": "Crashes (lifetime)",
+      "kernel": "Kernel error lines",
+      "pci": "PCI error lines"
+    }
   },
   "hardware": {
     "title": "Hardware",
@@ -39,15 +57,32 @@
     "up": "Up",
     "down": "Down",
     "disks": "Disks: {{inUse}} in use, {{spare}} spare, {{failed}} failed, {{total}} total",
-    "nvram": "NVRAM: {{errors}} | Batteries: {{batteries}}"
+    "nvram": "NVRAM: {{errors}} | Batteries: {{batteries}}",
+    "fact": {
+      "total": "Disks total",
+      "failed": "Failed disks",
+      "nvram": "NVRAM errors",
+      "batteries": "Batteries"
+    }
   },
   "security": {
     "title": "Security",
-    "col": { "kind": "Kind", "subject": "Subject", "validUntil": "Valid until" },
+    "col": {
+      "kind": "Kind",
+      "subject": "Subject",
+      "validUntil": "Valid until"
+    },
     "ntp": "NTP enabled: {{enabled}} (last sync: {{server}})",
     "tls": "TLS version: {{tls}}",
     "mfa": "MFA enforced: {{mfa}}",
-    "services": "Enabled services: {{services}}"
+    "services": "Enabled services: {{services}}",
+    "fact": {
+      "ntp": "NTP enabled",
+      "ntpServer": "Last NTP sync",
+      "tls": "TLS version",
+      "mfa": "MFA enforced",
+      "services": "Enabled services"
+    }
   },
   "attention": {
     "title": "Points of attention",

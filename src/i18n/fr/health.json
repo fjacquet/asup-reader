@@ -1,5 +1,8 @@
 {
-  "level": { "red": "Critique", "orange": "Attention" },
+  "level": {
+    "red": "Critique",
+    "orange": "Attention"
+  },
   "replication": {
     "title": "Réplication",
     "col": {
@@ -9,6 +12,10 @@
       "enabled": "Activé",
       "state": "État",
       "error": "Erreur"
+    },
+    "tile": {
+      "healthy": "Contextes sains",
+      "total": "Contextes"
     }
   },
   "errors": {
@@ -21,7 +28,18 @@
       "message": "Message"
     },
     "history": "Alertes dans l'historique : {{count}}",
-    "stability": "Redémarrages : {{reboots}} | Crashs : {{lifetime}} au total, {{sinceBoot}} depuis le démarrage | Lignes d'erreur noyau : {{kernel}} | Lignes d'erreur PCI : {{pci}}"
+    "stability": "Redémarrages : {{reboots}} | Crashs : {{lifetime}} au total, {{sinceBoot}} depuis le démarrage | Lignes d'erreur noyau : {{kernel}} | Lignes d'erreur PCI : {{pci}}",
+    "tile": {
+      "active": "Alertes actives",
+      "history": "Alertes dans l'historique",
+      "reboots": "Redémarrages",
+      "crashes": "Plantages depuis le démarrage"
+    },
+    "fact": {
+      "crashesLifetime": "Plantages (total)",
+      "kernel": "Lignes d'erreur noyau",
+      "pci": "Lignes d'erreur PCI"
+    }
   },
   "hardware": {
     "title": "Matériel",
@@ -39,15 +57,32 @@
     "up": "Actif",
     "down": "Inactif",
     "disks": "Disques : {{inUse}} utilisés, {{spare}} de rechange, {{failed}} en échec, {{total}} au total",
-    "nvram": "NVRAM : {{errors}} | Batteries : {{batteries}}"
+    "nvram": "NVRAM : {{errors}} | Batteries : {{batteries}}",
+    "fact": {
+      "total": "Disques au total",
+      "failed": "Disques en panne",
+      "nvram": "Erreurs NVRAM",
+      "batteries": "Batteries"
+    }
   },
   "security": {
     "title": "Sécurité",
-    "col": { "kind": "Type", "subject": "Sujet", "validUntil": "Valide jusqu'au" },
+    "col": {
+      "kind": "Type",
+      "subject": "Sujet",
+      "validUntil": "Valide jusqu'au"
+    },
     "ntp": "NTP activé : {{enabled}} (dernière synchro : {{server}})",
     "tls": "Version TLS : {{tls}}",
     "mfa": "MFA imposée : {{mfa}}",
-    "services": "Services activés : {{services}}"
+    "services": "Services activés : {{services}}",
+    "fact": {
+      "ntp": "NTP activé",
+      "ntpServer": "Dernière synchro NTP",
+      "tls": "Version TLS",
+      "mfa": "MFA imposée",
+      "services": "Services activés"
+    }
   },
   "attention": {
     "title": "Points d'attention",

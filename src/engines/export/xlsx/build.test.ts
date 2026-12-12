@@ -1,4 +1,5 @@
 import { splitSubsections } from '@engines/parser/splitSections'
+import { statusWord, worstLevel } from '@engines/views/helpers'
 import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
@@ -6,8 +7,6 @@ import { minimalSystem, richSystem } from '@/test/deck'
 import type { Subsection } from '@/types/asup'
 import type { DeckInput } from '@/types/deck'
 import { freeLines, planAnnex } from '../annex'
-import { statusWord } from '../pptx/layout'
-import { worstLevel } from '../pptx/primitives'
 import { buildWorkbook } from './build'
 
 const TABS = [

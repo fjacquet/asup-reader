@@ -1,9 +1,10 @@
+import { statusWord, worstLevel } from '@engines/views/helpers'
+import { type DetailKey, detailOffset } from '@engines/views/keys'
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding, FindingLevel } from '@/types/facts'
-import { type DetailKey, detailOffset } from '../detail'
-import { addStatusTile, levelColor, statusWord } from '../layout'
-import { addTitledSlide, worstLevel } from '../primitives'
+import { addStatusTile, levelColor } from '../layout'
+import { addTitledSlide } from '../primitives'
 import { FONT, LEVEL_COLOR, THEME } from '../theme'
 
 const TOP_FINDINGS = 3

@@ -31,7 +31,7 @@
   "title": {
     "identity": "{{model}}, DD OS {{ddos}}",
     "value": "{{factor}}",
-    "mtree": "{{count}} MTrees, {{flagged}}",
+    "mtree": "{{count}} MTrees",
     "cyber": "{{locked}} / {{total}} locked",
     "capacityNow": "{{pct}} used",
     "trendFull": "estimated full {{date}}",
@@ -42,7 +42,8 @@
     "errors": "{{count}} error(s)",
     "hardware": "{{failed}} failed disk(s) / {{total}}",
     "security": "{{count}} item(s) to address",
-    "attention": "{{red}} red, {{orange}} orange"
+    "attention": "{{red}} red, {{orange}} orange",
+    "mtreeFlagged": "{{count}} MTrees, {{flagged}} flagged"
   },
   "chart": {
     "locked": "Locked",
