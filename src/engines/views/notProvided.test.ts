@@ -1,10 +1,13 @@
+import { analyzeFifer } from '@engines/analyzeFifer'
+import { parseFifer } from '@engines/parser/fifer'
 import { describe, expect, it } from 'vitest'
 import { createT } from '@/i18n'
 import type { DeckInput } from '@/types/deck'
-import { richSystem } from '../../test/deck'
-import { fiferSystem } from '../../test/fifer'
+import { richSystem, testCtx } from '../../test/deck'
+import { fiferBytes, fiferSystem } from '../../test/fifer'
 import { buildViews } from './build'
 import { applyNotProvided } from './notProvided'
+import { summaryView } from './summary'
 
 const t = createT('fr')
 const input = (sys: DeckInput['systems'][number]): DeckInput => ({
@@ -36,10 +39,29 @@ describe('applyNotProvided', () => {
     for (const k of ['perf', 'diskPerf', 'errors', 'hardware'])
       expect(of(k)?.tiles.some((x) => x.tone === 'ok')).toBe(false)
   })
-  it('summary states no ok tile for disks, perf, alerts', () => {
-    const s = of('summary')
-    const bad = s?.tiles.filter((x) => x.tone === 'ok' && /alert|hardware|disk|perf/i.test(x.label))
-    expect(bad).toEqual([])
+  it('summary Alerts tile is unknown and not provided, with or without concerns', () => {
+    const noConcerns = analyzeFifer(
+      parseFifer(
+        'e.xlsx',
+        fiferBytes({
+          Concerns: [['Category', 'Focus Area', 'Severity', 'Deduction', 'Concern', 'Details']],
+        }),
+      ),
+      new Date('2026-12-11T12:00:00'),
+    )
+    for (const sys of [fiferSystem(), noConcerns]) {
+      const tile = summaryView(sys, testCtx('fr'), 0).tiles[2]
+      expect(tile).toMatchObject({
+        link: 's0-attention',
+        tone: 'unknown',
+        value: 'Non fourni par cet export',
+      })
+    }
+  })
+  it('summary Alerts tile is unchanged for ASUP', () => {
+    const tile = summaryView(richSystem(), testCtx('fr'), 0).tiles[2]
+    expect(tile?.link).toBe('s0-attention')
+    expect(tile?.value).not.toBe('Non fourni par cet export')
   })
   it('is identity for an ASUP system', () => {
     const sys = richSystem()

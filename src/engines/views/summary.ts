@@ -13,6 +13,7 @@ export const summaryView: ViewBuilder = (sys: SystemDeckData, { t, fmt }: SlideC
   const id = sys.history.latest.identity
   const worst = worstLevel(findings)
   const unknown = t('deck.status.unknown')
+  const alertsKnown = !sys.fifer?.notProvided.includes('alerts')
 
   const replFailed = findings.filter((f) => f.ruleId === 'replication.state').length
   const withLock = facts.mtrees.filter((m) => m.retentionLockEnabled !== undefined)
@@ -56,11 +57,13 @@ export const summaryView: ViewBuilder = (sys: SystemDeckData, { t, fmt }: SlideC
       tile(
         'alerts',
         'attention',
-        worst,
-        t('deck.summary.value.alerts', {
-          red: countLevel(findings, 'red'),
-          orange: countLevel(findings, 'orange'),
-        }),
+        alertsKnown ? worst : 'unknown',
+        alertsKnown
+          ? t('deck.summary.value.alerts', {
+              red: countLevel(findings, 'red'),
+              orange: countLevel(findings, 'orange'),
+            })
+          : t('fifer.notProvided.value'),
       ),
       tile(
         'hardware',
