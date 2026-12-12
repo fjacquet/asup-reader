@@ -1,23 +1,43 @@
 import type PptxGenJS from 'pptxgenjs'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { CompWindow } from '@/types/facts'
-import { addTable, addTitledSlide, TABLE_MAX_ROWS, worstLevel } from '../primitives'
+import { addFootnote, addMessageSlide, addStatusTile, LAYOUT_B, statusWord } from '../layout'
+import { addTable, TABLE_MAX_ROWS, worstLevel } from '../primitives'
 import { FONT, LEVEL_COLOR, THEME } from '../theme'
 
 type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx) => void
 
-const titled = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx, key: string) =>
-  addTitledSlide(pptx, `${sys.history.latest.identity.hostname} - ${ctx.t(key)}`)
-
 const note = (ctx: SlideCtx, sheet: string) => (shown: number, total: number) =>
   ctx.t('common.truncated', { shown, total, sheet })
+
+const unknown = (slide: PptxGenJS.Slide, text: string) =>
+  slide.addText(text, {
+    x: 0.5,
+    y: 1.5,
+    w: 12.3,
+    h: 0.5,
+    fontFace: FONT,
+    fontSize: 14,
+    color: THEME.grey,
+  })
 
 export const addIdentitySlide: Add = (pptx, sys, ctx) => {
   const { t, fmt } = ctx
   const id = sys.history.latest.identity
   const av = sys.analysis.facts.availability
   const na = t('common.notAvailable')
-  const slide = titled(pptx, sys, ctx, 'value.identity.title')
+  const slide = addMessageSlide(
+    pptx,
+    id.hostname,
+    id.model && id.ddosVersion
+      ? t('deck.title.identity', { model: id.model, ddos: id.ddosVersion })
+      : undefined,
+    t('value.identity.title'),
+  )
+  const tile = (x: number, value: string, label: string) =>
+    addStatusTile(slide, { x, y: 1.3, w: 3.5, h: 1.2, color: THEME.teal, value, label })
+  tile(0.5, fmt.pct(av?.systemPct), t('value.identity.availSystem'))
+  tile(4.2, id.uptime ?? na, t('value.identity.uptime'))
   const rows: [string, string][] = [
     ['hostname', id.hostname],
     ['model', id.model],
@@ -34,27 +54,25 @@ export const addIdentitySlide: Add = (pptx, sys, ctx) => {
     slide,
     [t('value.identity.field'), t('value.identity.value')],
     rows.map(([k, v]) => [t(`value.identity.${k}`), v]),
-    { y: 1.3, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Systems') },
+    { y: 2.8, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Systems'), fontSize: 12 },
   )
 }
 
 export const addValueSlide: Add = (pptx, sys, ctx) => {
   const { t, fmt } = ctx
   const c = sys.analysis.facts.compression
-  const slide = titled(pptx, sys, ctx, 'value.value.title')
+  const slide = addMessageSlide(
+    pptx,
+    sys.history.latest.identity.hostname,
+    c?.totalFactor === undefined
+      ? undefined
+      : t('deck.title.value', { factor: fmt.factor(c.totalFactor) }),
+    t('value.value.title'),
+  )
   const pre = c?.preCompGiB
   const post = c?.postCompGiB
-  if (pre === undefined || post === undefined)
-    slide.addText(t('common.notAvailable'), {
-      x: 0.5,
-      y: 1.5,
-      w: 12.3,
-      h: 0.5,
-      fontFace: FONT,
-      fontSize: 14,
-      color: THEME.grey,
-    })
-  else {
+  if (pre === undefined || post === undefined) unknown(slide, t('common.notAvailable'))
+  else
     slide.addChart(
       pptx.ChartType.bar,
       [
@@ -65,10 +83,7 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
         },
       ],
       {
-        x: 0.5,
-        y: 1.2,
-        w: 12.3,
-        h: 3.0,
+        ...LAYOUT_B.chart,
         barDir: 'col',
         chartColors: [THEME.navy, THEME.teal],
         showValue: true,
@@ -81,7 +96,6 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
         valAxisLabelFormatCode: '#,##0.0',
       },
     )
-  }
   const win = (label: string, w?: CompWindow) => [
     label,
     fmt.factor(w?.totalFactor),
@@ -107,7 +121,7 @@ export const addValueSlide: Add = (pptx, sys, ctx) => {
         na,
       ],
     ],
-    { y: 4.5, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Systems') },
+    { ...LAYOUT_B.table, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'Systems') },
   )
 }
 
@@ -121,17 +135,20 @@ export const addMtreeSlide: Add = (pptx, sys, ctx) => {
     (a, b) => (b.comp7d?.totalFactor ?? -1) - (a.comp7d?.totalFactor ?? -1),
   )
   const top = ranked.filter((m) => m.comp7d?.totalFactor !== undefined).slice(0, 12)
-  const slide = titled(pptx, sys, ctx, 'value.mtree.title')
+  const flaggedCount = ranked.filter((m) => flagged.has(m.path)).length
+  const slide = addMessageSlide(
+    pptx,
+    sys.history.latest.identity.hostname,
+    ranked.length === 0
+      ? undefined
+      : t('deck.title.mtree', {
+          count: ranked.length,
+          flagged: `${flaggedCount} ${statusWord(t, 'orange')}`,
+        }),
+    t('value.mtree.title'),
+  )
   if (ranked.length === 0) {
-    slide.addText(t('value.mtree.none'), {
-      x: 0.5,
-      y: 1.5,
-      w: 12.3,
-      h: 0.5,
-      fontFace: FONT,
-      fontSize: 14,
-      color: THEME.grey,
-    })
+    unknown(slide, t('value.mtree.none'))
     return
   }
   if (top.length > 0)
@@ -145,11 +162,8 @@ export const addMtreeSlide: Add = (pptx, sys, ctx) => {
         },
       ],
       {
-        x: 0.5,
-        y: 1.2,
-        w: 12.3,
-        h: 2.9,
-        barDir: 'col',
+        ...LAYOUT_B.chart,
+        barDir: 'bar',
         chartColors: top.map((m) => (flagged.has(m.path) ? THEME.orange : THEME.teal)),
         showValue: true,
         showLegend: false,
@@ -163,9 +177,11 @@ export const addMtreeSlide: Add = (pptx, sys, ctx) => {
     [t('value.mtree.path'), t('value.mtree.preComp'), t('value.mtree.factor')],
     ranked.map((m) => [m.path, fmt.gib(m.preCompGiB), fmt.factor(m.comp7d?.totalFactor)]),
     {
-      y: 4.2,
-      maxRows: 8,
+      ...LAYOUT_B.table,
+      maxRows: 12,
+      fontSize: 10,
       note: note(ctx, 'MTrees'),
+      noteY: LAYOUT_B.footnoteY - 0.4,
       colors: ranked.map((m) => (flagged.has(m.path) ? THEME.orange : undefined)),
     },
   )
@@ -176,38 +192,44 @@ export const addCyberSlide: Add = (pptx, sys, ctx) => {
   const { mtrees, security } = sys.analysis.facts
   const withInfo = mtrees.filter((m) => m.retentionLockEnabled !== undefined)
   const locked = withInfo.filter((m) => m.retentionLockEnabled).length
-  // Unknown data is grey: green would signal compliance we cannot see.
-  const level = (rule: string, known: boolean) =>
-    known
-      ? LEVEL_COLOR[worstLevel(sys.analysis.findings.filter((f) => f.ruleId === rule))]
-      : THEME.grey
-  const slide = titled(pptx, sys, ctx, 'value.cyber.title')
+  const slide = addMessageSlide(
+    pptx,
+    sys.history.latest.identity.hostname,
+    withInfo.length > 0 ? t('deck.title.cyber', { locked, total: withInfo.length }) : undefined,
+    t('value.cyber.title'),
+  )
   const na = t('common.notAvailable')
   const enc =
     security.encryptionEnabled === undefined
       ? na
       : t(security.encryptionEnabled ? 'common.yes' : 'common.no')
-  const line = (text: string, y: number, color: string) =>
-    slide.addText(text, {
-      x: 0.5,
-      y,
-      w: 12.3,
-      h: 0.4,
-      fontFace: FONT,
-      fontSize: 16,
-      bold: true,
-      color,
-    })
-  line(
-    t('value.cyber.retentionLock', { locked, total: withInfo.length }),
-    1.2,
-    level('security.retentionLock', withInfo.length > 0),
-  )
-  line(
-    t('value.cyber.encryption', { state: enc }),
-    1.65,
-    level('security.encryption', security.encryptionEnabled !== undefined),
-  )
+  if (withInfo.length > 0) {
+    // Lock slice takes the rule's level colour; unlocked stays grey (unknown is never green).
+    const lockLevel =
+      LEVEL_COLOR[
+        worstLevel(sys.analysis.findings.filter((f) => f.ruleId === 'security.retentionLock'))
+      ]
+    slide.addChart(
+      pptx.ChartType.doughnut,
+      [
+        {
+          name: t('value.cyber.retentionLock', { locked, total: withInfo.length }),
+          labels: [t('deck.chart.locked'), t('deck.chart.unlocked')],
+          values: [locked, withInfo.length - locked],
+        },
+      ],
+      {
+        ...LAYOUT_B.chart,
+        holeSize: 55,
+        chartColors: [lockLevel, THEME.grey],
+        showLegend: true,
+        legendPos: 'b',
+        legendFontFace: FONT,
+        showValue: true,
+        dataLabelColor: THEME.white,
+      },
+    )
+  } else unknown(slide, na)
   addTable(
     slide,
     [t('value.cyber.path'), t('value.cyber.mode'), t('value.cyber.snapshots')],
@@ -216,6 +238,13 @@ export const addCyberSlide: Add = (pptx, sys, ctx) => {
       m.retentionLock ?? na,
       m.snapshots ? `${fmt.num(m.snapshots.total)} / ${fmt.num(m.snapshots.notExpired)}` : na,
     ]),
-    { y: 2.3, maxRows: TABLE_MAX_ROWS, note: note(ctx, 'MTrees') },
+    {
+      ...LAYOUT_B.table,
+      maxRows: TABLE_MAX_ROWS,
+      fontSize: 10,
+      note: note(ctx, 'MTrees'),
+      noteY: LAYOUT_B.footnoteY - 0.4,
+    },
   )
+  addFootnote(slide, t('value.cyber.encryption', { state: enc }))
 }

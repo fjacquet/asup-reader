@@ -68,3 +68,50 @@ describe('value slides', () => {
     expect(xml.join('')).toContain(testCtx().t('common.notAvailable'))
   })
 })
+
+describe('value slides, message titles and layout', () => {
+  const title = (xml: string) => xml.match(/<a:t>([^<]*)<\/a:t>/)?.[1] ?? ''
+  const frameXs = (xml: string) =>
+    [...xml.matchAll(/<p:graphicFrame>.*?<a:off x="(\d+)"/gs)].map((m) => Number(m[1]))
+  it('puts message titles on the four slides', async () => {
+    const sys = richSystem()
+    const id = sys.history.latest.identity
+    const xml = slideXml(await build(sys))
+    expect(title(xml[0] ?? '')).toContain(id.hostname)
+    expect(title(xml[0] ?? '')).toContain(id.model)
+    const factor = testCtx().fmt.factor(sys.analysis.facts.compression?.totalFactor)
+    expect(title(xml[1] ?? '')).toContain(factor)
+    expect(title(xml[2] ?? '')).toContain(`${sys.analysis.facts.mtrees.length} MTrees`)
+  })
+  it('value slide: chart left of the windows table', async () => {
+    const xs = frameXs(slideXml(await build())[1] ?? '')
+    expect(xs).toHaveLength(2)
+    expect(xs[0] ?? 0).toBeLessThan(xs[1] ?? 0)
+  })
+  it('identity slide has a table and tiles but no chart', async () => {
+    const xml = slideXml(await build())[0] ?? ''
+    expect(xml).toContain('<a:tbl>')
+    expect(xml).not.toContain('c:chart')
+  })
+  it('cyber slide has a locked/unlocked doughnut', async () => {
+    const files = unzipSync(new Uint8Array(await build()))
+    const charts = Object.keys(files)
+      .filter((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n))
+      .map((n) => strFromU8(files[n] ?? new Uint8Array()))
+    const d = charts.find((c) => c.includes('<c:doughnutChart'))
+    expect(d).toBeDefined()
+    expect(d).toContain(testCtx().t('deck.chart.locked'))
+    expect(d).toContain(testCtx().t('deck.chart.unlocked'))
+  })
+  it('minimal system: titles fall back to the topic', async () => {
+    const sys = minimalSystem()
+    const ctx = testCtx()
+    const host = sys.history.latest.identity.hostname
+    const topics = ['identity', 'value', 'mtree', 'cyber'].map((k) => ctx.t(`value.${k}.title`))
+    slideXml(await build(sys)).forEach((x, i) => {
+      if (i === 0) return // identity is always known
+      expect(title(x)).toBe(`${host} — ${topics[i]}`)
+      expect(x).not.toMatch(/undefined|NaN/)
+    })
+  })
+})
