@@ -69,6 +69,76 @@ describe('capacity slides', () => {
     expect(chart).toContain('formatCode="#,##0.0"')
   })
 
+  it('capacity now: doughnut with used/cleanable/free and a table', async () => {
+    const sys = richSystem()
+    const pptx = new PptxGenJS()
+    const ctx = testCtx()
+    addCapacityNowSlide(pptx, sys, ctx)
+    const buf = (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer
+    const files = unzipSync(new Uint8Array(buf))
+    const chart = strFromU8(files[chartName(files)] ?? new Uint8Array())
+    expect(chart).toContain('<c:doughnutChart')
+    const c = sys.analysis.facts.capacity
+    const used = Math.max(0, (c?.usedGiB ?? 0) - (c?.cleanableGiB ?? 0))
+    expect(chart).toContain(`<c:v>${used}</c:v>`)
+    expect(chart).toContain(`<c:v>${c?.availGiB}</c:v>`)
+    const [xml] = slideXml(buf)
+    expect(xml).toContain('<a:tbl>')
+    expect(xml).toContain(ctx.t('capacity.cleanable'))
+  })
+
+  it('trend: used + 80/90 reference series, dashed', async () => {
+    const sys = richSystem()
+    const pptx = new PptxGenJS()
+    addCapacityTrendSlide(pptx, sys, testCtx())
+    const buf = (await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer
+    const files = unzipSync(new Uint8Array(buf))
+    const chart = strFromU8(files[chartName(files)] ?? new Uint8Array())
+    const size = sys.analysis.projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB ?? 0
+    expect((chart.match(/<c:ser>/g) ?? []).length).toBe(3)
+    expect(chart).toContain(`<c:v>${(size * 0.8) / 1024}</c:v>`)
+    expect(chart).toContain(`<c:v>${(size * 0.9) / 1024}</c:v>`)
+    expect(chart).toContain('prstDash val="dash"')
+    const proj = sys.analysis.projection
+    const [xml] = slideXml(buf)
+    expect(xml).toContain(proj?.dateFull ? testCtx().fmt.date(proj.dateFull) : 'not enough history')
+  })
+
+  it('trend title falls back without projection', async () => {
+    const sys = richSystem()
+    const xml = await build({ ...sys, analysis: { ...sys.analysis, projection: undefined } })
+    expect(xml[1]).toContain('not enough history')
+  })
+
+  it('perf: peak in title, peak and average rows', async () => {
+    const sys = richSystem()
+    const perf = sys.analysis.facts.perf
+    const peakW = Math.max(...perf.map((p) => p.writeMBs))
+    const xml = await build(sys)
+    expect(xml[2]).toContain(testCtx().fmt.num(peakW, 1))
+    expect(xml[2]).toContain('Peak')
+    expect(xml[2]).toContain('Average')
+  })
+
+  it('perf and disk perf keep a slide without data', async () => {
+    const sys = richSystem()
+    const facts = { ...sys.analysis.facts, perf: [], disks: [] }
+    const xml = await build({ ...sys, analysis: { ...sys.analysis, facts } })
+    expect(xml).toHaveLength(4)
+    expect(xml[2]).toContain('No performance data available')
+  })
+
+  it('disk perf: bar chart of disks', async () => {
+    const sys = richSystem()
+    const pptx = new PptxGenJS()
+    addDiskPerfSlide(pptx, sys, testCtx())
+    const files = unzipSync(
+      new Uint8Array((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer),
+    )
+    if (sys.analysis.facts.disks.some((d) => d.latencyMs !== undefined))
+      expect(strFromU8(files[chartName(files)] ?? new Uint8Array())).toContain('<c:barChart')
+  })
+
   it('does not throw on a minimal system', async () => {
     const xml = await build(minimalSystem())
     expect(xml).toHaveLength(4)
