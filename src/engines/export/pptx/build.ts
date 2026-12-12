@@ -9,13 +9,13 @@ import {
 } from '@engines/views/health'
 import { DETAIL_KEYS, type DetailKey } from '@engines/views/keys'
 import type { ViewBuilder } from '@engines/views/types'
+import { cyberView, identityView, mtreeView, valueView } from '@engines/views/value'
 import PptxGenJS from 'pptxgenjs'
 import type { DeckInput, SlideCtx, SystemDeckData, Translate } from '@/types/deck'
 import { renderView } from './render'
 import { addAnnexSlides } from './slides/annex'
 import { addFleetAttention, addFleetOverview, addTitleSlide } from './slides/fleet'
 import { addSummarySlide } from './slides/summary'
-import { addCyberSlide, addIdentitySlide, addMtreeSlide, addValueSlide } from './slides/value'
 
 type Add = (pptx: PptxGenJS, sys: SystemDeckData, ctx: SlideCtx, i: number) => void
 
@@ -26,10 +26,10 @@ const via =
     renderView(pptx, build(sys, ctx, i), () => undefined, ctx.t)
 
 const ADDERS: Record<DetailKey, Add> = {
-  identity: addIdentitySlide,
-  value: addValueSlide,
-  mtree: addMtreeSlide,
-  cyber: addCyberSlide,
+  identity: via(identityView),
+  value: via(valueView),
+  mtree: via(mtreeView),
+  cyber: via(cyberView),
   capacityNow: via(capacityNowView),
   capacityTrend: via(capacityTrendView),
   perf: via(perfView),
