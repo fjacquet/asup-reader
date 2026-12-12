@@ -196,14 +196,15 @@ describe('renderView wrapped rows', () => {
     expect(lowest(r.xml)).toBeLessThanOrEqual(BODY_BOTTOM * EMU)
   })
 
-  it('a second table after a cut one draws nothing below the body', async () => {
+  it('a second table after a cut one keeps a pointer and nothing below the body', async () => {
     const big = (h: string) => ({
       headers: [h],
       rows: Array.from({ length: 40 }, (_, i) => [`${h}${i}`]),
       sheet: h,
     })
     const r = await render(view({ tables: [big('FIRST'), big('SECOND')] }))
-    expect(r.xml).not.toContain('SECOND')
+    expect(r.xml).toContain(t('common.truncated', { shown: 0, total: 40, sheet: 'SECOND' }))
+    expect(r.xml).not.toContain('SECOND0')
     expect(lowest(r.xml)).toBeLessThanOrEqual(BODY_BOTTOM * EMU)
   })
 })

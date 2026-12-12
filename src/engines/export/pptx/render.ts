@@ -138,15 +138,17 @@ function addViewTable(
   y: number,
   col: { x: number; w: number },
   t: Translate,
+  later: number,
 ): number {
+  // One note line is kept free per table still to draw, so none vanishes without a pointer.
+  const bottom = BODY_BOTTOM - later * NOTE_H
   const top = tb.title ? y + titleH : y
   const heights = rowHeights(tb.rows, col.w / tb.headers.length)
-  const shown = rowsFit(heights, BODY_BOTTOM - top - rowH)
+  const shown = rowsFit(heights, bottom - top - rowH)
   const note = (n: number) =>
     t('common.truncated', { shown: n, total: tb.rows.length, sheet: tb.sheet ?? '' })
   if (shown < Math.min(MIN_ROWS, tb.rows.length)) {
-    // No room for a useful table: the note alone, and only if it fits above the footnote.
-    if (y + NOTE_H > BODY_BOTTOM) return y
+    // No room for a useful table: its note alone.
     addNote(slide, note(0), { x: col.x, y, w: col.w })
     return y + NOTE_H
   }
@@ -235,6 +237,8 @@ export function renderView(
   }
   // Facts are bounded (1-5 rows), so they go first; tables take whatever room is left.
   if (view.facts.length) y = addFacts(slide, view.facts, y, col)
-  for (const tb of view.tables) y = addViewTable(slide, tb, y, col, t)
+  view.tables.forEach((tb, k) => {
+    y = addViewTable(slide, tb, y, col, t, view.tables.length - 1 - k)
+  })
   if (view.notes.length) addFootnote(slide, view.notes.join('\n'))
 }

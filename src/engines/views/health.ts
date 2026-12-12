@@ -69,7 +69,7 @@ export function errorsView(sys: SystemDeckData, ctx: SlideCtx, i: number): View 
       sys,
       i,
       'errors',
-      t('deck.title.errors', { count: alerts.length }),
+      hasAlerts ? t('deck.title.errors', { count: alerts.length }) : undefined,
       t('health.errors.title'),
     ),
     tiles: [

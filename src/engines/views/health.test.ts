@@ -92,6 +92,7 @@ describe('health views', () => {
     const tile = errorsView(stripped, testCtx(), 0).tiles.find((x) => x.label === 'Active alerts')
     expect(tile?.tone).toBe('unknown')
     expect(tile?.value).toBe('n/a')
+    expect(errorsView(stripped, testCtx(), 0).title).not.toMatch(/\d+ error/)
   })
 
   it('hardware draws a doughnut and never prints n/a for failed', () => {
