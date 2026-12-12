@@ -37,14 +37,17 @@ function scan(lines: string[]): { tables: Table[]; used: Set<number> } {
     if (!SEP.test(sep)) continue
     const starts = spansOf(sep)
 
-    const header: string[][] = []
-    for (let h = i - 1; h >= 0 && header.length < MAX_HEADER; h--) {
-      const line = lines[h] ?? ''
-      const c = headerCells(line, starts)
-      if (line.trim() === '' || c.filter(Boolean).length < 2) break
-      header.unshift(c)
-      used.add(h)
+    const above: number[] = []
+    for (let h = i - 1; h >= 0 && above.length < MAX_HEADER; h--) {
+      if ((lines[h] ?? '').trim() === '') break
+      above.unshift(h)
     }
+    // Top lines with fewer than 2 cells are prose; a 1-cell line under a 2-cell line stays (wrapped label).
+    const wide = (h: number) => headerCells(lines[h] ?? '', starts).filter(Boolean).length >= 2
+    const first = above.findIndex(wide)
+    const kept = first < 0 ? [] : above.slice(first)
+    const header = kept.map((h) => headerCells(lines[h] ?? '', starts))
+    for (const h of kept) used.add(h)
     const columns = starts.map((_, k) =>
       header
         .map((r) => r[k])

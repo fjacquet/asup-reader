@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { slideXml } from '../../../test/deck'
-import { addBadge, addStatusTile } from './layout'
+import { addStatusTile } from './layout'
 import { THEME } from './theme'
 
 type Build = (pptx: PptxGenJS) => void
@@ -35,12 +35,5 @@ describe('addStatusTile', () => {
   })
   it('has no link by default', async () => {
     expect((await render(tile())).rels).not.toContain('slide5.xml')
-  })
-})
-
-describe('addBadge', () => {
-  it('writes its text', async () => {
-    const r = await render((p) => addBadge(p.addSlide(), { x: 1, y: 1, w: 3, text: 'BADGE-T' }))
-    expect(r.xml).toContain('BADGE-T')
   })
 })

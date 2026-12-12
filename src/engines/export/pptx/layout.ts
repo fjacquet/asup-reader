@@ -54,28 +54,6 @@ export function addStatusTile(
   })
 }
 
-export function addBadge(
-  slide: PptxGenJS.Slide,
-  o: { x: number; y: number; w: number; text: string; color?: string; link?: number },
-): void {
-  slide.addText(o.text, {
-    shape: 'roundRect',
-    x: o.x,
-    y: o.y,
-    w: o.w,
-    h: 0.35,
-    fill: { color: o.color ?? THEME.teal },
-    rectRadius: 0.17,
-    fontFace: FONT,
-    fontSize: 11,
-    bold: true,
-    color: THEME.white,
-    align: 'center',
-    valign: 'middle',
-    hyperlink: o.link === undefined ? undefined : { slide: o.link },
-  })
-}
-
 export function addFootnote(slide: PptxGenJS.Slide, text: string): void {
   slide.addText(text, {
     x: 0.5,

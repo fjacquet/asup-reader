@@ -57,4 +57,35 @@ describe('parseTables', () => {
     expect(parseTables(['hello world', 'foo   bar'])).toEqual([])
     expect(parseTables(['Title', '--------------------'])).toEqual([])
   })
+  it('keeps a 1-cell header line that sits under a 2-cell line', () => {
+    const t = parseTables([
+      '            Pre-Comp   Total-Comp',
+      '               (GiB)       Factor',
+      '                       (Reduction %)',
+      '--------   ---------   ----------',
+      'a                 10        1.0x',
+    ])
+    expect(t[0]?.columns).toEqual(['', 'Pre-Comp (GiB)', 'Total-Comp Factor (Reduction %)'])
+  })
+  it('a 1-cell prose line directly above a 1-line header does not join the names', () => {
+    const t = parseTables(['Some prose here', 'Name   Size', '----   ----', 'a      1'])
+    expect(t[0]?.columns).toEqual(['Name', 'Size'])
+  })
+  it('parses the Filesys Compression block', () => {
+    const t = parseTables([
+      '                     Pre-Comp   Post-Comp   Global-Comp   Local-Comp      Total-Comp',
+      '                        (GiB)       (GiB)        Factor       Factor          Factor',
+      '                                                                       (Reduction %)',
+      '----------------   ----------   ---------   -----------   ----------   -------------',
+      'Currently Used:*   73565255.9    698443.8             -            -   105.3x (99.1)',
+    ])
+    expect(t[0]?.columns).toEqual([
+      '',
+      'Pre-Comp (GiB)',
+      'Post-Comp (GiB)',
+      'Global-Comp Factor',
+      'Local-Comp Factor',
+      'Total-Comp Factor (Reduction %)',
+    ])
+  })
 })

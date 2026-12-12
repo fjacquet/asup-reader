@@ -2,7 +2,6 @@ import { ANNEX } from '@engines/export/annex'
 import type PptxGenJS from 'pptxgenjs'
 import { FONT, SLIDE_H, SLIDE_W, THEME, ZEBRA } from './theme'
 
-export const TABLE_MAX_ROWS = 12
 /** Long cells are cut so a row stays at about 3 lines; the workbook holds the full text. */
 export const clip = (s: string) =>
   s.length > ANNEX.cellMax ? `${s.slice(0, ANNEX.cellMax - 1)}…` : s

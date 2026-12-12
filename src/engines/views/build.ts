@@ -1,5 +1,6 @@
 import { makeFmt } from '@engines/export/format'
-import type { DeckInput, SlideCtx, SystemDeckData, Translate } from '@/types/deck'
+import type { DeckInput, SlideCtx, Translate } from '@/types/deck'
+import { annexViews } from './annex'
 import { capacityNowView, capacityTrendView, diskPerfView, perfView } from './capacity'
 import { fleetAttentionView, fleetView, titleView } from './fleet'
 import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
@@ -24,9 +25,6 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   security: securityView,
   attention: attentionView,
 }
-
-// Replaced by the real annex builders in T6.
-const annexViews = (_sys: SystemDeckData, _ctx: SlideCtx, _i: number): View[] => []
 
 /** Every view of the deck, in slide order. The only place that builds the ctx. */
 export function buildViews(input: DeckInput, t: Translate): View[] {

@@ -1,14 +1,12 @@
 import { makeFmt } from '@engines/export/format'
 import { buildViews, slideOf } from '@engines/views/build'
-import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
 import type { DeckInput, Lang } from '@/types/deck'
-import { minimalSystem, richSystem, slideRels, slideXml, testCtx } from '../../../test/deck'
+import { minimalSystem, richSystem, slideRels, slideXml } from '../../../test/deck'
 import { buildWorkbook } from '../xlsx/build'
 import { buildDeck } from './build'
-import { addAnnexSlides } from './slides/annex'
 
 const input = (systems: DeckInput['systems'], annex: boolean, lang: Lang = 'en'): DeckInput => ({
   systems,
@@ -18,12 +16,6 @@ const input = (systems: DeckInput['systems'], annex: boolean, lang: Lang = 'en')
   annex,
   now: new Date('2026-12-11T12:00:00'),
 })
-
-async function annexCount(sys: DeckInput['systems'][number]): Promise<number> {
-  const pptx = new PptxGenJS()
-  addAnnexSlides(pptx, sys, testCtx(), 0)
-  return slideXml((await pptx.write({ outputType: 'arraybuffer' })) as ArrayBuffer).length
-}
 
 describe('buildDeck', () => {
   it('1 title + 14 per-system slides, fleet slides only for several systems', async () => {
@@ -49,7 +41,9 @@ describe('buildDeck', () => {
   it('adds the annex slides when on', async () => {
     const sys = richSystem()
     const buf = await buildDeck(input([sys], true), createT('en'))
-    expect(slideXml(buf)).toHaveLength(15 + (await annexCount(sys)))
+    const views = buildViews(input([sys], true), createT('en'))
+    expect(slideXml(buf)).toHaveLength(views.length)
+    expect(views.filter((v) => v.kind === 'annex').length).toBeGreaterThan(1)
   })
   it('handles rich + minimal with annex', async () => {
     const buf = await buildDeck(input([richSystem(), minimalSystem()], true), createT('en'))
