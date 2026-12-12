@@ -1,3 +1,4 @@
+import { tableLineIndexes } from '@engines/parser/genericTable'
 import type { AsupSnapshot, Subsection } from '@/types/asup'
 
 export const ANNEX = { maxLines: 30, maxCols: 160, previewLines: 5 } as const
@@ -46,26 +47,10 @@ export function sheetName(raw: string, used: Set<string>): string {
   return name
 }
 
-const SEP_RE = /^\s*-+(\s+-+)+\s*$/
-
-/** Non-table text of a subsection: the parser keeps table lines in `lines`, so drop them here. */
+/** Non-table text of a subsection: the parser keeps table lines in `lines`, so drop them by position. */
 export function freeLines(sub: Subsection): string[] {
-  const rowsOf = sub.tables.flatMap((t) => [t.columns, ...t.rows])
-  const inOrder = (line: string, cells: string[]) => {
-    let from = 0
-    for (const c of cells.filter((x) => x !== '')) {
-      const at = line.indexOf(c, from)
-      if (at < 0) return false
-      from = at + c.length
-    }
-    return true
-  }
-  return sub.lines.filter(
-    (l) =>
-      l.trim() !== '' &&
-      !SEP_RE.test(l) &&
-      !rowsOf.some((cells) => cells.some((c) => c !== '') && inOrder(l, cells)),
-  )
+  const used = tableLineIndexes(sub.lines)
+  return sub.lines.filter((l, i) => !used.has(i) && l.trim() !== '')
 }
 
 export function planAnnex(snapshot: AsupSnapshot, systemIndex: number): AnnexEntry[] {

@@ -120,4 +120,24 @@ describe('planAnnex subsections and freeLines', () => {
     expect(sub?.tables).toHaveLength(1)
     expect(sub && freeLines(sub)).toEqual(['Mode: fast', 'Total: 5'])
   })
+  it('freeLines decides by line position, not by cell text found in prose', () => {
+    const [sub] = splitSubsections([
+      'Mini Show',
+      '---------',
+      'Version 1.2',
+      'Note: abc is enabled',
+      'Id   Count',
+      '--   -----',
+      '1    2',
+      '     abc',
+      '',
+      'Trailing note 12',
+    ])
+    expect(sub?.tables).toHaveLength(1)
+    expect(sub && freeLines(sub)).toEqual([
+      'Version 1.2',
+      'Note: abc is enabled',
+      'Trailing note 12',
+    ])
+  })
 })
