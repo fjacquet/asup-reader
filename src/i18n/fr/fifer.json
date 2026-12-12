@@ -50,5 +50,10 @@
   "note": {
     "scores": "Les scores et points d'attention sont l'analyse de fifer, repris tels qu'exportés",
     "cve": "CVE listées par l'export pour ce produit ; leur applicabilité à cette version n'est pas indiquée"
+  },
+  "notProvided": {
+    "label": "Données",
+    "value": "Non fourni par cet export",
+    "hardwareLabel": "Disques, tiroirs, NVRAM"
   }
 }
