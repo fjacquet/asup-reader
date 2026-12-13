@@ -49,6 +49,7 @@ function addTiles(
 const LABEL_W = 2.2
 const HEAD_H = 0.35
 const VALUE_H = 0.3
+const MIN_ROW_H = 0.3
 
 /** Traffic-light grid: a disc per cell with its value under it, column labels above the first row. */
 function addLights(
@@ -56,11 +57,24 @@ function addLights(
   c: Extract<Chart, { kind: 'lights' }>,
   box: Box,
   slideOf: (id: string) => number | undefined,
+  t: Translate,
 ): void {
   const labelW = c.rows.some((r) => r.label) ? LABEL_W : 0
   const cw = (box.w - labelW) / c.cols.length
-  const rh = Math.min(1.2, (box.h - HEAD_H) / Math.max(c.rows.length, 1))
-  const d = Math.min(0.6, Math.max(0.2, rh - VALUE_H - 0.1), cw * 0.8)
+  // Rows shrink to fit down to MIN_ROW_H; the rest is left to the workbook, with a note.
+  const room = box.h - HEAD_H
+  const cap =
+    c.rows.length * MIN_ROW_H <= room ? c.rows.length : Math.floor((room - NOTE_H) / MIN_ROW_H)
+  const rows = c.rows.slice(0, cap)
+  const rh = Math.min(1.2, room / Math.max(rows.length, 1))
+  const stacked = rh >= 0.6 + VALUE_H + 0.1 // else the value sits beside the disc
+  const d = Math.min(0.6, stacked ? rh - VALUE_H - 0.1 : rh - 0.1)
+  if (rows.length < c.rows.length)
+    addNote(slide, t('deck.moreSystems', { n: c.rows.length - rows.length }), {
+      x: box.x,
+      y: box.y + box.h - NOTE_H,
+      w: box.w,
+    })
   const link = (id?: string) => {
     const n = id === undefined ? undefined : slideOf(id)
     return n === undefined ? undefined : { slide: n }
@@ -78,7 +92,7 @@ function addLights(
       color: THEME.sub,
     })
   })
-  c.rows.forEach((row, r) => {
+  rows.forEach((row, r) => {
     const y = box.y + HEAD_H + r * rh
     if (row.label)
       text(clip(row.label), {
@@ -93,7 +107,7 @@ function addLights(
     row.cells.forEach((cell, i) => {
       const x = box.x + labelW + i * cw
       slide.addShape('ellipse', {
-        x: x + (cw - d) / 2,
+        x: stacked ? x + (cw - d) / 2 : x + cw / 2 - d - 0.05,
         y,
         w: d,
         h: d,
@@ -102,11 +116,11 @@ function addLights(
         hyperlink: link(cell.link),
       })
       text(cell.value, {
-        x,
-        y: y + d + 0.03,
-        w: cw,
+        x: stacked ? x : x + cw / 2,
+        y: stacked ? y + d + 0.03 : y + (d - VALUE_H) / 2,
+        w: stacked ? cw : cw / 2,
         h: VALUE_H,
-        align: 'center',
+        align: stacked ? 'center' : 'left',
         bold: true,
         color: THEME.text,
       })
@@ -121,9 +135,10 @@ function addChart(
   c: Chart,
   box: Box,
   slideOf: (id: string) => number | undefined,
+  t: Translate,
 ): void {
   if (c.kind === 'lights') {
-    addLights(slide, c, box, slideOf)
+    addLights(slide, c, box, slideOf, t)
     return
   }
   const base = { ...box, showLegend: true, legendPos: 'b' as const }
@@ -171,25 +186,21 @@ function addChart(
     )
     return
   }
-  const group = (dashed: boolean, type = pptx.ChartType.line) => {
+  const group = (dashed: boolean) => {
     const ss = c.series.filter((s) => !!s.dashed === dashed)
     return {
-      type,
+      type: pptx.ChartType.line,
       data: ss.map((s) => ({ name: s.name, labels: c.categories, values: s.values })),
       options: {
         chartColors: ss.map((s) => TONE_COLOR[s.tone]),
-        ...(type === pptx.ChartType.area ? { chartColorsOpacity: 20 } : {}),
         ...(dashed ? { lineDash: 'dash', lineDataSymbol: 'none' } : {}),
       },
     }
   }
-  // Solid series are also shaded by an area group, listed first so it sits behind the lines.
   // lineDash is chart-wide in pptxgenjs, so dashed references are a second line group.
   // For multi-type charts pptxgenjs reads the options from the 2nd argument, typed any[].
   slide.addChart(
-    [group(false, pptx.ChartType.area), group(false), group(true)].filter(
-      (g) => g.data.length > 0,
-    ) as PptxGenJS.IChartMulti[],
+    [group(false), group(true)].filter((g) => g.data.length > 0) as PptxGenJS.IChartMulti[],
     {
       ...base,
       ...AXIS,
@@ -300,7 +311,7 @@ export function renderView(
   const chartTop = Math.max(chart.y, bodyTop)
   const each = (chart.y + chart.h - chartTop - GAP * (view.charts.length - 1)) / view.charts.length
   view.charts.forEach((c, i) => {
-    addChart(pptx, slide, c, { ...chartCol, y: chartTop + i * (each + GAP), h: each }, slideOf)
+    addChart(pptx, slide, c, { ...chartCol, y: chartTop + i * (each + GAP), h: each }, slideOf, t)
   })
   const col = view.charts.length ? { x: table.x, w: table.w } : { x: 0.5, w: FULL_W }
   let y = view.charts.length ? Math.max(table.y, bodyTop) : bodyTop

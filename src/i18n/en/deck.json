@@ -69,5 +69,6 @@
   "badge": {
     "sheet": "Continued in Excel tab “{{sheet}}”"
   },
-  "detailInExcel": "Details: Excel tab {{sheets}}"
+  "detailInExcel": "Details: Excel tab {{sheets}}",
+  "moreSystems": "+{{n}} systems: Excel tab Systems"
 }

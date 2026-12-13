@@ -203,7 +203,7 @@ describe('renderView visual', () => {
     expect(Number(/<a:ext cx="(\d+)"/.exec(frame)?.[1])).toBe(Math.round(SLIDE_BODY.width * EMU))
   })
 
-  it('line charts shade solid series with a 20% area group, not dashed ones', async () => {
+  it('line chart legend lists each series once', async () => {
     const chart: Chart = {
       kind: 'line',
       categories: ['a', 'b'],
@@ -212,12 +212,46 @@ describe('renderView visual', () => {
         { name: 'limit', values: [5, 5], tone: 'red', dashed: true },
       ],
     }
-    const r = await render(view({ charts: [chart] }))
-    const c = r.charts[0] ?? ''
-    const area = /<c:areaChart>([\s\S]*?)<\/c:areaChart>/.exec(c)?.[1] ?? ''
-    expect(area).toContain('used')
-    expect(area).not.toContain('limit')
-    expect(area).toContain('<a:alpha val="20000"/>')
+    const c = (await render(view({ charts: [chart] }))).charts[0] ?? ''
+    for (const n of ['used', 'limit'])
+      expect(c.match(new RegExp(`<c:tx>[\\s\\S]*?<c:v>${n}</c:v>`, 'g'))).toHaveLength(1)
+    expect(c).not.toContain('areaChart')
+  })
+
+  const rowsOf = (n: number): Chart => ({
+    kind: 'lights',
+    cols: ['C'],
+    rows: Array.from({ length: n }, (_, i) => ({
+      label: `HOST${i}`,
+      link: 's',
+      cells: [{ label: 'x', value: `V${i}`, tone: 'ok' as const }],
+    })),
+  })
+  const discYs = (xml: string) =>
+    blocks(xml, '<p:sp>')
+      .filter((b) => b.includes('prst="ellipse"'))
+      .map(offY)
+
+  it('lights rows never overlap and stay in the chart box', async () => {
+    const r = await render(view({ kind: 'fleet', charts: [rowsOf(20)] }), () => 2)
+    const ys = discYs(r.xml)
+    expect(ys.length).toBeGreaterThan(5)
+    for (const [i, y] of ys.slice(1).entries())
+      expect(y - (ys[i] ?? 0)).toBeGreaterThanOrEqual(0.3 * EMU - 1)
+    expect((ys.at(-1) ?? 0) + 0.2 * EMU).toBeLessThanOrEqual(6.5 * EMU)
+  })
+
+  it('lights drop rows that do not fit and say how many', async () => {
+    const r = await render(view({ kind: 'fleet', charts: [rowsOf(30)] }), () => 2)
+    const shown = discYs(r.xml).length
+    expect(shown).toBeLessThan(30)
+    expect(r.xml).toContain(`+${30 - shown} systems: Excel tab Systems`)
+  })
+
+  it('a lights row label links to its slide', async () => {
+    const r = await render(view({ kind: 'fleet', charts: [rowsOf(2)] }), () => 7)
+    const label = blocks(r.xml, '<p:sp>').find((b) => b.includes('HOST0')) ?? ''
+    expect(label).toContain('hlinksldjump')
   })
 })
 
