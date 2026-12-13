@@ -8,8 +8,8 @@ export const clip = (s: string) =>
 
 export function addTitledSlide(pptx: PptxGenJS, title: string, subtitle?: string): PptxGenJS.Slide {
   const slide = pptx.addSlide()
-  slide.background = { color: THEME.lightBg }
-  slide.addShape('rect', { x: 0, y: 0, w: SLIDE_W, h: 1.0, fill: { color: THEME.navy } })
+  slide.background = { color: THEME.surface }
+  slide.addShape('rect', { x: 0, y: 0, w: SLIDE_W, h: 1.0, fill: { color: THEME.primary } })
   slide.addText(title, {
     x: 0.5,
     y: 0.1,
@@ -28,7 +28,7 @@ export function addTitledSlide(pptx: PptxGenJS, title: string, subtitle?: string
       h: 0.4,
       fontFace: FONT,
       fontSize: 14,
-      color: THEME.grey,
+      color: THEME.sub,
     })
   return slide
 }
@@ -47,7 +47,7 @@ export function addNote(
     fontFace: FONT,
     fontSize: 11,
     italic: true,
-    color: THEME.grey,
+    color: THEME.sub,
   })
 }
 
@@ -72,10 +72,10 @@ export function addTable(
   const w = opts.w ?? SLIDE_W - 1
   const cell = (text: string, o: PptxGenJS.TableCellProps = {}): PptxGenJS.TableCell => ({
     text: clip(text),
-    options: { fontFace: FONT, fontSize: opts.fontSize ?? 11, color: THEME.darkText, ...o },
+    options: { fontFace: FONT, fontSize: opts.fontSize ?? 11, color: THEME.text, ...o },
   })
   const header = columns.map((c) =>
-    cell(c, { bold: true, color: THEME.white, fill: { color: THEME.navy } }),
+    cell(c, { bold: true, color: THEME.white, fill: { color: THEME.primary } }),
   )
   const body = shown.map((r, i) =>
     r.map((c, j) => {
@@ -89,7 +89,7 @@ export function addTable(
     y: opts.y,
     w,
     colW: columns.map(() => w / columns.length),
-    border: { type: 'solid', pt: 0.5, color: THEME.ice },
+    border: { type: 'solid', pt: 0.5, color: THEME.track },
   })
   if (rows.length > shown.length)
     addNote(slide, opts.note(shown.length, rows.length), { x, y: opts.noteY ?? SLIDE_H - 0.6, w })

@@ -47,3 +47,34 @@ it('an annex section starts folded', () => {
   const { container } = render(<ViewSection view={{ ...view, id: 's0-annex-1', kind: 'annex' }} />)
   expect(container.querySelector('details')?.open).toBe(false)
 })
+
+const tableOf = (container: HTMLElement) => container.querySelector('section details details')
+
+it('folds a table under a chart', () => {
+  const chart = {
+    kind: 'doughnut' as const,
+    slices: [{ label: 'A', value: 1, tone: 'ok' as const }],
+  }
+  const { container } = render(
+    <ViewSection view={{ ...view, tiles: [], facts: [], charts: [chart] }} />,
+  )
+  expect(tableOf(container)?.hasAttribute('open')).toBe(false)
+})
+
+it('opens a table when there is no tile and no chart', () => {
+  const { container } = render(<ViewSection view={{ ...view, tiles: [], facts: [] }} />)
+  expect(tableOf(container)?.hasAttribute('open')).toBe(true)
+})
+
+it('opens a table when the view has facts but no tile and no chart', () => {
+  const { container } = render(<ViewSection view={{ ...view, tiles: [] }} />)
+  expect(tableOf(container)?.hasAttribute('open')).toBe(true)
+})
+
+it('folds a table under tiles and titles the summary with the row count', () => {
+  const { container } = render(<ViewSection view={view} />)
+  expect(tableOf(container)?.hasAttribute('open')).toBe(false)
+  expect(tableOf(container)?.querySelector('summary')?.textContent).toMatch(
+    /^Summary title — 1 (ligne|row)$/,
+  )
+})

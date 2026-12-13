@@ -19,14 +19,14 @@ describe('capacity views', () => {
       }
     })
 
-  it('capacity now: doughnut used/cleanable/free, used tone shared with the table', () => {
+  it('capacity now: doughnut used/cleanable/free, used tone shared with the fact', () => {
     const v = capacityNowView(richSystem(), ctx, 0)
     const c = v.charts[0]
     expect(c?.kind).toBe('doughnut')
     if (c?.kind !== 'doughnut') return
     expect(c.percent).toBe(true)
     expect(c.slices.map((s) => s.tone).slice(1)).toEqual(['orange', 'muted'])
-    expect(v.tables[0]?.tones?.[1]).toBe(c.slices[0]?.tone)
+    expect(v.facts[1]?.tone).toBe(c.slices[0]?.tone)
   })
 
   it('capacity now: unknown, never green, on the minimal fixture', () => {
@@ -34,7 +34,7 @@ describe('capacity views', () => {
     const facts = { ...sys.analysis.facts, capacity: undefined }
     const v = capacityNowView({ ...sys, analysis: { ...sys.analysis, facts } }, ctx, 0)
     expect(v.charts).toHaveLength(0)
-    expect(v.tables[0]?.tones?.[1]).toBe('unknown')
+    expect(v.facts[1]?.tone).toBe('unknown')
   })
 
   it('trend: accent used series + dashed orange/red references', () => {
@@ -56,7 +56,7 @@ describe('capacity views', () => {
       ctx,
       0,
     )
-    expect(v.tables[0]?.rows[0]?.[0]).toContain('Insufficient history')
+    expect(v.text[0]).toContain('Insufficient history')
     expect(v.title).toContain('not enough history')
   })
 
@@ -91,10 +91,10 @@ describe('capacity views', () => {
     expect(v.tables[0]?.rows).toHaveLength(3)
   })
 
-  it('perf without data keeps a note', () => {
+  it('perf without data says so in a text line', () => {
     const v = perfView(minimalSystem(), ctx, 0)
     expect(v.charts).toHaveLength(0)
-    expect(v.notes).toEqual(['No performance data available'])
+    expect(v.text).toEqual(['No performance data available'])
   })
 
   it('disk perf: worst first, undefined latency last, top 12, sheet Disks', () => {

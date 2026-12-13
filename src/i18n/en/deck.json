@@ -24,7 +24,6 @@
     },
     "noneConfigured": "none configured",
     "fullBy": "{{date}}",
-    "topFindings": "Top findings",
     "noFindings": "No findings",
     "encryption": "{{state}}"
   },
@@ -68,5 +67,7 @@
   },
   "badge": {
     "sheet": "Continued in Excel tab “{{sheet}}”"
-  }
+  },
+  "detailInExcel": "Details: Excel tab {{sheets}}",
+  "moreSystems": "+{{n}} systems: Excel tab Systems"
 }

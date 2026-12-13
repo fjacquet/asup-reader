@@ -78,6 +78,7 @@ describe('buildDeck', () => {
       const xml = slideXml(buf)
       const fmt = makeFmt(lang, t)
       const wb = XLSX.read(buildWorkbook(inp, t), { type: 'array' })
+      expect(wb.SheetNames).toContain('Systems') // deck.moreSystems names this tab
       const rows = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets.Systems as XLSX.WorkSheet, {
         header: 1,
       })

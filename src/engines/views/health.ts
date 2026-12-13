@@ -1,11 +1,15 @@
 import { findSubsection } from '@engines/facts/lookup'
+import { daysUntil } from '@engines/findings/evaluate'
 import { RULES } from '@engines/findings/rules'
 import type { SlideCtx, SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingCategory } from '@/types/facts'
-import { countLevel, detailView, levelOf, na, subjectTone, yn } from './helpers'
-import type { Tone, View, ViewTable } from './types'
+import { countLevel, detailView, levelOf, na, ring, severityTone, subjectTone, yn } from './helpers'
+import type { Chart, Tone, View, ViewTable } from './types'
 
 const CATEGORIES: FindingCategory[] = ['security', 'configuration', 'operations']
+
+const MAX_CERTS = 15
+const chartOf = (c: Chart | undefined): Chart[] => (c ? [c] : [])
 
 const cols = (t: Translate, prefix: string, keys: string[]) =>
   keys.map((k) => t(`health.${prefix}.col.${k}`))
@@ -53,6 +57,16 @@ export function replicationView(sys: SystemDeckData, ctx: SlideCtx, i: number): 
           },
         ]
       : [],
+    charts: chartOf(
+      ring(
+        repl.map((c, j) => ({
+          label: na(t, c.state),
+          tone:
+            tones[j] ?? (c.enabled === false ? 'muted' : c.state === undefined ? 'unknown' : 'ok'),
+        })),
+      ),
+    ),
+    text: repl.length ? [] : [t('deck.summary.noneConfigured')],
     tables: [table],
   }
 }
@@ -94,6 +108,9 @@ export function errorsView(sys: SystemDeckData, ctx: SlideCtx, i: number): View 
         tone: levelOf(findings, /^stability\.crash$/, s.crashesSinceBoot !== undefined),
       },
     ],
+    charts: hasAlerts
+      ? chartOf(ring(alerts.map((a) => ({ label: a.severity, tone: severityTone(a.severity) }))))
+      : [],
     facts: [
       { label: t('health.errors.fact.crashesLifetime'), value: fmt.num(s.crashesLifetime) },
       { label: t('health.errors.fact.kernel'), value: String(s.kernelErrorLines.length) },
@@ -184,6 +201,14 @@ export function securityView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
     (f) => f.ruleId.startsWith('security.') || f.ruleId === 'time.ntp',
   ).length
   const tone = (rule: string) => subjectTone(findings, [rule], 'system')
+  const drawn = certificates
+    .flatMap((c) => {
+      const days = c.validUntil ? daysUntil(c.validUntil, ctx.now) : Number.NaN
+      return Number.isNaN(days) ? [] : [{ c, days }]
+    })
+    .sort((a, b) => a.days - b.days)
+    .slice(0, MAX_CERTS)
+  const notDrawn = certificates.length - drawn.length
   return {
     ...detailView(
       sys,
@@ -192,6 +217,30 @@ export function securityView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
       t('deck.title.security', { count: items }),
       t('health.security.title'),
     ),
+    charts: drawn.length
+      ? [
+          {
+            kind: 'bar',
+            horizontal: true,
+            categories: drawn.map(
+              ({ c, days }) =>
+                (c.subject || c.kind) + (days < 0 ? t('health.security.expired') : ''),
+            ),
+            series: [
+              {
+                name: t('health.security.chart.days'),
+                values: drawn.map(({ days }) => Math.max(0, days)),
+                tone: 'ok',
+                tones: drawn.map(
+                  ({ c }) =>
+                    subjectTone(findings, ['security.certificate'], c.subject || c.kind) ?? 'ok',
+                ),
+              },
+            ],
+            axis: t('health.security.chart.days'),
+          },
+        ]
+      : [],
     facts: [
       { label: t('health.security.fact.ntp'), value: yn(t, ntp?.enabled), tone: tone('time.ntp') },
       { label: t('health.security.fact.ntpServer'), value: na(t, ntp?.lastSyncServer) },
@@ -221,6 +270,7 @@ export function securityView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
         sheet: 'Certificates',
       },
     ],
+    notes: notDrawn ? [t('health.security.notDrawn', { count: notDrawn })] : [],
   }
 }
 
@@ -241,6 +291,10 @@ export function attentionView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vi
       }),
       t('health.attention.title'),
     ),
+    charts: chartOf(
+      ring(findings.map((f) => ({ label: t(`health.level.${f.level}`), tone: f.level }))),
+    ),
+    text: present.map((r) => `${t(`rules.${r.id}.label`)} — ${t(`rules.${r.id}.condition`)}`),
     tables: [
       {
         headers: cols(t, 'attention', ['level', 'category', 'rule', 'subject', 'value', 'source']),
@@ -255,14 +309,6 @@ export function attentionView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vi
         tones: findings.map((f) => f.level),
         sheet: 'Attention',
       },
-      ...(present.length
-        ? [
-            {
-              headers: [t('health.attention.col.rule'), t('health.attention.legend')],
-              rows: present.map((r) => [t(`rules.${r.id}.label`), t(`rules.${r.id}.condition`)]),
-            },
-          ]
-        : []),
     ],
   }
 }

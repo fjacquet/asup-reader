@@ -67,13 +67,11 @@ export const capacityNowView: ViewBuilder = (sys, { t, fmt }, i) => {
   return {
     ...view,
     charts,
-    tables: [
-      {
-        headers: [t('deck.perf.metric'), t('xlsx.value')],
-        rows,
-        tones: [undefined, tone],
-      },
-    ],
+    facts: rows.map(([label, value], n) => ({
+      label: label ?? '',
+      value: value ?? '',
+      tone: n === 1 ? tone : undefined,
+    })),
   }
 }
 
@@ -135,7 +133,7 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
   return {
     ...detailView(sys, i, 'capacityTrend', message, topic),
     charts,
-    tables: [{ headers: [topic], rows: lines.map((l) => [l]) }],
+    text: lines,
     notes: projection ? [t('capacity.historyNote', { sheet: 'Capacity history' })] : [],
   }
 }
@@ -153,7 +151,7 @@ export const perfView: ViewBuilder = (sys, { t, fmt }, i) => {
       : t('deck.title.perf', { peak: `${fmt.num(peakWrite, 1)} MB/s` }),
     topicOf(t, 'capacity.perfTitle', host),
   )
-  if (perf.length === 0) return { ...view, notes: [t('capacity.noPerf')] }
+  if (perf.length === 0) return { ...view, text: [t('capacity.noPerf')] }
   const categories = perf.map((p) => p.time.slice(5, 16).replace('T', ' '))
   const read = { name: t('capacity.readMBs'), values: perf.map((p) => p.readMBs) }
   const write = { name: t('capacity.writeMBs'), values: perf.map((p) => p.writeMBs) }
@@ -179,6 +177,7 @@ export const perfView: ViewBuilder = (sys, { t, fmt }, i) => {
           fmt.num(max(s.values), 1),
           fmt.num(avg(s.values), 1),
         ]),
+        sheet: 'Performance',
       },
     ],
   }
@@ -194,6 +193,11 @@ export const diskPerfView: ViewBuilder = (sys, { t, fmt }, i) => {
   const top = disks
     .slice(0, TOP_DISKS)
     .flatMap((d) => (d.latencyMs === undefined ? [] : [{ id: d.id, ms: d.latencyMs }]))
+  if (disks.length === 0)
+    return {
+      ...detailView(sys, i, 'diskPerf', undefined, topicOf(t, 'capacity.diskPerfTitle', host)),
+      text: [t('capacity.noPerf')],
+    }
   return {
     ...detailView(
       sys,

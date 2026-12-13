@@ -28,7 +28,7 @@ describe('health views', () => {
     )
     for (const v of views) {
       expect(v.title).toContain(host)
-      expect(v.text).toEqual([])
+      if (v.id !== 's0-attention') expect(v.text).toEqual([])
     }
   })
 
@@ -52,15 +52,14 @@ describe('health views', () => {
     expect(att?.title).toContain(`${c('red')} red, ${c('orange')} orange`)
   })
 
-  it('attention lists findings and a legend table with one row per rule present', () => {
+  it('attention lists findings and a legend as text lines, one per rule present', () => {
     const sys = richSystem()
     const att = attentionView(sys, testCtx(), 0)
     expect(att.tables[0]?.sheet).toBe('Attention')
     expect(att.tables[0]?.rows).toHaveLength(sys.analysis.findings.length)
-    const legend = att.tables[1]
     const rules = new Set(sys.analysis.findings.map((x) => x.ruleId))
-    expect(legend?.headers).toEqual(['Rule', 'Legend'])
-    expect(legend?.rows).toHaveLength(rules.size)
+    expect(att.tables).toHaveLength(1)
+    expect(att.text).toHaveLength(rules.size)
   })
 
   it('errors: an active-alert finding makes the Active alerts tile non-ok', () => {

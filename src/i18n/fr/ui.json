@@ -35,5 +35,9 @@
   },
   "error": {
     "title": "Erreur"
+  },
+  "table": {
+    "rows_one": "{{count}} ligne",
+    "rows_other": "{{count}} lignes"
   }
 }

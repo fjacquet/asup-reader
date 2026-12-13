@@ -6,7 +6,7 @@ const meta = new Map(RULES.map((m) => [m.id, m]))
 const has = (list: readonly (string | number)[], v: string | number) => list.includes(v)
 
 // Local-time convention: 'YYYY-MM-DD' and 'YYYY-MM-DDTHH:MM:SS' (no zone) both parse as local, like `now`.
-const daysUntil = (iso: string, now: Date): number =>
+export const daysUntil = (iso: string, now: Date): number =>
   (new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).getTime() - now.getTime()) / DAY_MS
 
 const byDays = (days: number, orange: number, red: number): FindingLevel | undefined =>

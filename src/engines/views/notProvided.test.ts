@@ -8,8 +8,13 @@ import { fiferBytes, fiferSystem } from '../../test/fifer'
 import { buildViews } from './build'
 import { applyNotProvided } from './notProvided'
 import { summaryView } from './summary'
+import type { View } from './types'
 
 const t = createT('fr')
+const cellsOf = (v: View) => {
+  const c = v.charts[0]
+  return c?.kind === 'lights' ? (c.rows[0]?.cells ?? []) : []
+}
 const input = (sys: DeckInput['systems'][number]): DeckInput => ({
   systems: [sys],
   failedFiles: [],
@@ -50,7 +55,7 @@ describe('applyNotProvided', () => {
       new Date('2026-12-11T12:00:00'),
     )
     for (const sys of [fiferSystem(), noConcerns]) {
-      const tile = summaryView(sys, testCtx('fr'), 0).tiles[2]
+      const tile = cellsOf(summaryView(sys, testCtx('fr'), 0))[2]
       expect(tile).toMatchObject({
         link: 's0-attention',
         tone: 'unknown',
@@ -59,7 +64,7 @@ describe('applyNotProvided', () => {
     }
   })
   it('summary Alerts tile is unchanged for ASUP', () => {
-    const tile = summaryView(richSystem(), testCtx('fr'), 0).tiles[2]
+    const tile = cellsOf(summaryView(richSystem(), testCtx('fr'), 0))[2]
     expect(tile?.link).toBe('s0-attention')
     expect(tile?.value).not.toBe('Non fourni par cet export')
   })

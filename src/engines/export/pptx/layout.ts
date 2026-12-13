@@ -27,7 +27,7 @@ export function addStatusTile(
     w: o.w,
     h: o.h,
     fill: { color: THEME.white },
-    line: { color: THEME.ice, width: 0.75 },
+    line: { color: THEME.track, width: 0.75 },
     hyperlink,
   })
   slide.addShape('rect', { x: o.x, y: o.y, w: 0.12, h: o.h, fill: { color: o.color } })
@@ -49,7 +49,7 @@ export function addStatusTile(
     h: o.h * 0.3,
     fontFace: FONT,
     fontSize: 13,
-    color: THEME.grey,
+    color: THEME.sub,
     valign: 'top',
   })
 }
@@ -63,6 +63,6 @@ export function addFootnote(slide: PptxGenJS.Slide, text: string): void {
     fontFace: FONT,
     fontSize: 11,
     italic: true,
-    color: THEME.grey,
+    color: THEME.sub,
   })
 }

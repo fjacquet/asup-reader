@@ -14,7 +14,7 @@ export const SLIDE_BODY = {
   titleH: 0.3,
 } as const
 
-const CHAR_W = 0.085 // approx inches per 11pt Calibri character
+export const CHAR_W = 0.085 // approx inches per 11pt Calibri character
 
 /** Row heights: one line is `rowH`, each extra wrapped line of the longest clipped cell `lineH`. */
 export const rowHeights = (rows: string[][], colW: number): number[] =>

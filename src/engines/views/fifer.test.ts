@@ -50,7 +50,7 @@ describe('concernsView', () => {
   })
   it('orders concerns by severity with tones', () => {
     expect(v.tables[0]?.rows.map((r) => r[2])).toEqual(['High', 'Medium', 'Low'])
-    expect(v.tables[0]?.tones).toEqual(['red', 'orange', undefined])
+    expect(v.tables[0]?.tones).toEqual(['red', 'orange', 'accent'])
     expect(v.tables[0]?.sheet).toBe('Concerns')
   })
   it('states nothing red or orange without data', () => {

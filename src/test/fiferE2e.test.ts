@@ -34,11 +34,15 @@ describe('fifer end to end', () => {
     useAsupStore.getState().reset()
   })
 
-  it('fr deck: not-provided notice, CVE and concern, one slide per view', async () => {
+  it('fr deck: not-provided notice, CVE and concern pointers, one slide per view', async () => {
     const { buf, xml, views } = await deck('fr')
     expect(buf.byteLength).toBeGreaterThan(0)
     const all = xml.join('')
-    for (const s of ['Non fourni par cet export', 'CVE-2026-0001', 'No retention lock'])
+    for (const s of [
+      'Non fourni par cet export',
+      'Détail : onglet Excel CVEs',
+      'Détail : onglet Excel Concerns',
+    ])
       expect(all).toContain(s)
     expect(all).not.toContain('Tronqué')
     expect(xml.length).toBe(views.length)

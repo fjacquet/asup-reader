@@ -35,13 +35,7 @@ export const identityView: ViewBuilder = (sys, { t, fmt }, i) => {
       },
       { label: t('value.identity.uptime'), value: uptimeDays(t, id.uptime), tone: 'accent' },
     ],
-    tables: [
-      {
-        headers: [t('value.identity.field'), t('value.identity.value')],
-        rows: rows.map(([k, v]) => [t(`value.identity.${k}`), v]),
-        sheet: 'Systems',
-      },
-    ],
+    facts: rows.map(([k, value]) => ({ label: t(`value.identity.${k}`), value })),
   }
 }
 
@@ -49,12 +43,10 @@ export const valueView: ViewBuilder = (sys, { t, fmt }, i) => {
   const c = sys.analysis.facts.compression
   const pre = c?.preCompGiB
   const post = c?.postCompGiB
-  const win = (label: string, w?: CompWindow) => [
+  const win = (label: string, w?: CompWindow) => ({
     label,
-    fmt.factor(w?.totalFactor),
-    fmt.factor(w?.globalFactor),
-    fmt.factor(w?.localFactor),
-  ]
+    value: `${fmt.factor(w?.totalFactor)} (${t('value.value.global')} ${fmt.factor(w?.globalFactor)}, ${t('value.value.local')} ${fmt.factor(w?.localFactor)})`,
+  })
   return {
     ...detailView(
       sys,
@@ -84,25 +76,12 @@ export const valueView: ViewBuilder = (sys, { t, fmt }, i) => {
               axis: t('value.value.chartSize'),
             },
           ],
-    tables: [
+    facts: [
+      win(t('value.value.last24h'), c?.last24h),
+      win(t('value.value.last7d'), c?.last7d),
       {
-        headers: [
-          t('value.value.window'),
-          t('value.value.total'),
-          t('value.value.global'),
-          t('value.value.local'),
-        ],
-        rows: [
-          win(t('value.value.last24h'), c?.last24h),
-          win(t('value.value.last7d'), c?.last7d),
-          [
-            `${t('value.value.reduction')} ${fmt.pct(c?.reductionPct)}`,
-            fmt.factor(c?.totalFactor),
-            na(t, undefined),
-            na(t, undefined),
-          ],
-        ],
-        sheet: 'Systems',
+        label: `${t('value.value.reduction')} ${fmt.pct(c?.reductionPct)}`,
+        value: fmt.factor(c?.totalFactor),
       },
     ],
   }
@@ -131,7 +110,7 @@ export const mtreeView: ViewBuilder = (sys, { t, fmt }, i) => {
         }),
     t('value.mtree.title'),
   )
-  if (ranked.length === 0) return { ...v, notes: [t('value.mtree.none')] }
+  if (ranked.length === 0) return { ...v, text: [t('value.mtree.none')] }
   return {
     ...v,
     charts: top.length

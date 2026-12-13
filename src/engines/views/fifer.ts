@@ -1,6 +1,6 @@
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Concern, FiferExtras } from '@/types/fifer'
-import { detailView, na } from './helpers'
+import { detailView, na, ring, severityTone } from './helpers'
 import type { Chart, Series, Tone, View, ViewTable } from './types'
 
 const NONE: FiferExtras = {
@@ -16,10 +16,6 @@ const SEVERITY_ORDER = ['high', 'medium', 'low']
 const rank = (s: string): number => {
   const n = SEVERITY_ORDER.indexOf(s.toLowerCase())
   return n < 0 ? SEVERITY_ORDER.length : n
-}
-const severityTone = (s: string): Tone | undefined => {
-  const k = s.toLowerCase()
-  return k === 'high' || k === 'critical' ? 'red' : k === 'medium' ? 'orange' : undefined
 }
 const byDeduction = (a: Concern, b: Concern) => (b.deduction ?? -1) - (a.deduction ?? -1)
 
@@ -87,6 +83,7 @@ export function concernsView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
   const sorted = [...concerns].sort(
     (a, b) => rank(a.severity) - rank(b.severity) || byDeduction(a, b),
   )
+  const chart = ring(concerns.map((c) => ({ label: c.severity, tone: severityTone(c.severity) })))
   const table: ViewTable = {
     title: t('fifer.concerns.title'),
     headers: ['category', 'focus', 'severity', 'deduction', 'concern', 'details'].map((k) =>
@@ -120,6 +117,7 @@ export function concernsView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
         tone: medium > 0 ? 'orange' : 'primary',
       },
     ],
+    charts: chart ? [chart] : [],
     tables: [table],
     notes: [t('fifer.note.scores')],
   }

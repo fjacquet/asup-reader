@@ -1,4 +1,4 @@
-import { rowHeights, SLIDE_BODY } from '@engines/export/annex'
+import { CHAR_W, rowHeights, SLIDE_BODY } from '@engines/export/annex'
 import type { Chart, Fact, Tile, View, ViewTable } from '@engines/views/types'
 import type PptxGenJS from 'pptxgenjs'
 import type { Translate } from '@/types/deck'
@@ -46,8 +46,101 @@ function addTiles(
   return top + rows.length * (TILE_H + GAP)
 }
 
+const LABEL_W = 2.2
+const HEAD_H = 0.35
+const VALUE_H = 0.3
+const MIN_ROW_H = 0.3
+
+/** Traffic-light grid: a disc per cell with its value under it, column labels above the first row. */
+function addLights(
+  slide: PptxGenJS.Slide,
+  c: Extract<Chart, { kind: 'lights' }>,
+  box: Box,
+  slideOf: (id: string) => number | undefined,
+  t: Translate,
+): void {
+  const labelW = c.rows.some((r) => r.label) ? LABEL_W : 0
+  const cw = (box.w - labelW) / c.cols.length
+  // Rows shrink to fit down to MIN_ROW_H; the rest is left to the workbook, with a note.
+  const room = box.h - HEAD_H
+  const fits = c.rows.length * MIN_ROW_H <= room
+  const rowsRoom = fits ? room : room - NOTE_H // the note takes the bottom band
+  const rows = c.rows.slice(0, fits ? c.rows.length : Math.max(0, Math.floor(rowsRoom / MIN_ROW_H)))
+  const rh = Math.min(1.2, rowsRoom / Math.max(rows.length, 1))
+  const stacked = rh >= 0.6 + VALUE_H + 0.1 // else the value sits beside the disc
+  const d = Math.min(0.6, stacked ? rh - VALUE_H - 0.1 : rh - 0.1)
+  if (rows.length < c.rows.length)
+    addNote(slide, t('deck.moreSystems', { n: c.rows.length - rows.length }), {
+      x: box.x,
+      y: box.y + box.h - NOTE_H,
+      w: box.w,
+    })
+  const link = (id?: string) => {
+    const n = id === undefined ? undefined : slideOf(id)
+    return n === undefined ? undefined : { slide: n }
+  }
+  const text = (s: string, o: PptxGenJS.TextPropsOptions) => {
+    slide.addText(s, { fontFace: FONT, fontSize: 12, valign: 'middle', ...o })
+  }
+  c.cols.forEach((col, i) => {
+    text(col, {
+      x: box.x + labelW + i * cw,
+      y: box.y,
+      w: cw,
+      h: HEAD_H,
+      align: 'center',
+      color: THEME.sub,
+    })
+  })
+  rows.forEach((row, r) => {
+    const y = box.y + HEAD_H + r * rh
+    if (row.label)
+      text(clip(row.label), {
+        x: box.x,
+        y,
+        w: labelW - 0.1,
+        h: d,
+        bold: true,
+        color: THEME.text,
+        hyperlink: link(row.link),
+      })
+    row.cells.forEach((cell, i) => {
+      const x = box.x + labelW + i * cw
+      slide.addShape('ellipse', {
+        x: stacked ? x + (cw - d) / 2 : x + cw / 2 - d - 0.05,
+        y,
+        w: d,
+        h: d,
+        fill: { color: TONE_COLOR[cell.tone] },
+        line: { color: TONE_COLOR[cell.tone], width: 0.75 },
+        hyperlink: link(cell.link),
+      })
+      text(cell.value, {
+        x: stacked ? x : x + cw / 2,
+        y: stacked ? y + d + 0.03 : y + (d - VALUE_H) / 2,
+        w: stacked ? cw : cw / 2,
+        h: VALUE_H,
+        align: stacked ? 'center' : 'left',
+        bold: true,
+        color: THEME.text,
+      })
+    })
+  })
+}
+
 /** pptx draws the first category of a horizontal bar chart at the bottom. */
-function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): void {
+function addChart(
+  pptx: PptxGenJS,
+  slide: PptxGenJS.Slide,
+  c: Chart,
+  box: Box,
+  slideOf: (id: string) => number | undefined,
+  t: Translate,
+): void {
+  if (c.kind === 'lights') {
+    addLights(slide, c, box, slideOf, t)
+    return
+  }
   const base = { ...box, showLegend: true, legendPos: 'b' as const }
   if (c.kind === 'doughnut') {
     slide.addChart(
@@ -65,7 +158,7 @@ function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): 
         chartColors: c.slices.map((s) => TONE_COLOR[s.tone]),
         showPercent: !!c.percent,
         showValue: !c.percent,
-        dataLabelColor: THEME.darkText,
+        dataLabelColor: THEME.text,
         dataLabelFontSize: 11,
       },
     )
@@ -161,7 +254,7 @@ function addViewTable(
       fontFace: FONT,
       fontSize: 11,
       bold: true,
-      color: THEME.navy,
+      color: THEME.primary,
     })
   addTable(slide, tb.headers, tb.rows, {
     ...col,
@@ -178,7 +271,7 @@ function addViewTable(
 function addFacts(slide: PptxGenJS.Slide, facts: Fact[], y: number, col: { x: number; w: number }) {
   const cell = (text: string, o: PptxGenJS.TableCellProps = {}): PptxGenJS.TableCell => ({
     text: clip(text),
-    options: { fontFace: FONT, fontSize: 11, color: THEME.darkText, ...o },
+    options: { fontFace: FONT, fontSize: 11, color: THEME.text, ...o },
   })
   const heights = rowHeights(
     facts.map((f) => [f.label, f.value]),
@@ -194,7 +287,7 @@ function addFacts(slide: PptxGenJS.Slide, facts: Fact[], y: number, col: { x: nu
       y,
       colW: [col.w / 2, col.w / 2],
       rowH: heights,
-      border: { type: 'solid', pt: 0.5, color: THEME.ice },
+      border: { type: 'solid', pt: 0.5, color: THEME.track },
     },
   )
   return y + heights.reduce((a, h) => a + h, 0) + 0.1
@@ -211,34 +304,46 @@ export function renderView(
   const tilesTop = view.subtitle ? 1.5 : 1.2
   const bodyTop = view.tiles.length ? addTiles(slide, view.tiles, tilesTop, slideOf) : tilesTop
   const { chart, table } = LAYOUT_B
+  // Detail tables live in the workbook; only the annex and the title slide still draw them.
+  const drawTables = view.kind === 'annex' || view.kind === 'title'
+  const wide = !view.facts.length && !view.text.length && !(drawTables && view.tables.length)
+  const chartCol = wide ? { x: 0.5, w: FULL_W } : { x: chart.x, w: chart.w }
   const chartTop = Math.max(chart.y, bodyTop)
   const each = (chart.y + chart.h - chartTop - GAP * (view.charts.length - 1)) / view.charts.length
   view.charts.forEach((c, i) => {
-    addChart(pptx, slide, c, {
-      x: chart.x,
-      w: chart.w,
-      y: chartTop + i * (each + GAP),
-      h: each,
-    })
+    addChart(pptx, slide, c, { ...chartCol, y: chartTop + i * (each + GAP), h: each }, slideOf, t)
   })
   const col = view.charts.length ? { x: table.x, w: table.w } : { x: 0.5, w: FULL_W }
   let y = view.charts.length ? Math.max(table.y, bodyTop) : bodyTop
   if (view.text.length) {
+    // Wrapped lines count: a long paragraph must not run into the table below.
+    const textH = view.text.reduce(
+      (h, l) => h + Math.max(1, Math.ceil((l.length * CHAR_W) / (col.w - 0.1))) * lineH,
+      0,
+    )
     slide.addText(view.text.join('\n'), {
       ...col,
       y,
-      h: view.text.length * lineH + 0.15,
+      h: textH + 0.15,
       fontFace: FONT,
       fontSize: 11,
-      color: THEME.darkText,
+      color: THEME.text,
       valign: 'top',
     })
-    y += view.text.length * lineH + 0.25
+    y += textH + 0.25
   }
   // Facts are bounded (1-5 rows), so they go first; tables take whatever room is left.
   if (view.facts.length) y = addFacts(slide, view.facts, y, col)
-  view.tables.forEach((tb, k) => {
-    y = addViewTable(slide, tb, y, col, t, view.tables.length - 1 - k)
-  })
-  if (view.notes.length) addFootnote(slide, view.notes.join('\n'))
+  const detail = drawTables
+    ? []
+    : [...new Set(view.tables.flatMap((tb) => (tb.rows.length ? (tb.sheet ?? []) : [])))]
+  if (drawTables)
+    view.tables.forEach((tb, k) => {
+      y = addViewTable(slide, tb, y, col, t, view.tables.length - 1 - k)
+    })
+  const foot = [
+    ...view.notes,
+    ...(detail.length ? [t('deck.detailInExcel', { sheets: detail.join(', ') })] : []),
+  ]
+  if (foot.length) addFootnote(slide, foot.join('\n'))
 }

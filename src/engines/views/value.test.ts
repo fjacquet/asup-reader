@@ -58,14 +58,35 @@ describe('identityView', () => {
     expect(v.tiles[0]?.value).toBe(t('common.notAvailable'))
     expect(v.tiles[0]?.tone).toBe('unknown')
   })
-  it('title has host and model, no chart, 10 rows', () => {
+  it('title has host and model, no chart, 10 facts, no table', () => {
     const sys = richSystem()
     const id = sys.history.latest.identity
     const v = identityView(sys, ctx, 0)
     expect(v.title).toContain(id.hostname)
     expect(v.title).toContain(id.model)
     expect(v.charts).toHaveLength(0)
-    expect(v.tables[0]?.rows).toHaveLength(10)
+    expect(v.tables).toEqual([])
+    expect(v.facts.map((f) => f.label)).toEqual(
+      [
+        'hostname',
+        'model',
+        'ddos',
+        'serial',
+        'chassisSerial',
+        'serviceTag',
+        'uptime',
+        'availSince',
+        'availSystem',
+        'availFs',
+      ].map((k) => t(`value.identity.${k}`)),
+    )
+    const av = sys.analysis.facts.availability
+    expect(v.facts.find((f) => f.label === t('value.identity.availFs'))?.value).toBe(
+      ctx.fmt.pct(av?.fsPct),
+    )
+    expect(v.facts.find((f) => f.label === t('value.identity.availSince'))?.value).toBe(
+      ctx.fmt.date(av?.since),
+    )
   })
 })
 
@@ -77,12 +98,19 @@ describe('valueView', () => {
     if (c?.kind !== 'bar') return
     expect(c.categories).toEqual([t('value.value.preComp'), t('value.value.postComp')])
     expect(c.series[0]?.tones).toEqual(['primary', 'accent'])
-    expect(v.tables[0]?.rows).toHaveLength(3)
+    expect(v.tables).toEqual([])
+    const c24 = richSystem().analysis.facts.compression?.last24h
+    const f24 = v.facts.find((f) => f.label === t('value.value.last24h'))
+    expect(f24?.value).toContain(ctx.fmt.factor(c24?.totalFactor))
+    expect(f24?.value).toContain(ctx.fmt.factor(c24?.globalFactor))
+    expect(f24?.value).toContain(ctx.fmt.factor(c24?.localFactor))
+    expect(v.facts.map((f) => f.label)).toContain(t('value.value.last7d'))
+    expect(v.facts).toHaveLength(3)
   })
-  it('minimal: no chart, table kept', () => {
+  it('minimal: no chart, facts kept', () => {
     const v = valueView(minimalSystem(), ctx, 0)
     expect(v.charts).toHaveLength(0)
-    expect(v.tables[0]?.rows).toHaveLength(3)
+    expect(v.facts).toHaveLength(3)
   })
 })
 

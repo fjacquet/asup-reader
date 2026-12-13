@@ -74,11 +74,15 @@
       "tls": "Version TLS",
       "mfa": "MFA imposée",
       "services": "Services activés"
+    },
+    "expired": " (expiré)",
+    "notDrawn": "{{count}} certificat(s) non représenté(s) (date absente ou au-delà des 15 plus proches)",
+    "chart": {
+      "days": "Jours restants"
     }
   },
   "attention": {
     "title": "Points d'attention",
-    "legend": "Légende",
     "col": {
       "level": "Niveau",
       "category": "Catégorie",

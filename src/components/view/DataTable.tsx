@@ -1,12 +1,20 @@
 import type { ViewTable } from '@engines/views/types'
 import { TONE_VAR } from './tone'
 
-export function DataTable({ table }: { table: ViewTable }) {
+export function DataTable({ table, viewTitle }: { table: ViewTable; viewTitle: string }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-ice">
+    // biome-ignore lint/a11y/useSemanticElements: a scroll container is not a <section>
+    <div
+      role="region"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard access to the scrollable region
+      tabIndex={0}
+      aria-label={table.title ?? viewTitle}
+      className="rounded-lg border border-track"
+      style={{ maxBlockSize: 'min(500px, 80vh)', overflow: 'auto' }}
+    >
       <table className="w-full text-left text-sm">
         {table.title && <caption className="p-2 text-left font-semibold">{table.title}</caption>}
-        <thead className="bg-navy text-white">
+        <thead className="sticky top-0 bg-primary text-white">
           <tr>
             {table.headers.map((h, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: headers may repeat
@@ -16,7 +24,7 @@ export function DataTable({ table }: { table: ViewTable }) {
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr:nth-child(even)]:bg-light">
+        <tbody className="[&>tr:nth-child(even)]:bg-surface">
           {table.rows.map((row, i) => {
             const tone = table.tones?.[i]
             return (

@@ -56,7 +56,12 @@ describe('buildViews', () => {
   it('every tile link is a view id; system 2 links stay in system 2', () => {
     const vs = views({ systems: [richSystem(), minimalSystem()] })
     const all = new Set(ids(vs))
-    const links = vs.flatMap((v) => v.tiles.flatMap((x) => (x.link ? [[v.id, x.link]] : [])))
+    const links = vs.flatMap((v) => {
+      const lit = v.charts.flatMap((c) =>
+        c.kind === 'lights' ? c.rows.flatMap((r) => r.cells) : [],
+      )
+      return [...v.tiles, ...lit].flatMap((x) => (x.link ? [[v.id, x.link]] : []))
+    })
     expect(links.length).toBeGreaterThan(0)
     for (const [from, to] of links) {
       expect(all.has(to as string)).toBe(true)

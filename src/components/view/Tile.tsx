@@ -4,7 +4,7 @@ import { TONE_VAR } from './tone'
 export function Tile({ tile }: { tile: TileModel }) {
   const body = (
     <>
-      <div className="text-xs font-medium uppercase tracking-wide text-grey">{tile.label}</div>
+      <div className="text-xs font-medium uppercase tracking-wide text-sub">{tile.label}</div>
       <div className="mt-1 text-2xl font-bold" style={{ color: TONE_VAR[tile.tone] }}>
         {tile.value}
       </div>

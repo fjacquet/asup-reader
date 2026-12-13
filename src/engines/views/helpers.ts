@@ -1,6 +1,6 @@
 import type { SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingLevel } from '@/types/facts'
-import type { Level, Tone, View, ViewKind, ViewTable } from './types'
+import type { Chart, Level, Tone, View, ViewKind, ViewTable } from './types'
 
 const TITLE_MAX = 90
 
@@ -23,6 +23,32 @@ export function subjectTone(
     findings.filter((f) => ruleIds.includes(f.ruleId) && f.subject === subject),
   )
   return level === 'ok' ? undefined : level
+}
+
+/** Severity word to tone; never ok, an unknown word is grey. */
+export function severityTone(s: string): Tone {
+  const k = s.toLowerCase()
+  if (['critical', 'high', 'error', 'emergency', 'alert'].includes(k)) return 'red'
+  if (['major', 'medium', 'warning'].includes(k)) return 'orange'
+  return ['minor', 'low', 'notice', 'info'].includes(k) ? 'accent' : 'unknown'
+}
+
+const WORST: Tone[] = ['red', 'orange']
+
+/** One doughnut slice per distinct label (count, first-seen order); undefined when empty. */
+export function ring(items: { label: string; tone: Tone }[]): Chart | undefined {
+  const slices: { label: string; value: number; tone: Tone }[] = []
+  for (const { label, tone } of items) {
+    const s = slices.find((x) => x.label === label)
+    if (!s) slices.push({ label, value: 1, tone })
+    else {
+      s.value++
+      // Worst wins, so a red item is never hidden in a calm slice.
+      if (WORST.includes(tone) && !(s.tone === 'red' || (s.tone === 'orange' && tone === 'orange')))
+        s.tone = tone
+    }
+  }
+  return slices.length ? { kind: 'doughnut', slices } : undefined
 }
 
 export const countLevel = (findings: Finding[], level: FindingLevel): number =>

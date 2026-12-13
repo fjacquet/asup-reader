@@ -28,16 +28,16 @@ function Shell() {
   if (!deck)
     return (
       <main className="mx-auto max-w-3xl p-8">
-        <h1 className="mb-6 text-center text-3xl font-semibold text-navy">{t('ui.appTitle')}</h1>
+        <h1 className="mb-6 text-center text-3xl font-semibold text-primary">{t('ui.appTitle')}</h1>
         <DropZone onFiles={(f) => void ingest(f)} busy={busy} variant="hero" />
       </main>
     )
   return (
     <main className="mx-auto flex max-w-screen-2xl flex-col gap-6 p-8">
       <header className="flex items-center gap-4 print:hidden">
-        <h1 className="mr-auto text-2xl font-semibold text-navy">{t('ui.appTitle')}</h1>
+        <h1 className="mr-auto text-2xl font-semibold text-primary">{t('ui.appTitle')}</h1>
         <DropZone onFiles={(f) => void ingest(f)} busy={busy} variant="compact" />
-        <button type="button" onClick={reset} className="rounded border border-grey px-4 py-2">
+        <button type="button" onClick={reset} className="rounded border border-sub px-4 py-2">
           {t('ui.reset')}
         </button>
       </header>

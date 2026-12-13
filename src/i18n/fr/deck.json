@@ -24,7 +24,6 @@
     },
     "noneConfigured": "aucune configurée",
     "fullBy": "{{date}}",
-    "topFindings": "Constats prioritaires",
     "noFindings": "Aucun constat",
     "encryption": "{{state}}"
   },
@@ -68,5 +67,7 @@
   },
   "badge": {
     "sheet": "Suite dans l'onglet Excel « {{sheet}} »"
-  }
+  },
+  "detailInExcel": "Détail : onglet Excel {{sheets}}",
+  "moreSystems": "+{{n}} systèmes : onglet Excel Systems"
 }
