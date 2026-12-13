@@ -184,17 +184,20 @@ function Lights({ chart }: { chart: Extract<ChartModel, { kind: 'lights' }> }) {
           <span className="font-medium">{link(r.link, r.label)}</span>
           {r.cells.map((cell, j) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: cells have no identity
-            <span key={j} className="flex justify-center">
+            <span key={j} className="flex flex-col items-center gap-0.5">
               {link(
                 r.link,
-                <span
-                  data-disc
-                  role="img"
-                  aria-label={`${chart.cols[j] ?? ''}: ${cell.value}`}
-                  className="inline-flex min-w-7 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold text-white"
-                  style={{ backgroundColor: TONE_VAR[cell.tone] }}
-                >
-                  {cell.value}
+                <span className="flex flex-col items-center gap-0.5">
+                  <span
+                    data-disc
+                    role="img"
+                    aria-label={`${chart.cols[j] ?? ''}: ${cell.value}`}
+                    className="inline-block size-4 rounded-full"
+                    style={{ backgroundColor: TONE_VAR[cell.tone] }}
+                  />
+                  <span data-value className="text-xs" style={{ color: 'var(--color-text)' }}>
+                    {cell.value}
+                  </span>
                 </span>,
               )}
             </span>

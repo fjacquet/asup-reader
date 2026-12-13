@@ -132,6 +132,9 @@ it('lights render a disc per cell with an accessible name, linked ones are ancho
   expect(discs[0]?.closest('a')?.getAttribute('href')).toBe('#s0-x')
   expect(discs[6]?.closest('a')).toBeNull()
   expect(container.querySelector('a[href="#s0-x"]')?.textContent).toContain('R1')
+  const v = container.querySelector('[data-value]') as HTMLElement
+  expect(v.getAttribute('style')).toContain('--color-text')
+  expect(container.innerHTML).not.toContain('text-white')
 })
 
 it('area under a solid line only: one polygon at fill-opacity 0.2', () => {

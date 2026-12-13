@@ -14,9 +14,9 @@ export function ViewSection({ view }: { view: View }) {
       {view.subtitle && <p className="text-sub">{view.subtitle}</p>}
       {view.tiles.length > 0 && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {view.tiles.map((t, i) => (
+          {view.tiles.map((tile, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: labels may repeat
-            <Tile key={i} tile={t} />
+            <Tile key={i} tile={tile} />
           ))}
         </div>
       )}
