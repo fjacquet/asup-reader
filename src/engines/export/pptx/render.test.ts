@@ -246,6 +246,13 @@ describe('renderView visual', () => {
     const shown = discYs(r.xml).length
     expect(shown).toBeLessThan(30)
     expect(r.xml).toContain(`+${30 - shown} systems: Excel tab Systems`)
+    const note = blocks(r.xml, '<p:sp>').find((b) => b.includes('Excel tab Systems')) ?? ''
+    const last =
+      blocks(r.xml, '<p:sp>')
+        .filter((b) => b.includes('prst="ellipse"'))
+        .at(-1) ?? ''
+    const h = Number(/<a:ext cx="\d+" cy="(\d+)"/.exec(last)?.[1])
+    expect(offY(last) + h).toBeLessThanOrEqual(offY(note))
   })
 
   it('a lights row label links to its slide', async () => {

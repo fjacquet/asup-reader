@@ -63,10 +63,10 @@ function addLights(
   const cw = (box.w - labelW) / c.cols.length
   // Rows shrink to fit down to MIN_ROW_H; the rest is left to the workbook, with a note.
   const room = box.h - HEAD_H
-  const cap =
-    c.rows.length * MIN_ROW_H <= room ? c.rows.length : Math.floor((room - NOTE_H) / MIN_ROW_H)
-  const rows = c.rows.slice(0, cap)
-  const rh = Math.min(1.2, room / Math.max(rows.length, 1))
+  const fits = c.rows.length * MIN_ROW_H <= room
+  const rowsRoom = fits ? room : room - NOTE_H // the note takes the bottom band
+  const rows = c.rows.slice(0, fits ? c.rows.length : Math.max(0, Math.floor(rowsRoom / MIN_ROW_H)))
+  const rh = Math.min(1.2, rowsRoom / Math.max(rows.length, 1))
   const stacked = rh >= 0.6 + VALUE_H + 0.1 // else the value sits beside the disc
   const d = Math.min(0.6, stacked ? rh - VALUE_H - 0.1 : rh - 0.1)
   if (rows.length < c.rows.length)
