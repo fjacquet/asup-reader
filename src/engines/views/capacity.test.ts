@@ -91,10 +91,10 @@ describe('capacity views', () => {
     expect(v.tables[0]?.rows).toHaveLength(3)
   })
 
-  it('perf without data keeps a note', () => {
+  it('perf without data says so in a text line', () => {
     const v = perfView(minimalSystem(), ctx, 0)
     expect(v.charts).toHaveLength(0)
-    expect(v.notes).toEqual(['No performance data available'])
+    expect(v.text).toEqual(['No performance data available'])
   })
 
   it('disk perf: worst first, undefined latency last, top 12, sheet Disks', () => {

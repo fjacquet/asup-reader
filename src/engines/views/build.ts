@@ -45,7 +45,10 @@ export function buildViews(input: DeckInput, t: Translate): View[] {
   ]
   return views.map((v) => ({
     ...v,
-    tables: v.tables.map((x) => dropEmptyColumns(x, t('common.notAvailable'))),
+    // A tab pointer for a table with no row would send the reader to nothing.
+    tables: v.tables
+      .filter((x) => x.rows.length > 0 || !x.sheet)
+      .map((x) => dropEmptyColumns(x, t('common.notAvailable'))),
   }))
 }
 

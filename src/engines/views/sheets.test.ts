@@ -37,3 +37,19 @@ describe('every deck table points to its Excel tab', () => {
     }
   }
 })
+
+describe('sparse input leaves no empty slide', () => {
+  for (const lang of ['fr', 'en'] as const) {
+    it(`minimal (${lang})`, () => {
+      const views = buildViews(input([minimalSystem()], lang), createT(lang)).filter(
+        (v) => v.kind !== 'annex' && v.kind !== 'title',
+      )
+      const bare = views.filter(
+        (v) => !v.tiles.length && !v.charts.length && !v.facts.length && !v.text.length,
+      )
+      expect(bare.map((v) => v.kind)).toEqual([])
+      // A footnoted tab must hold rows.
+      expect(views.flatMap((v) => v.tables.filter((tb) => tb.sheet && !tb.rows.length))).toEqual([])
+    })
+  }
+})

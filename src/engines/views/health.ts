@@ -66,6 +66,7 @@ export function replicationView(sys: SystemDeckData, ctx: SlideCtx, i: number): 
         })),
       ),
     ),
+    text: repl.length ? [] : [t('deck.summary.noneConfigured')],
     tables: [table],
   }
 }

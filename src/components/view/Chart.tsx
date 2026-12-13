@@ -184,9 +184,9 @@ function Lights({ chart }: { chart: Extract<ChartModel, { kind: 'lights' }> }) {
           <span className="font-medium">{link(r.link, r.label)}</span>
           {r.cells.map((cell, j) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: cells have no identity
-            <span key={j} className="flex flex-col items-center gap-0.5">
+            <span key={j} className="flex justify-center">
               {link(
-                r.link,
+                cell.link ?? r.link,
                 <span className="flex flex-col items-center gap-0.5">
                   <span
                     data-disc

@@ -24,7 +24,6 @@
     },
     "noneConfigured": "none configured",
     "fullBy": "{{date}}",
-    "topFindings": "Top findings",
     "noFindings": "No findings",
     "encryption": "{{state}}"
   },

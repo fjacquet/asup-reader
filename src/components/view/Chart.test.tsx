@@ -137,6 +137,30 @@ it('lights render a disc per cell with an accessible name, linked ones are ancho
   expect(container.innerHTML).not.toContain('text-white')
 })
 
+it('a cell link wins over the row link; the label keeps the row link', () => {
+  const chart: ChartModel = {
+    kind: 'lights',
+    cols: ['a', 'b'],
+    rows: [
+      {
+        label: 'R',
+        link: 's0-row',
+        cells: [
+          { label: 'a', value: '1', tone: 'ok', link: 's0-detail' },
+          { label: 'b', value: '2', tone: 'ok' },
+        ],
+      },
+      { label: '', cells: [{ label: 'a', value: '3', tone: 'ok', link: 's0-only' }] },
+    ],
+  }
+  const { container } = render(<Chart chart={chart} />)
+  const discs = container.querySelectorAll('[data-disc]')
+  expect(discs[0]?.closest('a')?.getAttribute('href')).toBe('#s0-detail')
+  expect(discs[1]?.closest('a')?.getAttribute('href')).toBe('#s0-row')
+  expect(discs[2]?.closest('a')?.getAttribute('href')).toBe('#s0-only')
+  expect(container.querySelector('a[href="#s0-row"]')?.textContent).toContain('R')
+})
+
 it('area under a solid line only: one polygon at fill-opacity 0.2', () => {
   const chart: ChartModel = {
     kind: 'line',

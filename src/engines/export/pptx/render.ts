@@ -334,7 +334,9 @@ export function renderView(
   }
   // Facts are bounded (1-5 rows), so they go first; tables take whatever room is left.
   if (view.facts.length) y = addFacts(slide, view.facts, y, col)
-  const detail = drawTables ? [] : [...new Set(view.tables.flatMap((tb) => tb.sheet ?? []))]
+  const detail = drawTables
+    ? []
+    : [...new Set(view.tables.flatMap((tb) => (tb.rows.length ? (tb.sheet ?? []) : [])))]
   if (drawTables)
     view.tables.forEach((tb, k) => {
       y = addViewTable(slide, tb, y, col, t, view.tables.length - 1 - k)
