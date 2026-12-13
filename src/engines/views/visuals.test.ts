@@ -74,6 +74,32 @@ describe('visuals', () => {
     expect(c.categories.join()).not.toContain('bad')
   })
 
+  it('ring: the worst tone of a label wins', () => {
+    const sys = withFacts(
+      empty,
+      {
+        replication: [
+          { ctx: 1, destination: 'a', state: 'normal' },
+          { ctx: 2, destination: 'b', state: 'normal' },
+        ],
+      },
+      [finding({ ruleId: 'replication.state', subject: 'b' })],
+    )
+    const c = replicationView(sys, ctx, 0).charts[0] as Extract<Chart, { kind: 'doughnut' }>
+    expect(c.slices).toEqual([{ label: 'normal', value: 2, tone: 'red' }])
+  })
+
+  it('security: 17 certificates give 15 bars and a note of 2 not drawn', () => {
+    const many = Array.from({ length: 17 }, (_, n) => ({
+      kind: 'host',
+      subject: `c${n}`,
+      validUntil: `2027-01-${String(n + 1).padStart(2, '0')}`,
+    }))
+    const v = securityView(withFacts(empty, { certificates: many }), ctx, 0)
+    expect((v.charts[0] as Extract<Chart, { kind: 'bar' }>).categories).toHaveLength(15)
+    expect(v.notes.join(' ')).toContain('2 certificate')
+  })
+
   it('fifer: no ring for not-provided alerts', () => {
     const v = errorsView(fiferSystem(), ctx, 0)
     expect(v.charts.some((c) => c.kind === 'doughnut')).toBe(false)

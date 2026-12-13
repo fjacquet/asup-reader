@@ -1,4 +1,4 @@
-import { rowHeights, SLIDE_BODY } from '@engines/export/annex'
+import { CHAR_W, rowHeights, SLIDE_BODY } from '@engines/export/annex'
 import type { Chart, Fact, Tile, View, ViewTable } from '@engines/views/types'
 import type PptxGenJS from 'pptxgenjs'
 import type { Translate } from '@/types/deck'
@@ -225,16 +225,21 @@ export function renderView(
   const col = view.charts.length ? { x: table.x, w: table.w } : { x: 0.5, w: FULL_W }
   let y = view.charts.length ? Math.max(table.y, bodyTop) : bodyTop
   if (view.text.length) {
+    // Wrapped lines count: a long paragraph must not run into the table below.
+    const textH = view.text.reduce(
+      (h, l) => h + Math.max(1, Math.ceil((l.length * CHAR_W) / (col.w - 0.1))) * lineH,
+      0,
+    )
     slide.addText(view.text.join('\n'), {
       ...col,
       y,
-      h: view.text.length * lineH + 0.15,
+      h: textH + 0.15,
       fontFace: FONT,
       fontSize: 11,
       color: THEME.text,
       valign: 'top',
     })
-    y += view.text.length * lineH + 0.25
+    y += textH + 0.25
   }
   // Facts are bounded (1-5 rows), so they go first; tables take whatever room is left.
   if (view.facts.length) y = addFacts(slide, view.facts, y, col)

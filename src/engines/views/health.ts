@@ -293,6 +293,7 @@ export function attentionView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vi
     charts: chartOf(
       ring(findings.map((f) => ({ label: t(`health.level.${f.level}`), tone: f.level }))),
     ),
+    text: present.map((r) => `${t(`rules.${r.id}.label`)} — ${t(`rules.${r.id}.condition`)}`),
     tables: [
       {
         headers: cols(t, 'attention', ['level', 'category', 'rule', 'subject', 'value', 'source']),
@@ -307,15 +308,6 @@ export function attentionView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vi
         tones: findings.map((f) => f.level),
         sheet: 'Attention',
       },
-      ...(present.length
-        ? [
-            {
-              headers: [t('health.attention.col.rule'), t('health.attention.legend')],
-              rows: present.map((r) => [t(`rules.${r.id}.label`), t(`rules.${r.id}.condition`)]),
-              sheet: 'Attention',
-            },
-          ]
-        : []),
     ],
   }
 }
