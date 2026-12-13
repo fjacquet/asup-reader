@@ -1,4 +1,5 @@
 import type { Chart as ChartModel, Series, Tone } from '@engines/views/types'
+import type { ReactNode } from 'react'
 import { TONE_VAR } from './tone'
 
 const W = 400
@@ -126,30 +127,86 @@ function Lines({ chart }: { chart: Extract<ChartModel, { kind: 'line' }> }) {
             </text>
           ),
       )}
-      {series.map((s, k) => (
-        <polyline
+      {series.map((s, k) => {
+        const pts = s.values.map((v, i) => `${x(i)},${y1 - scale(v, max, y1 - y0)}`).join(' ')
+        return (
           // biome-ignore lint/suspicious/noArrayIndexKey: series names may repeat
-          key={k}
-          fill="none"
-          strokeWidth="2"
-          strokeDasharray={s.dashed ? '6 4' : undefined}
-          points={s.values.map((v, i) => `${x(i)},${y1 - scale(v, max, y1 - y0)}`).join(' ')}
-          style={{ stroke: TONE_VAR[s.tone] }}
-        />
-      ))}
+          <g key={k}>
+            {!s.dashed && s.values.length > 0 && (
+              <polygon
+                points={`${pts} ${x(s.values.length - 1)},${y1} ${x(0)},${y1}`}
+                fillOpacity="0.2"
+                style={{ fill: TONE_VAR[s.tone] }}
+              />
+            )}
+            <polyline
+              fill="none"
+              strokeWidth="2"
+              strokeDasharray={s.dashed ? '6 4' : undefined}
+              points={pts}
+              style={{ stroke: TONE_VAR[s.tone] }}
+            />
+          </g>
+        )
+      })}
     </>
   )
 }
 
-const label = (c: ChartModel) =>
-  c.kind === 'doughnut'
-    ? c.slices.map((s) => s.label).join(', ')
-    : c.kind === 'lights'
-      ? ''
-      : (c.series[0]?.name ?? '')
+const label = (c: Exclude<ChartModel, { kind: 'lights' }>) =>
+  c.kind === 'doughnut' ? c.slices.map((s) => s.label).join(', ') : (c.series[0]?.name ?? '')
+
+const link = (href: string | undefined, child: ReactNode) =>
+  href ? (
+    <a href={`#${href}`} className="underline-offset-2 hover:underline">
+      {child}
+    </a>
+  ) : (
+    child
+  )
+
+function Lights({ chart }: { chart: Extract<ChartModel, { kind: 'lights' }> }) {
+  return (
+    <div
+      className="grid items-center gap-x-3 gap-y-2 rounded-lg border border-track bg-white p-3 text-sm"
+      style={{ gridTemplateColumns: `max-content repeat(${chart.cols.length}, 1fr)` }}
+    >
+      <span />
+      {chart.cols.map((c, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: columns may repeat
+        <span key={i} className="text-center text-xs text-sub">
+          {c}
+        </span>
+      ))}
+      {chart.rows.map((r, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: rows may repeat
+        <div key={i} className="contents">
+          <span className="font-medium">{link(r.link, r.label)}</span>
+          {r.cells.map((cell, j) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: cells have no identity
+            <span key={j} className="flex justify-center">
+              {link(
+                r.link,
+                <span
+                  data-disc
+                  role="img"
+                  aria-label={`${chart.cols[j] ?? ''}: ${cell.value}`}
+                  className="inline-flex min-w-7 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold text-white"
+                  style={{ backgroundColor: TONE_VAR[cell.tone] }}
+                >
+                  {cell.value}
+                </span>,
+              )}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export function Chart({ chart }: { chart: ChartModel }) {
-  if (chart.kind === 'lights') return null // drawn by the lights renderer (Task 6)
+  if (chart.kind === 'lights') return <Lights chart={chart} />
   const name = label(chart)
   const total = chart.kind === 'doughnut' ? chart.slices.reduce((a, s) => a + s.value, 0) : 0
   const legend =

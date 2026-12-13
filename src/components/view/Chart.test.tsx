@@ -113,3 +113,38 @@ it('percent doughnut legend shows shares of the total, not the raw values', () =
   expect(items.join('|')).toContain('75')
   expect(items.join('|')).not.toContain('750')
 })
+
+it('lights render a disc per cell with an accessible name, linked ones are anchors', () => {
+  const cells = (v: string) =>
+    Array.from({ length: 6 }, (_, i) => ({ label: `c${i}`, value: v, tone: 'ok' as const }))
+  const chart: ChartModel = {
+    kind: 'lights',
+    cols: ['a', 'b', 'c', 'd', 'e', 'f'],
+    rows: [
+      { label: 'R1', link: 's0-x', cells: cells('1') },
+      { label: 'R2', cells: cells('2') },
+    ],
+  }
+  const { container } = render(<Chart chart={chart} />)
+  const discs = container.querySelectorAll('[data-disc]')
+  expect(discs).toHaveLength(12)
+  expect(discs[0]?.getAttribute('aria-label')).toBe('a: 1')
+  expect(discs[0]?.closest('a')?.getAttribute('href')).toBe('#s0-x')
+  expect(discs[6]?.closest('a')).toBeNull()
+  expect(container.querySelector('a[href="#s0-x"]')?.textContent).toContain('R1')
+})
+
+it('area under a solid line only: one polygon at fill-opacity 0.2', () => {
+  const chart: ChartModel = {
+    kind: 'line',
+    categories: ['a', 'b'],
+    series: [
+      { name: 'use', values: [1, 2], tone: 'primary' },
+      { name: 'limit', values: [3, 3], tone: 'red', dashed: true },
+    ],
+  }
+  const { container } = render(<Chart chart={chart} />)
+  const polys = container.querySelectorAll('polygon')
+  expect(polys).toHaveLength(1)
+  expect(polys[0]?.getAttribute('fill-opacity')).toBe('0.2')
+})

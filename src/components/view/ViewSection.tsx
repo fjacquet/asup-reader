@@ -1,11 +1,14 @@
 import type { View } from '@engines/views/types'
+import { useT } from '@/hooks/useT'
 import { Chart } from './Chart'
 import { DataTable } from './DataTable'
 import { Tile } from './Tile'
 import { TONE_VAR } from './tone'
 
 export function ViewSection({ view }: { view: View }) {
+  const t = useT()
   const annex = view.kind === 'annex'
+  const tablesOpen = view.tiles.length === 0 && view.charts.length === 0
   const body = (
     <div className="mt-3 space-y-4">
       {view.subtitle && <p className="text-sub">{view.subtitle}</p>}
@@ -37,9 +40,14 @@ export function ViewSection({ view }: { view: View }) {
           ))}
         </dl>
       )}
-      {view.tables.map((t, i) => (
+      {view.tables.map((tb, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: tables have no identity
-        <DataTable key={i} table={t} />
+        <details key={i} open={tablesOpen}>
+          <summary className="cursor-pointer text-sm font-semibold">
+            {`${tb.title ?? view.title} — ${t('ui.table.rows', { count: tb.rows.length })}`}
+          </summary>
+          <DataTable table={tb} viewTitle={view.title} />
+        </details>
       ))}
       {view.text.map((p, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs may repeat
