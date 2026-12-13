@@ -48,6 +48,7 @@ function addTiles(
 
 /** pptx draws the first category of a horizontal bar chart at the bottom. */
 function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): void {
+  if (c.kind === 'lights') return // drawn by the lights renderer (Task 5)
   const base = { ...box, showLegend: true, legendPos: 'b' as const }
   if (c.kind === 'doughnut') {
     slide.addChart(

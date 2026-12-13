@@ -1,5 +1,6 @@
 import type { DeckInput, SlideCtx } from '@/types/deck'
 import { countLevel, emptyView, na, statusWord, systemLevel, uptimeDays, worstOf } from './helpers'
+import { themeCols, themeTiles } from './themes'
 import type { View } from './types'
 
 // Local date (YYYY-MM-DD), like analyze.ts and the rules' local-time clock.
@@ -68,11 +69,23 @@ export function titleView(input: DeckInput, { t }: SlideCtx): View {
   }
 }
 
-export function fleetView(input: DeckInput, { t, fmt }: SlideCtx): View {
+export function fleetView(input: DeckInput, ctx: SlideCtx): View {
+  const { t, fmt } = ctx
   const levels = input.systems.map(systemLevel)
   const cols = ['status', 'hostname', 'model', 'ddos', 'uptime', 'used', 'factor', 'alerts']
   return {
     ...emptyView('fleet', 'fleet', t('fleet.overviewTitle')),
+    charts: [
+      {
+        kind: 'lights',
+        cols: themeCols(t),
+        rows: input.systems.map((s, i) => ({
+          label: s.history.latest.identity.hostname,
+          link: `s${i}-summary`,
+          cells: themeTiles(s, ctx, i),
+        })),
+      },
+    ],
     tables: [
       {
         headers: cols.map((c) => t(`fleet.col.${c}`)),

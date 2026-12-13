@@ -142,9 +142,14 @@ function Lines({ chart }: { chart: Extract<ChartModel, { kind: 'line' }> }) {
 }
 
 const label = (c: ChartModel) =>
-  c.kind === 'doughnut' ? c.slices.map((s) => s.label).join(', ') : (c.series[0]?.name ?? '')
+  c.kind === 'doughnut'
+    ? c.slices.map((s) => s.label).join(', ')
+    : c.kind === 'lights'
+      ? ''
+      : (c.series[0]?.name ?? '')
 
 export function Chart({ chart }: { chart: ChartModel }) {
+  if (chart.kind === 'lights') return null // drawn by the lights renderer (Task 6)
   const name = label(chart)
   const total = chart.kind === 'doughnut' ? chart.slices.reduce((a, s) => a + s.value, 0) : 0
   const legend =
