@@ -30,12 +30,12 @@ export function DropZone({ onFiles, busy, variant }: Props) {
         if (!busy) emit(e.dataTransfer.files)
       }}
       className={`flex flex-col items-center gap-2 rounded-lg border-2 border-dashed text-center ${
-        over ? 'border-teal bg-light' : 'border-grey'
+        over ? 'border-accent bg-surface' : 'border-sub'
       } ${hero ? 'p-12' : 'p-4'}`}
     >
-      {hero && <h2 className="text-xl font-semibold text-navy">{t('ui.drop.title')}</h2>}
+      {hero && <h2 className="text-xl font-semibold text-primary">{t('ui.drop.title')}</h2>}
       {hero && <p>{t('ui.drop.intro')}</p>}
-      {hero && <p className="text-grey">{t('ui.drop.hint')}</p>}
+      {hero && <p className="text-sub">{t('ui.drop.hint')}</p>}
       <input
         ref={input}
         data-testid="drop-input"
@@ -53,11 +53,11 @@ export function DropZone({ onFiles, busy, variant }: Props) {
         type="button"
         disabled={busy}
         onClick={() => input.current?.click()}
-        className="rounded bg-navy px-4 py-2 text-white disabled:opacity-50"
+        className="rounded bg-primary px-4 py-2 text-white disabled:opacity-50"
       >
         {busy ? t('ui.drop.busy') : hero ? t('ui.drop.browse') : t('ui.drop.addMore')}
       </button>
-      {hero && <p className="text-sm text-grey">{t('ui.drop.privacy')}</p>}
+      {hero && <p className="text-sm text-sub">{t('ui.drop.privacy')}</p>}
     </div>
   )
 }

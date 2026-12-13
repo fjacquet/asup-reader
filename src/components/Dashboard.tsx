@@ -31,7 +31,7 @@ export function Dashboard() {
     }
   }, [])
   if (!deck) return null
-  const link = 'text-navy hover:underline'
+  const link = 'text-primary hover:underline'
   return (
     <div className="flex gap-6">
       <nav
@@ -48,7 +48,7 @@ export function Dashboard() {
             {s.history.latest.identity.hostname}
           </a>
         ))}
-        <div className="mt-2 flex flex-col gap-1 border-t border-ice pt-2">
+        <div className="mt-2 flex flex-col gap-1 border-t border-track pt-2">
           <button type="button" className={`${link} text-left`} onClick={() => setAll(true)}>
             {t('ui.nav.expandAll')}
           </button>

@@ -79,7 +79,7 @@ it('bar applies per-point tones and prints value labels', () => {
   const { container } = render(<Chart chart={chart} />)
   const rects = container.querySelectorAll('rect')
   expect(rects[0]?.getAttribute('style')).toContain('--color-orange')
-  expect(rects[1]?.getAttribute('style')).toContain('--color-teal')
+  expect(rects[1]?.getAttribute('style')).toContain('--color-accent')
   const texts = [...container.querySelectorAll('text')].map((e) => e.textContent)
   expect(texts).toContain('5')
   expect(texts).toContain('2.5')

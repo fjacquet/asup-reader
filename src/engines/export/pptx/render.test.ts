@@ -124,7 +124,7 @@ describe('renderView', () => {
     const r = await render(view({ charts: [{ kind: 'doughnut', slices }] }))
     const dl = /<c:dLbls>([\s\S]*?)<\/c:dLbls>/.exec(r.charts[0] ?? '')?.[1] ?? ''
     expect(dl).toContain('<c:showVal val="1"/>')
-    expect(dl).toContain(THEME.darkText)
+    expect(dl).toContain(THEME.text)
     expect(dl).not.toContain('FFFFFF')
   })
 

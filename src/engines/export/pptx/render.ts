@@ -65,7 +65,7 @@ function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): 
         chartColors: c.slices.map((s) => TONE_COLOR[s.tone]),
         showPercent: !!c.percent,
         showValue: !c.percent,
-        dataLabelColor: THEME.darkText,
+        dataLabelColor: THEME.text,
         dataLabelFontSize: 11,
       },
     )
@@ -161,7 +161,7 @@ function addViewTable(
       fontFace: FONT,
       fontSize: 11,
       bold: true,
-      color: THEME.navy,
+      color: THEME.primary,
     })
   addTable(slide, tb.headers, tb.rows, {
     ...col,
@@ -178,7 +178,7 @@ function addViewTable(
 function addFacts(slide: PptxGenJS.Slide, facts: Fact[], y: number, col: { x: number; w: number }) {
   const cell = (text: string, o: PptxGenJS.TableCellProps = {}): PptxGenJS.TableCell => ({
     text: clip(text),
-    options: { fontFace: FONT, fontSize: 11, color: THEME.darkText, ...o },
+    options: { fontFace: FONT, fontSize: 11, color: THEME.text, ...o },
   })
   const heights = rowHeights(
     facts.map((f) => [f.label, f.value]),
@@ -194,7 +194,7 @@ function addFacts(slide: PptxGenJS.Slide, facts: Fact[], y: number, col: { x: nu
       y,
       colW: [col.w / 2, col.w / 2],
       rowH: heights,
-      border: { type: 'solid', pt: 0.5, color: THEME.ice },
+      border: { type: 'solid', pt: 0.5, color: THEME.track },
     },
   )
   return y + heights.reduce((a, h) => a + h, 0) + 0.1
@@ -230,7 +230,7 @@ export function renderView(
       h: view.text.length * lineH + 0.15,
       fontFace: FONT,
       fontSize: 11,
-      color: THEME.darkText,
+      color: THEME.text,
       valign: 'top',
     })
     y += view.text.length * lineH + 0.25

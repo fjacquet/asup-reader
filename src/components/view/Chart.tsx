@@ -157,9 +157,9 @@ export function Chart({ chart }: { chart: ChartModel }) {
         }))
       : chart.series.map((s) => ({ name: s.name, tone: s.tone, note: '', v: undefined }))
   return (
-    <figure className="rounded-lg border border-ice bg-white p-3">
+    <figure className="rounded-lg border border-track bg-white p-3">
       {chart.kind !== 'doughnut' && chart.axis && (
-        <figcaption className="mb-1 text-xs text-grey">{chart.axis}</figcaption>
+        <figcaption className="mb-1 text-xs text-sub">{chart.axis}</figcaption>
       )}
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={name} className="h-auto w-full">
         <title>{name}</title>
@@ -178,7 +178,7 @@ export function Chart({ chart }: { chart: ChartModel }) {
               />
               {l.name}
               {l.v !== undefined && (
-                <span className="text-grey">
+                <span className="text-sub">
                   {fmt(l.v)}
                   {l.note}
                 </span>

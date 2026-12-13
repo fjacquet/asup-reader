@@ -3,10 +3,10 @@ import { TONE_VAR } from './tone'
 
 export function DataTable({ table }: { table: ViewTable }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-ice">
+    <div className="overflow-x-auto rounded-lg border border-track">
       <table className="w-full text-left text-sm">
         {table.title && <caption className="p-2 text-left font-semibold">{table.title}</caption>}
-        <thead className="bg-navy text-white">
+        <thead className="bg-primary text-white">
           <tr>
             {table.headers.map((h, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: headers may repeat
@@ -16,7 +16,7 @@ export function DataTable({ table }: { table: ViewTable }) {
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr:nth-child(even)]:bg-light">
+        <tbody className="[&>tr:nth-child(even)]:bg-surface">
           {table.rows.map((row, i) => {
             const tone = table.tones?.[i]
             return (
