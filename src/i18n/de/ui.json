@@ -22,7 +22,6 @@
   "export": {
     "title": "Export",
     "customer": "Kunde",
-    "lang": "Sprache",
     "annex": "Rohdaten-Anhang einbeziehen",
     "pptx": "PPTX herunterladen",
     "xlsx": "Excel herunterladen",
@@ -39,5 +38,15 @@
   "table": {
     "rows_one": "{{count}} Zeile",
     "rows_other": "{{count}} Zeilen"
+  },
+  "settings": {
+    "theme": "Design",
+    "themeAuto": "Automatisch",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "lang": "Sprache",
+    "units": "Einheiten",
+    "unitsBinary": "Binär ({{small}} / {{big}})",
+    "unitsDecimal": "Dezimal ({{small}} / {{big}})"
   }
 }

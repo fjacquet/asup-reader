@@ -95,6 +95,9 @@ describe('asupStore', () => {
     })
     st().reset()
     expect([st().theme, st().lang, st().units]).toEqual(['dark', 'de', 'decimal'])
+    st().setTheme('auto')
+    st().setUnits('binary')
+    st().setLang('fr')
   })
   it('reset clears everything', () => {
     st().addFiles([rich])

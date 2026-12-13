@@ -22,7 +22,6 @@
   "export": {
     "title": "Export",
     "customer": "Cliente",
-    "lang": "Lingua",
     "annex": "Includi l'appendice grezza",
     "pptx": "Scarica PPTX",
     "xlsx": "Scarica Excel",
@@ -39,5 +38,15 @@
   "table": {
     "rows_one": "{{count}} riga",
     "rows_other": "{{count}} righe"
+  },
+  "settings": {
+    "theme": "Tema",
+    "themeAuto": "Automatico",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro",
+    "lang": "Lingua",
+    "units": "Unità",
+    "unitsBinary": "Binario ({{small}} / {{big}})",
+    "unitsDecimal": "Decimale ({{small}} / {{big}})"
   }
 }
