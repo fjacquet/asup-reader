@@ -33,6 +33,27 @@ describe('fiferView', () => {
     expect(v.charts[0]?.kind).toBe('line')
     expect(v.facts.map((f) => f.value)).toContain(ctx.fmt.date('2030-06-30'))
   })
+  it('trend follows the units: TB in, TB out when decimal', () => {
+    const sys = fiferSystem()
+    const f = sys.fifer
+    if (!f) throw new Error('fifer expected')
+    const trend = [
+      { date: '2026-01-01', usedTB: 500, sizeTB: 800 },
+      { date: '2026-02-01', usedTB: 500, sizeTB: 800 },
+    ]
+    const s = { ...sys, fifer: { ...f, trend } }
+    const line = (c: ReturnType<typeof testCtx>) => {
+      const ch = fiferView(s, c, 0).charts[0]
+      if (ch?.kind !== 'line') throw new Error('line chart expected')
+      return ch
+    }
+    const dec = line(testCtx('en', 'decimal'))
+    expect(dec.series[0]?.values[0]).toBeCloseTo(500, 9)
+    expect(dec.axis).toBe('TB')
+    const bin = line(testCtx('en', 'binary'))
+    expect(bin.series[0]?.values[0]).toBeCloseTo(500e12 / 2 ** 40, 9)
+    expect(bin.axis).toBe('TiB')
+  })
   it('states nothing red or orange without data', () => {
     expect(fiferView(empty, ctx, 0).tiles.every((t) => t.tone === 'primary')).toBe(true)
   })

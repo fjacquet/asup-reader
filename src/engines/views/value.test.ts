@@ -211,6 +211,16 @@ describe('value chart', () => {
     ])
     expect(ch?.kind === 'bar' && ch.axis).toContain('TiB')
   })
+  it('follows decimal units', () => {
+    const sys = richSystem()
+    const c = sys.analysis.facts.compression
+    const ch = valueView(sys, testCtx('en', 'decimal'), 0).charts[0]
+    expect(ch?.kind === 'bar' && ch.series[0]?.values[0]).toBeCloseTo(
+      ((c?.preCompGiB ?? 0) * 2 ** 30) / 1e12,
+      9,
+    )
+    expect(ch?.kind === 'bar' && ch.axis).toContain('TB')
+  })
 })
 
 describe('mtree without 7-day factor', () => {

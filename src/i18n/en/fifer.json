@@ -24,7 +24,7 @@
     "customer": "Customer"
   },
   "chart": {
-    "axis": "TB",
+    "axis": "{{unit}}",
     "used": "Used",
     "projected": "Projected (fifer)",
     "size": "Size"
