@@ -77,8 +77,8 @@ Languages
 - Theme choice is web only; language and units drive web + PPTX + XLSX + CLI (`--units
   binary|decimal`).
 - "TiO, TO" read as the French labels Tio/To: units are localised per language (fr o, others B).
-- Fifer exports already carry TB values with unknown base: converted nowhere, labels left as
-  exported, noted in the glossary.
+- Fifer `(TB)` columns are decimal TB and already converted to GiB (`tbToGiB`): they follow the
+  units setting like everything else, including the fifer trend chart.
 - Language selector moves from the export panel to the header bar (same store field).
 - Translations ship marked "draft, review welcome" in README and release notes, not in the UI.
 - PPTX/Excel stay light in all languages.
