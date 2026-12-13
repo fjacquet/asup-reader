@@ -68,5 +68,6 @@
   },
   "badge": {
     "sheet": "Suite dans l'onglet Excel « {{sheet}} »"
-  }
+  },
+  "detailInExcel": "Détail : onglet Excel {{sheets}}"
 }

@@ -68,5 +68,6 @@
   },
   "badge": {
     "sheet": "Continued in Excel tab “{{sheet}}”"
-  }
+  },
+  "detailInExcel": "Details: Excel tab {{sheets}}"
 }

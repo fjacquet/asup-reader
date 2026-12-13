@@ -46,9 +46,86 @@ function addTiles(
   return top + rows.length * (TILE_H + GAP)
 }
 
+const LABEL_W = 2.2
+const HEAD_H = 0.35
+const VALUE_H = 0.3
+
+/** Traffic-light grid: a disc per cell with its value under it, column labels above the first row. */
+function addLights(
+  slide: PptxGenJS.Slide,
+  c: Extract<Chart, { kind: 'lights' }>,
+  box: Box,
+  slideOf: (id: string) => number | undefined,
+): void {
+  const labelW = c.rows.some((r) => r.label) ? LABEL_W : 0
+  const cw = (box.w - labelW) / c.cols.length
+  const rh = Math.min(1.2, (box.h - HEAD_H) / Math.max(c.rows.length, 1))
+  const d = Math.min(0.6, Math.max(0.2, rh - VALUE_H - 0.1), cw * 0.8)
+  const link = (id?: string) => {
+    const n = id === undefined ? undefined : slideOf(id)
+    return n === undefined ? undefined : { slide: n }
+  }
+  const text = (s: string, o: PptxGenJS.TextPropsOptions) => {
+    slide.addText(s, { fontFace: FONT, fontSize: 12, valign: 'middle', ...o })
+  }
+  c.cols.forEach((col, i) => {
+    text(col, {
+      x: box.x + labelW + i * cw,
+      y: box.y,
+      w: cw,
+      h: HEAD_H,
+      align: 'center',
+      color: THEME.sub,
+    })
+  })
+  c.rows.forEach((row, r) => {
+    const y = box.y + HEAD_H + r * rh
+    if (row.label)
+      text(clip(row.label), {
+        x: box.x,
+        y,
+        w: labelW - 0.1,
+        h: d,
+        bold: true,
+        color: THEME.text,
+        hyperlink: link(row.link),
+      })
+    row.cells.forEach((cell, i) => {
+      const x = box.x + labelW + i * cw
+      slide.addShape('ellipse', {
+        x: x + (cw - d) / 2,
+        y,
+        w: d,
+        h: d,
+        fill: { color: TONE_COLOR[cell.tone] },
+        line: { color: TONE_COLOR[cell.tone], width: 0.75 },
+        hyperlink: link(cell.link),
+      })
+      text(cell.value, {
+        x,
+        y: y + d + 0.03,
+        w: cw,
+        h: VALUE_H,
+        align: 'center',
+        bold: true,
+        color: THEME.text,
+      })
+    })
+  })
+}
+
 /** pptx draws the first category of a horizontal bar chart at the bottom. */
-function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): void {
-  if (c.kind === 'lights') return // drawn by the lights renderer (Task 5)
+function addChart(
+  pptx: PptxGenJS,
+  slide: PptxGenJS.Slide,
+  c: Chart,
+  box: Box,
+  slideOf: (id: string) => number | undefined,
+): void {
+  if (c.kind === 'lights') {
+    addLights(slide, c, box, slideOf)
+    return
+  }
   const base = { ...box, showLegend: true, legendPos: 'b' as const }
   if (c.kind === 'doughnut') {
     slide.addChart(
@@ -94,21 +171,25 @@ function addChart(pptx: PptxGenJS, slide: PptxGenJS.Slide, c: Chart, box: Box): 
     )
     return
   }
-  const group = (dashed: boolean) => {
+  const group = (dashed: boolean, type = pptx.ChartType.line) => {
     const ss = c.series.filter((s) => !!s.dashed === dashed)
     return {
-      type: pptx.ChartType.line,
+      type,
       data: ss.map((s) => ({ name: s.name, labels: c.categories, values: s.values })),
       options: {
         chartColors: ss.map((s) => TONE_COLOR[s.tone]),
+        ...(type === pptx.ChartType.area ? { chartColorsOpacity: 20 } : {}),
         ...(dashed ? { lineDash: 'dash', lineDataSymbol: 'none' } : {}),
       },
     }
   }
+  // Solid series are also shaded by an area group, listed first so it sits behind the lines.
   // lineDash is chart-wide in pptxgenjs, so dashed references are a second line group.
   // For multi-type charts pptxgenjs reads the options from the 2nd argument, typed any[].
   slide.addChart(
-    [group(false), group(true)].filter((g) => g.data.length > 0) as PptxGenJS.IChartMulti[],
+    [group(false, pptx.ChartType.area), group(false), group(true)].filter(
+      (g) => g.data.length > 0,
+    ) as PptxGenJS.IChartMulti[],
     {
       ...base,
       ...AXIS,
@@ -212,15 +293,14 @@ export function renderView(
   const tilesTop = view.subtitle ? 1.5 : 1.2
   const bodyTop = view.tiles.length ? addTiles(slide, view.tiles, tilesTop, slideOf) : tilesTop
   const { chart, table } = LAYOUT_B
+  // Detail tables live in the workbook; only the annex and the title slide still draw them.
+  const drawTables = view.kind === 'annex' || view.kind === 'title'
+  const wide = !view.facts.length && !view.text.length && !(drawTables && view.tables.length)
+  const chartCol = wide ? { x: 0.5, w: FULL_W } : { x: chart.x, w: chart.w }
   const chartTop = Math.max(chart.y, bodyTop)
   const each = (chart.y + chart.h - chartTop - GAP * (view.charts.length - 1)) / view.charts.length
   view.charts.forEach((c, i) => {
-    addChart(pptx, slide, c, {
-      x: chart.x,
-      w: chart.w,
-      y: chartTop + i * (each + GAP),
-      h: each,
-    })
+    addChart(pptx, slide, c, { ...chartCol, y: chartTop + i * (each + GAP), h: each }, slideOf)
   })
   const col = view.charts.length ? { x: table.x, w: table.w } : { x: 0.5, w: FULL_W }
   let y = view.charts.length ? Math.max(table.y, bodyTop) : bodyTop
@@ -243,8 +323,14 @@ export function renderView(
   }
   // Facts are bounded (1-5 rows), so they go first; tables take whatever room is left.
   if (view.facts.length) y = addFacts(slide, view.facts, y, col)
-  view.tables.forEach((tb, k) => {
-    y = addViewTable(slide, tb, y, col, t, view.tables.length - 1 - k)
-  })
-  if (view.notes.length) addFootnote(slide, view.notes.join('\n'))
+  const detail = drawTables ? [] : [...new Set(view.tables.flatMap((tb) => tb.sheet ?? []))]
+  if (drawTables)
+    view.tables.forEach((tb, k) => {
+      y = addViewTable(slide, tb, y, col, t, view.tables.length - 1 - k)
+    })
+  const foot = [
+    ...view.notes,
+    ...(detail.length ? [t('deck.detailInExcel', { sheets: detail.join(', ') })] : []),
+  ]
+  if (foot.length) addFootnote(slide, foot.join('\n'))
 }

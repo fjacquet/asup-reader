@@ -24,7 +24,8 @@ async function render(view: View, slideOf: (id: string) => number | undefined = 
   return { xml: slideXml(buf).join(''), charts }
 }
 
-const view = (o: Partial<View>): View => ({ ...emptyView('v', 'summary', 'Title'), ...o })
+// annex by default: the only non-title kind that keeps its tables
+const view = (o: Partial<View>): View => ({ ...emptyView('v', 'annex', 'Title'), ...o })
 const tile = (value: string, link?: string): Tile => ({
   label: `L${value}`,
   value,
@@ -157,6 +158,66 @@ describe('renderView', () => {
     }
     const r = await render(view({ charts: [chart] }))
     expect(r.charts[0]?.match(/prstDash val="dash"/g)).toHaveLength(1)
+  })
+})
+
+describe('renderView visual', () => {
+  const tbl = [{ headers: ['HDR-X'], rows: [['1']], sheet: 'Replication' }]
+  it('detail view draws no table but points to the Excel tab', async () => {
+    const r = await render(view({ kind: 'replication', tables: tbl }))
+    expect(r.xml).not.toContain('a:tbl')
+    expect(r.xml).toContain('Details: Excel tab Replication')
+  })
+
+  it('annex keeps tables', async () => {
+    const r = await render(view({ kind: 'annex', tables: tbl }))
+    expect(r.xml).toContain('a:tbl')
+    expect(r.xml).not.toContain('Details: Excel tab')
+  })
+
+  it('lights draw one linked ellipse per cell', async () => {
+    const tones = ['ok', 'orange', 'red', 'unknown', 'ok', 'orange'] as const
+    const cells = tones.map((tone, i) => ({ label: `C${i}`, value: `V${i}`, tone, link: `d${i}` }))
+    const chart: Chart = {
+      kind: 'lights',
+      cols: cells.map((c) => `COL${c.label}`),
+      rows: [{ label: '', cells }],
+    }
+    const r = await render(
+      view({ kind: 'summary', charts: [chart] }),
+      (id) => Number(id.slice(1)) + 2,
+    )
+    const discs = blocks(r.xml, '<p:sp>').filter((b) => b.includes('prst="ellipse"'))
+    expect(discs).toHaveLength(6)
+    discs.forEach((d, i) => {
+      expect(d).toContain(TONE_COLOR[tones[i] ?? 'ok'])
+      expect(d).toContain('hlinksldjump')
+    })
+    expect(r.xml).toContain('V3')
+    expect(r.xml).toContain('COLC5')
+  })
+
+  it('a chart alone takes the full body width', async () => {
+    const r = await render(view({ kind: 'replication', charts: [bar] }))
+    const frame = blocks(r.xml, '<p:graphicFrame>').find((b) => b.includes('c:chart')) ?? ''
+    expect(Number(/<a:ext cx="(\d+)"/.exec(frame)?.[1])).toBe(Math.round(SLIDE_BODY.width * EMU))
+  })
+
+  it('line charts shade solid series with a 20% area group, not dashed ones', async () => {
+    const chart: Chart = {
+      kind: 'line',
+      categories: ['a', 'b'],
+      series: [
+        { name: 'used', values: [1, 2], tone: 'accent' },
+        { name: 'limit', values: [5, 5], tone: 'red', dashed: true },
+      ],
+    }
+    const r = await render(view({ charts: [chart] }))
+    const c = r.charts[0] ?? ''
+    const area = /<c:areaChart>([\s\S]*?)<\/c:areaChart>/.exec(c)?.[1] ?? ''
+    expect(area).toContain('used')
+    expect(area).not.toContain('limit')
+    expect(area).toContain('<a:alpha val="20000"/>')
   })
 })
 
