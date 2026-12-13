@@ -74,6 +74,11 @@
       "tls": "TLS version",
       "mfa": "MFA enforced",
       "services": "Enabled services"
+    },
+    "expired": " (expired)",
+    "notDrawn": "{{count}} certificate(s) not drawn (date missing or beyond the 15 soonest)",
+    "chart": {
+      "days": "Days left"
     }
   },
   "attention": {

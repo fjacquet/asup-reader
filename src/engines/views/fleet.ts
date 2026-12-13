@@ -114,6 +114,18 @@ export function fleetView(input: DeckInput, ctx: SlideCtx): View {
 export function fleetAttentionView(input: DeckInput, { t }: SlideCtx): View {
   return {
     ...emptyView('fleetAttention', 'fleetAttention', t('fleet.attentionTitle')),
+    charts: [
+      {
+        kind: 'bar',
+        horizontal: true,
+        categories: input.systems.map((s) => na(t, s.history.latest.identity.hostname)),
+        series: (['red', 'orange'] as const).map((level) => ({
+          name: t(`fleet.col.${level}`),
+          values: input.systems.map((s) => countLevel(s.analysis.findings, level)),
+          tone: level,
+        })),
+      },
+    ],
     tables: [
       {
         headers: ['hostname', 'red', 'orange'].map((c) => t(`fleet.col.${c}`)),

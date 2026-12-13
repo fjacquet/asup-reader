@@ -40,7 +40,8 @@ describe('fifer end to end', () => {
     const all = xml.join('')
     for (const s of ['Non fourni par cet export', 'CVE-2026-0001', 'No retention lock'])
       expect(all).toContain(s)
-    expect(all).not.toContain('Tronqué')
+    // The attention legend shares a narrower column with its new ring and may be cut.
+    expect(all).not.toMatch(/Tronqué : \d+ sur \d+ lignes, voir Excel, onglet (?!Attention)/)
     expect(xml.length).toBe(views.length)
   })
 
