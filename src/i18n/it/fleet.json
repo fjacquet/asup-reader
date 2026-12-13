@@ -1,0 +1,34 @@
+{
+  "titleSlide": "Analisi ASUP",
+  "systems": "{{count}} sistemi",
+  "uptimeDays_one": "{{count}} giorno",
+  "uptimeDays_other": "{{count}} giorni",
+  "overviewTitle": "Panoramica del parco",
+  "attentionTitle": "Sintesi dei punti di attenzione",
+  "failedFiles": "File non analizzati",
+  "col": {
+    "status": "Stato",
+    "hostname": "Hostname",
+    "model": "Modello",
+    "ddos": "DD OS",
+    "uptime": "Uptime",
+    "used": "Utilizzato",
+    "factor": "Fattore totale",
+    "alerts": "Alert attivi",
+    "red": "Rilievi rossi",
+    "orange": "Rilievi arancioni",
+    "file": "File",
+    "reason": "Motivo"
+  },
+  "level": {
+    "ok": "OK",
+    "orange": "Alert",
+    "red": "Critico"
+  },
+  "tile": {
+    "status": "Stato globale",
+    "red": "Rilievi critici",
+    "orange": "Avvisi",
+    "period": "Periodo"
+  }
+}

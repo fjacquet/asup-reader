@@ -1,0 +1,9 @@
+{
+  "title": "Appendice — {{section}}",
+  "warningsTitle": "Avvisi di analisi",
+  "noWarnings": "Nessun avviso di analisi",
+  "col": {
+    "section": "Sezione",
+    "message": "Messaggio"
+  }
+}

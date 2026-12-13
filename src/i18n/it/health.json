@@ -1,0 +1,95 @@
+{
+  "level": {
+    "red": "Critico",
+    "orange": "Attenzione"
+  },
+  "replication": {
+    "title": "Replica",
+    "col": {
+      "ctx": "Contesto",
+      "mode": "Modalità",
+      "destination": "Destinazione",
+      "enabled": "Abilitato",
+      "state": "Stato",
+      "error": "Errore"
+    },
+    "tile": {
+      "healthy": "Contesti integri",
+      "total": "Contesti"
+    }
+  },
+  "errors": {
+    "title": "Errori e alert",
+    "col": {
+      "id": "Id",
+      "severity": "Severità",
+      "class": "Classe",
+      "object": "Oggetto",
+      "message": "Messaggio"
+    },
+    "tile": {
+      "active": "Alert attivi",
+      "history": "Alert nello storico",
+      "reboots": "Riavvii",
+      "crashes": "Crash dall'avvio"
+    },
+    "fact": {
+      "crashesLifetime": "Crash (totale)",
+      "kernel": "Righe di errore kernel",
+      "pci": "Righe di errore PCI"
+    }
+  },
+  "hardware": {
+    "title": "Hardware",
+    "col": {
+      "id": "Enclosure",
+      "model": "Modello",
+      "serial": "N. di serie",
+      "state": "Stato",
+      "capacity": "Capacità",
+      "name": "Porta",
+      "speed": "Velocità",
+      "link": "Link",
+      "mtu": "MTU"
+    },
+    "up": "Attivo",
+    "down": "Inattivo",
+    "fact": {
+      "total": "Dischi totali",
+      "failed": "Dischi guasti",
+      "nvram": "Errori NVRAM",
+      "batteries": "Batterie"
+    }
+  },
+  "security": {
+    "title": "Sicurezza",
+    "col": {
+      "kind": "Tipo",
+      "subject": "Soggetto",
+      "validUntil": "Valido fino al"
+    },
+    "fact": {
+      "ntp": "NTP abilitato",
+      "ntpServer": "Ultima sincronizzazione NTP",
+      "tls": "Versione TLS",
+      "mfa": "MFA obbligatoria",
+      "services": "Servizi abilitati"
+    },
+    "expired": " (scaduto)",
+    "notDrawn": "{{count}} certificati non rappresentati (data assente o oltre i 15 più vicini)",
+    "chart": {
+      "days": "Giorni rimanenti"
+    }
+  },
+  "attention": {
+    "title": "Punti di attenzione",
+    "col": {
+      "level": "Livello",
+      "category": "Categoria",
+      "rule": "Regola",
+      "subject": "Soggetto",
+      "value": "Valore",
+      "source": "Fonte"
+    }
+  }
+}

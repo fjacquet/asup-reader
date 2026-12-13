@@ -1,0 +1,73 @@
+{
+  "status": {
+    "ok": "OK",
+    "orange": "Attenzione",
+    "red": "Critico",
+    "unknown": "n/d"
+  },
+  "summary": {
+    "title": "{{host}} — {{status}}",
+    "subtitle": "{{model}} · DD OS {{ddos}} · ASUP {{date}}",
+    "tile": {
+      "capacity": "Capacità",
+      "compression": "Compressione",
+      "alerts": "Alert",
+      "hardware": "Hardware",
+      "replication": "Replica",
+      "security": "Sicurezza"
+    },
+    "value": {
+      "alerts": "{{red}} / {{orange}}",
+      "disks": "{{failed}} / {{total}}",
+      "contexts": "{{error}} / {{total}}",
+      "locks": "{{locked}} / {{total}}"
+    },
+    "noneConfigured": "nessuna configurata",
+    "fullBy": "{{date}}",
+    "noFindings": "Nessun rilievo",
+    "encryption": "{{state}}"
+  },
+  "title": {
+    "identity": "{{model}}, DD OS {{ddos}}",
+    "value": "{{factor}}",
+    "mtree": "{{count}} MTree",
+    "cyber": "{{locked}} / {{total}} bloccati",
+    "capacityNow": "{{pct}} utilizzato",
+    "trendFull": "pieno stimato {{date}}",
+    "trendNone": "storico insufficiente",
+    "perf": "picco {{peak}}",
+    "diskPerf": "max {{max}}",
+    "replication": "{{ok}} / {{total}} contesti integri",
+    "errors": "{{count}} errori",
+    "hardware": "{{failed}} dischi guasti / {{total}}",
+    "security": "{{count}} punti da trattare",
+    "attention": "{{red}} rossi, {{orange}} arancioni",
+    "mtreeFlagged": "{{count}} MTree, {{flagged}} segnalati"
+  },
+  "chart": {
+    "locked": "Bloccato",
+    "unlocked": "Non bloccato",
+    "used": "Utilizzato",
+    "cleanable": "Recuperabile",
+    "free": "Libero",
+    "inUse": "In uso",
+    "spare": "Spare",
+    "failed": "Guasto",
+    "latency": "Latenza (ms)",
+    "thresholdOrange": "Soglia arancione",
+    "thresholdRed": "Soglia rossa"
+  },
+  "perf": {
+    "metric": "Metrica",
+    "peak": "Picco",
+    "average": "Media",
+    "read": "Lettura",
+    "write": "Scrittura",
+    "ops": "Operazioni"
+  },
+  "badge": {
+    "sheet": "Seguito nella scheda Excel «{{sheet}}»"
+  },
+  "detailInExcel": "Dettaglio: scheda Excel {{sheets}}",
+  "moreSystems": "+{{n}} sistemi: scheda Excel Systems"
+}
