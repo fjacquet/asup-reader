@@ -1,5 +1,5 @@
 import { makeFmt } from '@engines/export/format'
-import { statusWord, systemLevel } from '@engines/views/helpers'
+import { findingValue, statusWord, systemLevel } from '@engines/views/helpers'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { type AnnexEntry, freeLines, planAnnex } from '../annex'
@@ -259,6 +259,7 @@ const perSystem = (tab: string) => tab !== 'Systems' && tab !== 'Failed files'
 export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   const data: Record<string, Rows> = Object.fromEntries(Object.keys(COLUMNS).map((k) => [k, []]))
   const raw: [string, AnnexEntry][] = []
+  const fmt = makeFmt(input.lang, t, input.units)
   input.systems.forEach((sys, i) => {
     const { history, analysis, fifer } = sys
     const { identity } = history.latest
@@ -281,7 +282,11 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
     ]
     for (const [tab, rows] of Object.entries({
       Systems: systems,
-      ...tabRows(f, analysis.findings, fifer),
+      ...tabRows(
+        f,
+        analysis.findings.map((x) => ({ ...x, value: findingValue(x, fmt) })),
+        fifer,
+      ),
     })) {
       // Systems already carries the serial; the others get it so renamed/rebuilt hosts stay distinct.
       data[tab]?.push(
@@ -291,7 +296,6 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
     for (const e of planAnnex(history.latest, i)) if (e.sheet) raw.push([e.sheet, e])
   })
   data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
-  const fmt = makeFmt(input.lang, t, input.units)
   const wb = XLSX.utils.book_new()
   const hasFifer = input.systems.some((s) => s.fifer)
   for (const [name, keys] of Object.entries(COLUMNS)) {

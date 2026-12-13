@@ -18,7 +18,13 @@ export function evaluateFindings(
   now: Date,
 ): Finding[] {
   const out: Finding[] = []
-  const add = (ruleId: string, level: FindingLevel, subject: string, value: string) => {
+  const add = (
+    ruleId: string,
+    level: FindingLevel,
+    subject: string,
+    value: string,
+    license?: Finding['license'],
+  ) => {
     const m = meta.get(ruleId)
     if (m) {
       out.push({
@@ -28,6 +34,7 @@ export function evaluateFindings(
         level,
         subject,
         value,
+        ...(license && { license }),
         source: m.source,
       })
     }
@@ -59,6 +66,7 @@ export function evaluateFindings(
       'orange',
       'system',
       `${capacity.sizeGiB} GiB > ${licenses.activeTierTiB} TiB`,
+      { sizeGiB: capacity.sizeGiB, tierGiB: licenses.activeTierTiB * 1024 },
     )
   }
 
