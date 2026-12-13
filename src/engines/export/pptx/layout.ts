@@ -7,6 +7,10 @@ export const LAYOUT_B = {
   footnoteY: 6.85,
 } as const
 
+/** Largest font (pt) at which `longest` characters fit one line in `wIn` inches (~0.58 em per glyph). */
+export const fitFontSize = (longest: number, wIn: number, max: number, min = 9): number =>
+  Math.max(min, Math.min(max, Math.floor((wIn * 72) / (Math.max(longest, 1) * 0.58))))
+
 export function addStatusTile(
   slide: PptxGenJS.Slide,
   o: {
@@ -37,8 +41,9 @@ export function addStatusTile(
     w: o.w - 0.35,
     h: o.h * 0.55,
     fontFace: FONT,
-    fontSize: 28,
+    fontSize: fitFontSize(o.value.length, o.w - 0.55, 28, 12), // one line, so it never meets the label
     bold: true,
+    fit: 'none',
     color: o.color,
     valign: 'middle',
   })
