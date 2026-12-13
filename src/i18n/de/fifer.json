@@ -1,0 +1,61 @@
+{
+  "title": {
+    "main": "fifer-Scores und Lebenszyklus",
+    "concerns": "{{count}} von fifer festgestellte Auffälligkeiten",
+    "cve": "{{count}} CVEs für dieses Produkt gelistet"
+  },
+  "tile": {
+    "security": "Sicherheits-Score",
+    "operations": "Betriebs-Score",
+    "configuration": "Konfigurations-Score",
+    "risk": "Risikofaktor",
+    "concerns": "Auffälligkeiten",
+    "high": "Hohe Punkte",
+    "medium": "Mittlere Punkte",
+    "total": "CVE",
+    "critical": "Kritisch",
+    "highCve": "Hoch"
+  },
+  "fact": {
+    "modelEos": "Support-Ende des Modells",
+    "ddosEos": "Support-Ende DDOS",
+    "contractStart": "Vertragsbeginn",
+    "contractEnd": "Vertragsende",
+    "customer": "Kunde"
+  },
+  "chart": {
+    "axis": "{{unit}}",
+    "used": "Belegt",
+    "projected": "fifer-Prognose",
+    "size": "Größe"
+  },
+  "concerns": {
+    "title": "Auffälligkeiten",
+    "col": {
+      "category": "Kategorie",
+      "focus": "Bereich",
+      "severity": "Schweregrad",
+      "deduction": "Abzug",
+      "concern": "Punkt",
+      "details": "Details"
+    }
+  },
+  "cve": {
+    "col": {
+      "id": "CVE",
+      "cvss": "CVSS",
+      "severity": "Schweregrad",
+      "published": "Veröffentlicht",
+      "summary": "Zusammenfassung"
+    }
+  },
+  "note": {
+    "scores": "Scores und Auffälligkeiten stammen aus der fifer-Analyse und sind unverändert übernommen",
+    "cve": "Vom Export für dieses Produkt gelistete CVEs; ihre Anwendbarkeit auf diese Version ist nicht angegeben"
+  },
+  "notProvided": {
+    "label": "Daten",
+    "value": "Von diesem Export nicht geliefert",
+    "hardwareLabel": "Disks, Shelves, NVRAM"
+  }
+}

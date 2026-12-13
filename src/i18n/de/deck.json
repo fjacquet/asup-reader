@@ -1,0 +1,73 @@
+{
+  "status": {
+    "ok": "OK",
+    "orange": "Warnung",
+    "red": "Kritisch",
+    "unknown": "k. A."
+  },
+  "summary": {
+    "title": "{{host}} — {{status}}",
+    "subtitle": "{{model}} · DD OS {{ddos}} · ASUP {{date}}",
+    "tile": {
+      "capacity": "Kapazität",
+      "compression": "Kompression",
+      "alerts": "Alerts",
+      "hardware": "Hardware",
+      "replication": "Replikation",
+      "security": "Sicherheit"
+    },
+    "value": {
+      "alerts": "{{red}} / {{orange}}",
+      "disks": "{{failed}} / {{total}}",
+      "contexts": "{{error}} / {{total}}",
+      "locks": "{{locked}} / {{total}}"
+    },
+    "noneConfigured": "keine konfiguriert",
+    "fullBy": "{{date}}",
+    "noFindings": "Keine Befunde",
+    "encryption": "{{state}}"
+  },
+  "title": {
+    "identity": "{{model}}, DD OS {{ddos}}",
+    "value": "{{factor}}",
+    "mtree": "{{count}} MTrees",
+    "cyber": "{{locked}} / {{total}} gesperrt",
+    "capacityNow": "{{pct}} belegt",
+    "trendFull": "voll voraussichtlich {{date}}",
+    "trendNone": "zu wenig Verlauf",
+    "perf": "Spitze {{peak}}",
+    "diskPerf": "max. {{max}}",
+    "replication": "{{ok}} / {{total}} Kontexte fehlerfrei",
+    "errors": "{{count}} Fehler",
+    "hardware": "{{failed}} Disk(s) ausgefallen / {{total}}",
+    "security": "{{count}} offene(r) Punkt(e)",
+    "attention": "{{red}} rot, {{orange}} orange",
+    "mtreeFlagged": "{{count}} MTrees, {{flagged}} auffällig"
+  },
+  "chart": {
+    "locked": "Gesperrt",
+    "unlocked": "Nicht gesperrt",
+    "used": "Belegt",
+    "cleanable": "Rückgewinnbar",
+    "free": "Frei",
+    "inUse": "In Betrieb",
+    "spare": "Spare",
+    "failed": "Ausgefallen",
+    "latency": "Latenz (ms)",
+    "thresholdOrange": "Schwelle Orange",
+    "thresholdRed": "Schwelle Rot"
+  },
+  "perf": {
+    "metric": "Metrik",
+    "peak": "Spitze",
+    "average": "Mittelwert",
+    "read": "Lesen",
+    "write": "Schreiben",
+    "ops": "Operationen"
+  },
+  "badge": {
+    "sheet": "Weiter im Excel-Blatt „{{sheet}}“"
+  },
+  "detailInExcel": "Details: Excel-Blatt {{sheets}}",
+  "moreSystems": "+{{n}} Systeme: Excel-Blatt Systems"
+}

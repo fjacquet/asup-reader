@@ -14,7 +14,7 @@ describe('units', () => {
   it('names the symbols per language and system', () => {
     expect(unitSymbols('fr', 'binary')).toEqual({ small: 'Gio', big: 'Tio' })
     expect(unitSymbols('fr', 'decimal')).toEqual({ small: 'Go', big: 'To' })
-    // de/it join Lang in T4; the cast keeps this test valid until then
+    // 'it' joins Lang in T5; the cast keeps this test valid until then
     for (const l of ['en', 'de', 'it'] as Lang[]) {
       expect(unitSymbols(l, 'binary')).toEqual({ small: 'GiB', big: 'TiB' })
       expect(unitSymbols(l, 'decimal')).toEqual({ small: 'GB', big: 'TB' })

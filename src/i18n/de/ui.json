@@ -1,0 +1,43 @@
+{
+  "appTitle": "ASUP reader",
+  "drop": {
+    "intro": "Wandelt Data-Domain-ASUP-Dateien in eine Kundenpräsentation und eine Excel-Arbeitsmappe um.",
+    "title": "ASUP-Dateien hier ablegen",
+    "hint": ".txt, .gz, .zip oder .xlsx — mehrere Dateien = mehrere Zeitpunkte",
+    "browse": "Durchsuchen",
+    "addMore": "ASUPs hinzufügen",
+    "busy": "Analyse läuft…",
+    "privacy": "100 % lokale Verarbeitung: Keine Datei verlässt den Browser."
+  },
+  "nav": {
+    "title": "Systeme",
+    "expandAll": "Alle aufklappen",
+    "collapseAll": "Alle zuklappen"
+  },
+  "failedReason": {
+    "not-asup": "kein ASUP",
+    "no-identity": "Identität nicht gefunden",
+    "unreadable": "nicht lesbar"
+  },
+  "export": {
+    "title": "Export",
+    "customer": "Kunde",
+    "lang": "Sprache",
+    "annex": "Rohdaten-Anhang einbeziehen",
+    "pptx": "PPTX herunterladen",
+    "xlsx": "Excel herunterladen",
+    "busy": "Wird erzeugt…"
+  },
+  "reset": "Neu starten",
+  "toast": {
+    "noSystems": "Kein Data-Domain-ASUP erkannt",
+    "failed": "{{count}} Datei(en) ignoriert"
+  },
+  "error": {
+    "title": "Fehler"
+  },
+  "table": {
+    "rows_one": "{{count}} Zeile",
+    "rows_other": "{{count}} Zeilen"
+  }
+}

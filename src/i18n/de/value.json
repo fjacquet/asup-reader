@@ -1,0 +1,43 @@
+{
+  "identity": {
+    "title": "Identität und Verfügbarkeit",
+    "field": "Feld",
+    "value": "Wert",
+    "hostname": "Hostname",
+    "model": "Modell",
+    "ddos": "DD-OS-Version",
+    "serial": "Seriennummer",
+    "chassisSerial": "Chassis-Seriennr.",
+    "serviceTag": "Service Tag",
+    "uptime": "Laufzeit",
+    "availSince": "Verfügbar seit",
+    "availSystem": "Verfügbarkeit des Systems",
+    "availFs": "Verfügbarkeit des Dateisystems"
+  },
+  "value": {
+    "title": "Datenreduktion",
+    "preComp": "Vor Kompression",
+    "postComp": "Nach Kompression",
+    "chartSize": "Größe ({{unit}})",
+    "window": "Zeitfenster",
+    "total": "Gesamtfaktor",
+    "global": "Globaler Faktor",
+    "local": "Lokaler Faktor",
+    "last24h": "Letzte 24 Stunden",
+    "last7d": "Letzte 7 Tage",
+    "reduction": "Reduktion"
+  },
+  "mtree": {
+    "title": "MTree-Kompression",
+    "path": "MTree",
+    "preComp": "Vor Kompression",
+    "factor": "Faktor (7 T)",
+    "none": "Keine Kompressionsdaten pro MTree"
+  },
+  "cyber": {
+    "title": "Cyber-Resilienz",
+    "path": "MTree",
+    "mode": "Retention-Lock-Modus",
+    "snapshots": "Snapshots (gesamt / nicht abgelaufen)"
+  }
+}
