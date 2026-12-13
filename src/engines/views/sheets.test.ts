@@ -29,12 +29,10 @@ describe('every deck table points to its Excel tab', () => {
         const i = input(systems(), lang)
         const t = createT(lang)
         const tabs = XLSX.read(buildWorkbook(i, t), { type: 'array' }).SheetNames
-        const missing = buildViews(i, t)
+        const sheets = buildViews(i, t)
           .filter((v) => v.kind !== 'annex' && v.kind !== 'title')
-          .flatMap((v) => v.tables.map((tb) => `${v.id}/${tb.title ?? ''}: ${tb.sheet}`))
-          .filter((s, n, all) => all.indexOf(s) === n)
-          .filter((s) => !tabs.includes(s.split(': ').slice(1).join(': ')))
-        expect(missing).toEqual([])
+          .flatMap((v) => v.tables.map((tb) => tb.sheet))
+        expect(sheets.filter((s) => s === undefined || !tabs.includes(s))).toEqual([])
       })
     }
   }
