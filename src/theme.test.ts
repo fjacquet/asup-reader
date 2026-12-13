@@ -83,6 +83,6 @@ it('no hard-coded white in components or App', () => {
   }
   walk('src/components')
   for (const f of files) {
-    expect(readFileSync(f, 'utf8'), f).not.toMatch(/bg-white|text-white|#fff\b/i)
+    expect(readFileSync(f, 'utf8'), f).not.toMatch(/bg-white|text-white|#f{3}(?:f{3})?\b/i)
   }
 })
