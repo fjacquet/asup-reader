@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { strToU8 } from 'fflate'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fiferBytes } from '@/test/fifer'
-import { useAsupStore } from './asupStore'
+import { defaultLang, useAsupStore } from './asupStore'
 
 const load = (name: string) => ({
   name,
@@ -13,6 +13,18 @@ const minimal = load('asup-minimal.txt')
 const st = () => useAsupStore.getState()
 
 beforeEach(() => st().reset())
+afterEach(() => vi.unstubAllGlobals())
+
+describe('defaultLang', () => {
+  it.each([
+    ['de-CH', 'de'],
+    ['it-IT', 'it'],
+    ['pt', 'en'],
+  ])('%s -> %s', (language, lang) => {
+    vi.stubGlobal('navigator', { language })
+    expect(defaultLang()).toBe(lang)
+  })
+})
 
 describe('asupStore', () => {
   it('builds a deck from a valid ASUP', () => {

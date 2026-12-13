@@ -10,6 +10,10 @@ describe('makeFmt', () => {
     expect(fr.pct(87.44).replace(/\s/g, ' ')).toBe('87,4 %')
     expect(en.pct(87.44)).toBe('87.4%')
   })
+  it('spaces % for fr/de only', () => {
+    expect(makeFmt('de', createT('de')).pct(12, 0).replace(/\s/g, ' ')).toBe('12 %')
+    expect(makeFmt('it', createT('it')).pct(12, 0)).toBe('12%')
+  })
   it('switches GiB to TiB at 1024', () => {
     const v = fr.gib(2048)
     expect(v).toContain('2')

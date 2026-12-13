@@ -2,7 +2,7 @@ import { assembleDeckInput } from '@engines/assemble'
 import { countSystems, ingestAsups } from '@engines/ingest'
 import { create } from 'zustand'
 import type { IngestResult } from '@/types/asup'
-import type { DeckInput, Lang } from '@/types/deck'
+import { type DeckInput, LANGS, type Lang } from '@/types/deck'
 
 export type AsupInput = { name: string; bytes: Uint8Array }
 
@@ -23,11 +23,12 @@ type Actions = {
   reset: () => void
 }
 
-// fr without a navigator (node tests) or on a French browser, else en.
-const defaultLang = (): Lang =>
-  typeof navigator === 'undefined' || navigator.language?.toLowerCase().startsWith('fr')
-    ? 'fr'
-    : 'en'
+// fr without a navigator (node tests), else the browser language if supported, else en.
+export const defaultLang = (): Lang => {
+  if (typeof navigator === 'undefined') return 'fr'
+  const p = navigator.language?.toLowerCase().slice(0, 2)
+  return LANGS.find((l) => l === p) ?? 'en'
+}
 
 const buildDeck = (s: State): DeckInput | null =>
   s.result && countSystems(s.result) > 0

@@ -10,7 +10,11 @@ export function makeFmt(lang: Lang, t: Translate, units: Units = 'binary'): Fmt 
   return {
     num,
     pct: (n, digits = 1) =>
-      n === undefined ? na() : lang === 'fr' ? `${num(n, digits)} %` : `${num(n, digits)}%`,
+      n === undefined
+        ? na()
+        : lang === 'fr' || lang === 'de'
+          ? `${num(n, digits)} %`
+          : `${num(n, digits)}%`,
     gib: (n) => {
       if (n === undefined) return na()
       return toSmall(n, units) >= (units === 'binary' ? 1024 : 1000)
