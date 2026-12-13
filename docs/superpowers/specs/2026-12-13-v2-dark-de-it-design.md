@@ -8,7 +8,13 @@ in fr/en only. Customers include German- and Italian-speaking Swiss sites. One P
 
 ## Goals
 
-- Web dashboard follows the OS colour scheme (light/dark).
+- Web dashboard follows the OS colour scheme by default; the user can force light or dark.
+- Three explicit settings in one header bar, persisted in `localStorage` (preferences only, never
+  ASUP content): **theme** (auto / light / dark), **language** (fr / en / de / it), **units**
+  (binary / decimal).
+- Units: ASUP capacity arrives in GiB. Binary shows GiB/TiB (fr: Gio/Tio), decimal shows GB/TB
+  (fr: Go/To), converted value = GiB × 2^30 / 10^9 (TB = GiB × 2^30 / 10^12). Applies to web, PPTX
+  and Excel. Default stays binary.
 - `Lang` becomes `'fr' | 'en' | 'de' | 'it'`; every output (web UI, PPTX, XLSX, CLI) works in all four.
 - Same key set in all four languages, enforced by test.
 - Number formatting follows the language (`Intl` locale; percent sign spacing: fr/de `12 %`, en/it `12%`).
@@ -45,6 +51,8 @@ Translations:
 ## Design
 
 Dark mode
+- Theme: `data-theme="light|dark"` on `<html>` when forced; `auto` removes it and the
+  `prefers-color-scheme` media query applies. Tokens are defined for both paths.
 - `src/index.css`: add dark values for the 10 `--color-*` tokens, plus new tokens `--color-card`
   (replaces `bg-white`) and `--color-on-primary` (replaces `text-white` on primary/discs).
 - Components: `ViewSection`, `Tile`, `Chart` (2 spots), `DataTable`, `DropZone`, `ExportPanel`,
@@ -57,13 +65,21 @@ Languages
 - `defaultLang()` maps `navigator.language` prefix fr/de/it, else en.
 - `ExportPanel` selector: Français, English, Deutsch, Italiano.
 - CLI `--lang fr|en|de|it`; the "bad --lang" test uses another value.
+- `Units = 'binary' | 'decimal'` in the store; `makeFmt(lang, t, units)`; `fmt.gib` picks
+  GiB/TiB or GB/TB with the localised suffix. Chart values in `capacity.ts`/`value.ts` (divide by
+  1024) and the axis labels (`chartSize`, `usedSeries`) go through one shared converter.
 - `format.ts`: percent spacing per language; `Intl.NumberFormat(lang)` already used for numbers.
 - `docs/i18n-glossary.md`: one table of DD terms × 4 languages, the reference for reviewers.
 - Parity test: all languages vs `fr`, key-for-key, and same `{{placeholders}}` per key.
 
 ## Calls made by me (check these)
 
-- No manual dark toggle (OS preference only).
+- Theme choice is web only; language and units drive web + PPTX + XLSX + CLI (`--units
+  binary|decimal`).
+- "TiO, TO" read as the French labels Tio/To: units are localised per language (fr o, others B).
+- Fifer exports already carry TB values with unknown base: converted nowhere, labels left as
+  exported, noted in the glossary.
+- Language selector moves from the export panel to the header bar (same store field).
 - Translations ship marked "draft, review welcome" in README and release notes, not in the UI.
 - PPTX/Excel stay light in all languages.
 - Branch from `main` after merging PR #9.
