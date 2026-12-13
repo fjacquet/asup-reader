@@ -21,6 +21,7 @@ const input = (sys: DeckInput['systems'][number]): DeckInput => ({
   customer: 'ACME',
   lang: 'fr',
   annex: false,
+  units: 'binary',
   now: new Date('2026-12-11T12:00:00'),
 })
 const fifer = buildViews(input(fiferSystem()), t)

@@ -13,6 +13,7 @@ const input = (systems: DeckInput['systems'], lang: Lang): DeckInput => ({
   customer: 'ACME',
   lang,
   annex: false,
+  units: 'binary',
   now: new Date('2026-12-11T12:00:00'),
 })
 

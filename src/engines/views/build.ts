@@ -33,7 +33,12 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
 
 /** Every view of the deck, in slide order. The only place that builds the ctx. */
 export function buildViews(input: DeckInput, t: Translate): View[] {
-  const ctx: SlideCtx = { t, fmt: makeFmt(input.lang, t), lang: input.lang, now: input.now }
+  const ctx: SlideCtx = {
+    t,
+    fmt: makeFmt(input.lang, t, input.units),
+    lang: input.lang,
+    now: input.now,
+  }
   const views = [
     titleView(input, ctx),
     ...(input.systems.length > 1 ? [fleetView(input, ctx), fleetAttentionView(input, ctx)] : []),

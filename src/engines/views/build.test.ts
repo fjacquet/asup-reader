@@ -12,6 +12,7 @@ const input = (over: Partial<DeckInput> = {}, lang: Lang = 'en'): DeckInput => (
   customer: 'ACME',
   lang,
   annex: false,
+  units: 'binary',
   now: new Date('2026-12-11T12:00:00'),
   ...over,
 })

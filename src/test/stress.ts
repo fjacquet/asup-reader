@@ -46,6 +46,7 @@ export function stressInput(): DeckInput {
     customer: 'Stress',
     lang: 'en',
     annex: true,
+    units: 'binary',
     now: new Date('2026-12-11T12:00:00'),
   }
 }
