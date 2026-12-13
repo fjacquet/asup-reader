@@ -72,6 +72,7 @@ export const capacityNowView: ViewBuilder = (sys, { t, fmt }, i) => {
         headers: [t('deck.perf.metric'), t('xlsx.value')],
         rows,
         tones: [undefined, tone],
+        sheet: 'Systems',
       },
     ],
   }
@@ -135,7 +136,7 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
   return {
     ...detailView(sys, i, 'capacityTrend', message, topic),
     charts,
-    tables: [{ headers: [topic], rows: lines.map((l) => [l]) }],
+    tables: [{ headers: [topic], rows: lines.map((l) => [l]), sheet: 'Capacity history' }],
     notes: projection ? [t('capacity.historyNote', { sheet: 'Capacity history' })] : [],
   }
 }
@@ -179,6 +180,7 @@ export const perfView: ViewBuilder = (sys, { t, fmt }, i) => {
           fmt.num(max(s.values), 1),
           fmt.num(avg(s.values), 1),
         ]),
+        sheet: 'Performance',
       },
     ],
   }
