@@ -17,6 +17,6 @@ it('an unlinked tile is not a link', () => {
 
 it('an unknown tile is never green', () => {
   const { container } = render(<Tile tile={{ label: 'L', value: 'n/a', tone: 'unknown' }} />)
-  expect(container.innerHTML).not.toContain('--color-green')
+  expect(container.innerHTML).not.toContain('--color-ok')
   expect(container.innerHTML).toContain('--color-unknown')
 })
