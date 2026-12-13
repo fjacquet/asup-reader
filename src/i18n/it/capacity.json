@@ -7,7 +7,7 @@
   "licensed": "Active Tier con licenza",
   "licensedVsSize": "{{licensed}} con licenza su {{size}} fisici",
   "trendTitle": "{{host}} - Andamento e proiezione della capacità",
-  "usedSeries": "Utilizzato (TiB)",
+  "usedSeries": "Utilizzato ({{unit}})",
   "insufficientHistory": "Storico insufficiente per proiettare la capacità",
   "slope": "Crescita: {{slope}} GiB/giorno",
   "window": "{{points}} punti, dal {{from}} al {{to}}",

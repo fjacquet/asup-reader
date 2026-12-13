@@ -33,6 +33,17 @@ import frRules from './fr/rules.json'
 import frUi from './fr/ui.json'
 import frValue from './fr/value.json'
 import frXlsx from './fr/xlsx.json'
+import itAnnex from './it/annex.json'
+import itCapacity from './it/capacity.json'
+import itCommon from './it/common.json'
+import itDeck from './it/deck.json'
+import itFifer from './it/fifer.json'
+import itFleet from './it/fleet.json'
+import itHealth from './it/health.json'
+import itRules from './it/rules.json'
+import itUi from './it/ui.json'
+import itValue from './it/value.json'
+import itXlsx from './it/xlsx.json'
 
 /** Each `<domain>.json` nested under its domain key (`fleet.title`); common too. */
 export const resources = {
@@ -79,6 +90,21 @@ export const resources = {
       rules: deRules,
       xlsx: deXlsx,
       ui: deUi,
+    },
+  },
+  it: {
+    translation: {
+      common: itCommon,
+      deck: itDeck,
+      fleet: itFleet,
+      fifer: itFifer,
+      value: itValue,
+      capacity: itCapacity,
+      health: itHealth,
+      annex: itAnnex,
+      rules: itRules,
+      xlsx: itXlsx,
+      ui: itUi,
     },
   },
 }

@@ -16,26 +16,26 @@
 
 ## Terms
 
-| Concept            | fr                     | en                 | de                       | it       |
-| ------------------ | ---------------------- | ------------------ | ------------------------ | -------- |
-| MTree              | MTree                  | MTree              | MTree                    | TBD (T5) |
-| Cleaning           | Nettoyage              | Cleaning           | Cleaning (Bereinigung)   | TBD (T5) |
-| Replication        | Réplication            | Replication        | Replikation              | TBD (T5) |
-| Compression factor | Facteur de compression | Compression factor | Kompressionsfaktor       | TBD (T5) |
-| Data reduction     | Réduction des données  | Data reduction     | Datenreduktion           | TBD (T5) |
-| Deduplication      | Déduplication          | Deduplication      | Deduplizierung           | TBD (T5) |
-| Retention Lock     | Retention lock         | Retention Lock     | Retention Lock           | TBD (T5) |
-| Cloud Tier         | Cloud Tier             | Cloud Tier         | Cloud Tier               | TBD (T5) |
-| Active Tier        | Active Tier            | Active Tier        | Active Tier              | TBD (T5) |
-| Alerts             | Alertes                | Alerts             | Alerts                   | TBD (T5) |
-| Enclosure / shelf  | Étagère                | Shelf              | Shelf                    | TBD (T5) |
-| Disk               | Disque                 | Disk               | Disk                     | TBD (T5) |
-| Uptime             | Disponibilité          | Uptime             | Verfügbarkeit / Laufzeit | TBD (T5) |
-| Findings           | Constats               | Findings           | Befunde                  | TBD (T5) |
-| Concerns           | Points d'attention     | Concerns           | Auffälligkeiten          | TBD (T5) |
-| Annex              | Annexe                 | Annex              | Anhang                   | TBD (T5) |
-| Severity           | Sévérité               | Severity           | Schweregrad              | TBD (T5) |
-| Certificate        | Certificat             | Certificate        | Zertifikat               | TBD (T5) |
-| Link               | Lien                   | Link               | Link                     | TBD (T5) |
-| Fleet              | Parc                   | Fleet              | Systembestand            | TBD (T5) |
-| Critical / Warning | Critique / Attention   | Critical / Warning | Kritisch / Warnung       | TBD (T5) |
+| Concept            | fr                     | en                 | de                       | it                      |
+| ------------------ | ---------------------- | ------------------ | ------------------------ | ----------------------- |
+| MTree              | MTree                  | MTree              | MTree                    | MTree                   |
+| Cleaning           | Nettoyage              | Cleaning           | Cleaning (Bereinigung)   | Ripulito / Ripulibile   |
+| Replication        | Réplication            | Replication        | Replikation              | Replica                 |
+| Compression factor | Facteur de compression | Compression factor | Kompressionsfaktor       | Fattore di compressione |
+| Data reduction     | Réduction des données  | Data reduction     | Datenreduktion           | Riduzione dei dati      |
+| Deduplication      | Déduplication          | Deduplication      | Deduplizierung           | Deduplica               |
+| Retention Lock     | Retention lock         | Retention Lock     | Retention Lock           | Retention Lock          |
+| Cloud Tier         | Cloud Tier             | Cloud Tier         | Cloud Tier               | Cloud Tier              |
+| Active Tier        | Active Tier            | Active Tier        | Active Tier              | Active Tier             |
+| Alerts             | Alertes                | Alerts             | Alerts                   | Alert                   |
+| Enclosure / shelf  | Étagère                | Shelf              | Shelf                    | Enclosure               |
+| Disk               | Disque                 | Disk               | Disk                     | Disco                   |
+| Uptime             | Disponibilité          | Uptime             | Verfügbarkeit / Laufzeit | Uptime                  |
+| Findings           | Constats               | Findings           | Befunde                  | Rilievi                 |
+| Concerns           | Points d'attention     | Concerns           | Auffälligkeiten          | Punti di attenzione     |
+| Annex              | Annexe                 | Annex              | Anhang                   | Appendice               |
+| Severity           | Sévérité               | Severity           | Schweregrad              | Severità                |
+| Certificate        | Certificat             | Certificate        | Zertifikat               | Certificato             |
+| Link               | Lien                   | Link               | Link                     | Link                    |
+| Fleet              | Parc                   | Fleet              | Systembestand            | Parco                   |
+| Critical / Warning | Critique / Attention   | Critical / Warning | Kritisch / Warnung       | Critico / Attenzione    |

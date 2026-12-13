@@ -4,7 +4,7 @@ import type { FiferExtras } from './fifer'
 
 export const UNITS = ['binary', 'decimal'] as const
 export type Units = (typeof UNITS)[number]
-export const LANGS = ['fr', 'en', 'de'] as const
+export const LANGS = ['fr', 'en', 'de', 'it'] as const
 export type Lang = (typeof LANGS)[number]
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
 

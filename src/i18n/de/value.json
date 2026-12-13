@@ -31,7 +31,7 @@
     "title": "MTree-Kompression",
     "path": "MTree",
     "preComp": "Vor Kompression",
-    "factor": "Faktor (7 T)",
+    "factor": "Faktor (7 Tage)",
     "none": "Keine Kompressionsdaten pro MTree"
   },
   "cyber": {

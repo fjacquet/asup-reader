@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import type { Lang } from '@/types/deck'
 import { toBig, toSmall, unitSymbols } from './units'
 
 describe('units', () => {
@@ -14,8 +13,7 @@ describe('units', () => {
   it('names the symbols per language and system', () => {
     expect(unitSymbols('fr', 'binary')).toEqual({ small: 'Gio', big: 'Tio' })
     expect(unitSymbols('fr', 'decimal')).toEqual({ small: 'Go', big: 'To' })
-    // 'it' joins Lang in T5; the cast keeps this test valid until then
-    for (const l of ['en', 'de', 'it'] as Lang[]) {
+    for (const l of ['en', 'de', 'it'] as const) {
       expect(unitSymbols(l, 'binary')).toEqual({ small: 'GiB', big: 'TiB' })
       expect(unitSymbols(l, 'decimal')).toEqual({ small: 'GB', big: 'TB' })
     }
