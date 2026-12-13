@@ -1,8 +1,9 @@
 import { RULES, THRESHOLDS } from '@engines/findings/rules'
 import { describe, expect, it } from 'vitest'
 import { createT } from '@/i18n'
+import { LANGS } from '@/types/deck'
 
-describe.each(['fr', 'en'] as const)('rules i18n (%s)', (lang) => {
+describe.each(LANGS)('rules i18n (%s)', (lang) => {
   const t = createT(lang)
 
   it.each(RULES.map((r) => r.id))('%s has a label and a condition', (id) => {

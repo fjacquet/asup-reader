@@ -119,7 +119,10 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
       : []
   const lines = projection
     ? [
-        t('capacity.slope', { slope: fmt.num(projection.slopeGiBPerDay, 1) }),
+        t('capacity.slope', {
+          slope: fmt.num(fmt.small(projection.slopeGiBPerDay), 1),
+          unit: fmt.unit.small,
+        }),
         t('capacity.window', {
           points: projection.points,
           from: fmt.date(projection.fromDate),

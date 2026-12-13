@@ -63,6 +63,18 @@ describe('capacity views', () => {
     expect(bin?.kind === 'line' && bin.axis).toContain('TiB')
   })
 
+  it('trend: growth rate follows the units', () => {
+    const sys = richSystem()
+    const slope = sys.analysis.projection?.slopeGiBPerDay ?? 0
+    const text = (lang: 'fr' | 'en', u: 'binary' | 'decimal') =>
+      capacityTrendView(sys, testCtx(lang, u), 0).text.join('\n')
+    expect(text('fr', 'binary')).toContain('Gio/jour')
+    const dec = text('fr', 'decimal')
+    expect(dec).toContain('Go/jour')
+    expect(dec).not.toContain('Gio')
+    expect(dec).toContain(String(Math.round(((slope * 2 ** 30) / 1e9) * 10) / 10).replace('.', ','))
+  })
+
   it('trend: insufficient history without a projection', () => {
     const sys = richSystem()
     const v = capacityTrendView(

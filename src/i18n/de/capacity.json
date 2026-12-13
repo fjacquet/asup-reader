@@ -9,7 +9,7 @@
   "trendTitle": "{{host}} - Kapazitätstrend und Prognose",
   "usedSeries": "Belegt ({{unit}})",
   "insufficientHistory": "Zu wenig Verlauf für eine Kapazitätsprognose",
-  "slope": "Wachstum: {{slope}} GiB/Tag",
+  "slope": "Wachstum: {{slope}} {{unit}}/Tag",
   "window": "{{points}} Datenpunkte, vom {{from}} bis {{to}}",
   "date80": "80 % erreicht am: {{date}}",
   "date90": "90 % erreicht am: {{date}}",

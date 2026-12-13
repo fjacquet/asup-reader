@@ -9,7 +9,7 @@
   "trendTitle": "{{host}} - Tendance et projection de capacité",
   "usedSeries": "Utilisé ({{unit}})",
   "insufficientHistory": "Historique insuffisant pour projeter la capacité",
-  "slope": "Croissance : {{slope}} GiB/jour",
+  "slope": "Croissance : {{slope}} {{unit}}/jour",
   "window": "{{points}} points, du {{from}} au {{to}}",
   "date80": "80 % atteint le : {{date}}",
   "date90": "90 % atteint le : {{date}}",

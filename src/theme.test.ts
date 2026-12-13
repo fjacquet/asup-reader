@@ -50,6 +50,11 @@ it('declares color-scheme and the same dark tokens in both dark blocks', () => {
   expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort())
 })
 
+it('forced theme sets color-scheme for native controls', () => {
+  expect(css).toMatch(/:root\[data-theme='light'\]\s*\{\s*color-scheme:\s*light;/)
+  expect(css).toMatch(/:root\[data-theme='dark'\]\s*\{\s*color-scheme:\s*dark;/)
+})
+
 const pairs: [string, string][] = [
   ['text', 'card'],
   ['text', 'surface'],

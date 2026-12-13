@@ -53,6 +53,14 @@
   --color-unknown: #5b6573;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 body {
   background: var(--color-surface);
   color: var(--color-text);
