@@ -24,7 +24,7 @@
     "customer": "Client"
   },
   "chart": {
-    "axis": "To",
+    "axis": "{{unit}}",
     "used": "Utilisé",
     "projected": "Projection fifer",
     "size": "Taille"

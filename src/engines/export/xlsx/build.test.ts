@@ -31,6 +31,7 @@ const input = (systems: DeckInput['systems']): DeckInput => ({
   customer: 'X',
   lang: 'en',
   annex: true,
+  units: 'binary',
   now: new Date('2026-12-11T12:00:00'),
 })
 const aoa = (wb: XLSX.WorkBook, n: string) =>
@@ -231,5 +232,38 @@ describe('buildWorkbook', () => {
     const [e] = planAnnex(latest, 0)
     const rows = aoa(read([sys]), e?.sheet ?? 'missing')
     expect(rows.some((r) => r[1] === 'x'.repeat(100))).toBe(true)
+  })
+
+  describe('units', () => {
+    const sys = (sizeGiB?: number) => {
+      const b = minimalSystem()
+      const capacity = sizeGiB === undefined ? undefined : { sizeGiB, usedGiB: 10, usedPct: 1 }
+      const facts = { ...b.analysis.facts, capacity } as typeof b.analysis.facts
+      return [{ ...b, analysis: { ...b.analysis, facts } }]
+    }
+    const build = (systems: DeckInput['systems'], units: DeckInput['units'], lang: 'en' | 'fr') =>
+      XLSX.read(buildWorkbook({ ...input(systems), units, lang }, createT(lang)), { type: 'array' })
+    const col = (rows: string[][], re: RegExp) => (rows[0] ?? []).findIndex((h) => re.test(h))
+
+    it('decimal converts GiB columns and labels them GB', () => {
+      const rows = aoa(build(sys(1000), 'decimal', 'en'), 'Systems')
+      const c = col(rows, /^Size/)
+      expect(rows[0]?.[c]).toContain('GB')
+      expect(rows[1]?.[c]).toBeCloseTo((1000 * 2 ** 30) / 1e9)
+    })
+
+    it('binary keeps GiB values and label', () => {
+      const rows = aoa(build(sys(1000), 'binary', 'en'), 'Systems')
+      const c = col(rows, /^Size/)
+      expect(rows[0]?.[c]).toContain('GiB')
+      expect(rows[1]?.[c]).toBe(1000)
+    })
+
+    it('fr decimal uses Go; missing capacity stays empty', () => {
+      const rows = aoa(build(sys(undefined), 'decimal', 'fr'), 'Systems')
+      const c = col(rows, /^Taille/)
+      expect(rows[0]?.[c]).toContain('Go')
+      expect(rows[1]?.[c]).toBeUndefined()
+    })
   })
 })

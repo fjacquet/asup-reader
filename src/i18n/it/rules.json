@@ -1,0 +1,123 @@
+{
+  "category": {
+    "security": "Sicurezza",
+    "configuration": "Configurazione",
+    "operations": "Operatività"
+  },
+  "capacity": {
+    "used": {
+      "label": "Capacità utilizzata",
+      "condition": "Utilizzo ≥ 80 % (arancione), ≥ 90 % (rosso)"
+    },
+    "projection": {
+      "label": "Saturazione prevista",
+      "condition": "Saturazione proiettata entro 365 giorni (arancione), entro 182 giorni (rosso)"
+    },
+    "license": {
+      "label": "Licenza di capacità",
+      "condition": "Capacità utilizzabile superiore allo scaglione di licenza attivo (arancione)"
+    }
+  },
+  "reduction": {
+    "mtree": {
+      "label": "Riduzione dei dati",
+      "condition": "Fattore di riduzione totale a 7 giorni inferiore a 2x per un MTree contenente dati (arancione)"
+    }
+  },
+  "replication": {
+    "state": {
+      "label": "Stato della replica",
+      "condition": "Contesto attivo in errore (rosso) o in uno stato diverso da normale (arancione)"
+    },
+    "disabled": {
+      "label": "Replica disabilitata",
+      "condition": "Almeno un contesto di replica disabilitato (arancione)"
+    }
+  },
+  "alerts": {
+    "active": {
+      "label": "Alert attivi",
+      "condition": "Alert di severità CRITICAL, ALERT o EMERGENCY (rosso), WARNING (arancione)"
+    }
+  },
+  "disk": {
+    "reallocated": {
+      "label": "Settori riallocati",
+      "condition": "Almeno un settore riallocato su un disco (arancione)"
+    },
+    "failed": {
+      "label": "Dischi guasti",
+      "condition": "Almeno un disco guasto (rosso)"
+    },
+    "temperature": {
+      "label": "Temperatura dei dischi",
+      "condition": "Temperatura ≥ 45 °C (arancione), ≥ 55 °C (rosso)"
+    }
+  },
+  "stability": {
+    "crash": {
+      "label": "Crash dall'avvio",
+      "condition": "Almeno un crash dall'ultimo avvio (arancione)"
+    },
+    "kernel": {
+      "label": "Errori kernel e PCI",
+      "condition": "Almeno una riga di errore kernel o PCI (arancione)"
+    },
+    "readErrors": {
+      "label": "Errori di lettura recuperati",
+      "condition": "Almeno un errore di lettura recuperato su un dispositivo (arancione)"
+    }
+  },
+  "hardware": {
+    "nvram": {
+      "label": "NVRAM",
+      "condition": "Batteria NVRAM in stato diverso da OK o errori di memoria, PCI o controller (arancione)"
+    }
+  },
+  "network": {
+    "drops": {
+      "label": "Pacchetti persi",
+      "condition": "Pacchetti persi > 0,01 % del traffico (o > 1000 senza contatore di pacchetti), o qualsiasi errore (arancione)"
+    },
+    "linkDown": {
+      "label": "Link di rete interrotto",
+      "condition": "Porta configurata come attiva con link interrotto (arancione)"
+    },
+    "mtu": {
+      "label": "MTU non standard",
+      "condition": "MTU diverso da 1500 e 9000 (arancione)"
+    }
+  },
+  "time": {
+    "ntp": {
+      "label": "Sincronizzazione NTP",
+      "condition": "NTP disabilitato (arancione)"
+    }
+  },
+  "security": {
+    "encryption": {
+      "label": "Cifratura del file system",
+      "condition": "Cifratura disabilitata (arancione)"
+    },
+    "ddboostReplEncryption": {
+      "label": "Cifratura della replica DDBoost",
+      "condition": "Cifratura della replica di file DDBoost disabilitata (arancione)"
+    },
+    "mfa": {
+      "label": "Autenticazione multifattore",
+      "condition": "MFA non obbligatoria (arancione)"
+    },
+    "insecureServices": {
+      "label": "Servizi non sicuri",
+      "condition": "Servizio scp, telnet, ftp o http abilitato (arancione)"
+    },
+    "tls": {
+      "label": "Versione TLS",
+      "condition": "Versione TLS minima inferiore a 1.2 (rosso)"
+    },
+    "certificate": {
+      "label": "Certificati",
+      "condition": "Scadenza entro 90 giorni (arancione), entro 30 giorni (rosso)"
+    }
+  }
+}

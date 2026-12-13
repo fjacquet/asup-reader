@@ -1,5 +1,16 @@
 import i18next from 'i18next'
 import type { Lang, Translate } from '@/types/deck'
+import deAnnex from './de/annex.json'
+import deCapacity from './de/capacity.json'
+import deCommon from './de/common.json'
+import deDeck from './de/deck.json'
+import deFifer from './de/fifer.json'
+import deFleet from './de/fleet.json'
+import deHealth from './de/health.json'
+import deRules from './de/rules.json'
+import deUi from './de/ui.json'
+import deValue from './de/value.json'
+import deXlsx from './de/xlsx.json'
 import enAnnex from './en/annex.json'
 import enCapacity from './en/capacity.json'
 import enCommon from './en/common.json'
@@ -22,6 +33,17 @@ import frRules from './fr/rules.json'
 import frUi from './fr/ui.json'
 import frValue from './fr/value.json'
 import frXlsx from './fr/xlsx.json'
+import itAnnex from './it/annex.json'
+import itCapacity from './it/capacity.json'
+import itCommon from './it/common.json'
+import itDeck from './it/deck.json'
+import itFifer from './it/fifer.json'
+import itFleet from './it/fleet.json'
+import itHealth from './it/health.json'
+import itRules from './it/rules.json'
+import itUi from './it/ui.json'
+import itValue from './it/value.json'
+import itXlsx from './it/xlsx.json'
 
 /** Each `<domain>.json` nested under its domain key (`fleet.title`); common too. */
 export const resources = {
@@ -53,6 +75,36 @@ export const resources = {
       rules: enRules,
       xlsx: enXlsx,
       ui: enUi,
+    },
+  },
+  de: {
+    translation: {
+      common: deCommon,
+      deck: deDeck,
+      fleet: deFleet,
+      fifer: deFifer,
+      value: deValue,
+      capacity: deCapacity,
+      health: deHealth,
+      annex: deAnnex,
+      rules: deRules,
+      xlsx: deXlsx,
+      ui: deUi,
+    },
+  },
+  it: {
+    translation: {
+      common: itCommon,
+      deck: itDeck,
+      fleet: itFleet,
+      fifer: itFifer,
+      value: itValue,
+      capacity: itCapacity,
+      health: itHealth,
+      annex: itAnnex,
+      rules: itRules,
+      xlsx: itXlsx,
+      ui: itUi,
     },
   },
 }

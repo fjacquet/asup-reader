@@ -4,7 +4,7 @@ import { makeFmt } from '@engines/export/format'
 import { ingestAsups } from '@engines/ingest'
 import { strFromU8, unzipSync } from 'fflate'
 import { createT } from '@/i18n'
-import type { Lang, SlideCtx, SystemDeckData } from '@/types/deck'
+import type { Lang, SlideCtx, SystemDeckData, Units } from '@/types/deck'
 
 const DEFAULT_NOW = new Date('2026-12-11T12:00:00')
 
@@ -39,7 +39,7 @@ export function slideRels(buf: ArrayBuffer): string[] {
     .map((e) => strFromU8(files[e.k] ?? new Uint8Array()))
 }
 
-export function testCtx(lang: Lang = 'en'): SlideCtx {
+export function testCtx(lang: Lang = 'en', units: Units = 'binary'): SlideCtx {
   const t = createT(lang)
-  return { t, fmt: makeFmt(lang, t), lang, now: DEFAULT_NOW }
+  return { t, fmt: makeFmt(lang, t, units), lang, now: DEFAULT_NOW }
 }

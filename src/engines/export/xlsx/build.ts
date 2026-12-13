@@ -1,4 +1,5 @@
-import { statusWord, systemLevel } from '@engines/views/helpers'
+import { makeFmt } from '@engines/export/format'
+import { findingValue, statusWord, systemLevel } from '@engines/views/helpers'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { type AnnexEntry, freeLines, planAnnex } from '../annex'
@@ -247,11 +248,18 @@ function annexRows(e: AnnexEntry): Cell[][] {
   return blocks.flatMap((b, i) => (i > 0 ? [[], ...b] : b))
 }
 
+/** Convert the `*GiB` columns to the display unit; empty cells stay empty. */
+const toUnit = (cols: (string | undefined)[], rows: Rows, small: (gib: number) => number): Rows =>
+  rows.map((r) =>
+    r.map((v, i) => (cols[i]?.endsWith('GiB') && typeof v === 'number' ? small(v) : v)),
+  )
+
 const perSystem = (tab: string) => tab !== 'Systems' && tab !== 'Failed files'
 
 export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   const data: Record<string, Rows> = Object.fromEntries(Object.keys(COLUMNS).map((k) => [k, []]))
   const raw: [string, AnnexEntry][] = []
+  const fmt = makeFmt(input.lang, t, input.units)
   input.systems.forEach((sys, i) => {
     const { history, analysis, fifer } = sys
     const { identity } = history.latest
@@ -274,7 +282,11 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
     ]
     for (const [tab, rows] of Object.entries({
       Systems: systems,
-      ...tabRows(f, analysis.findings, fifer),
+      ...tabRows(
+        f,
+        analysis.findings.map((x) => ({ ...x, value: findingValue(x, fmt) })),
+        fifer,
+      ),
     })) {
       // Systems already carries the serial; the others get it so renamed/rebuilt hosts stay distinct.
       data[tab]?.push(
@@ -289,7 +301,10 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
   for (const [name, keys] of Object.entries(COLUMNS)) {
     if (!hasFifer && FIFER_TABS.includes(name)) continue
     const cols = perSystem(name) ? [keys[0], 'systemSerial', ...keys.slice(1)] : keys
-    const aoa = [cols.map((k) => t(`xlsx.${k}`)), ...(data[name] ?? [])]
+    const aoa = [
+      cols.map((k) => t(`xlsx.${k}`, { unit: fmt.unit.small })),
+      ...toUnit(cols, data[name] ?? [], fmt.small),
+    ]
     const ws = XLSX.utils.aoa_to_sheet(aoa)
     ws['!cols'] = colWidths(aoa)
     ws['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(cols.length - 1)}${aoa.length}` }

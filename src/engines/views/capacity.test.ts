@@ -49,6 +49,32 @@ describe('capacity views', () => {
     expect(v.notes[0]).toContain('Capacity history')
   })
 
+  it('trend: values and axis follow the units', () => {
+    const sys = richSystem()
+    const size = sys.analysis.projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB ?? 0
+    const first = sys.analysis.capacitySeries[0]?.availableGiB ?? 0
+    const dec = capacityTrendView(sys, testCtx('en', 'decimal'), 0).charts[0]
+    if (dec?.kind !== 'line') throw new Error('line chart expected')
+    expect(dec.series[0]?.values[0]).toBeCloseTo(((size - first) * 2 ** 30) / 1e12, 9)
+    expect(dec.axis).toContain('TB')
+    const fr = capacityTrendView(sys, testCtx('fr', 'decimal'), 0).charts[0]
+    expect(fr?.kind === 'line' && fr.axis).toContain('To')
+    const bin = capacityTrendView(sys, ctx, 0).charts[0]
+    expect(bin?.kind === 'line' && bin.axis).toContain('TiB')
+  })
+
+  it('trend: growth rate follows the units', () => {
+    const sys = richSystem()
+    const slope = sys.analysis.projection?.slopeGiBPerDay ?? 0
+    const text = (lang: 'fr' | 'en', u: 'binary' | 'decimal') =>
+      capacityTrendView(sys, testCtx(lang, u), 0).text.join('\n')
+    expect(text('fr', 'binary')).toContain('Gio/jour')
+    const dec = text('fr', 'decimal')
+    expect(dec).toContain('Go/jour')
+    expect(dec).not.toContain('Gio')
+    expect(dec).toContain(String(Math.round(((slope * 2 ** 30) / 1e9) * 10) / 10).replace('.', ','))
+  })
+
   it('trend: insufficient history without a projection', () => {
     const sys = richSystem()
     const v = capacityTrendView(

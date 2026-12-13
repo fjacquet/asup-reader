@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import PptxGenJS from 'pptxgenjs'
 import { describe, expect, it } from 'vitest'
 import { slideXml } from '../../../test/deck'
-import { addStatusTile } from './layout'
+import { addStatusTile, fitFontSize } from './layout'
 import { THEME } from './theme'
 
 type Build = (pptx: PptxGenJS) => void
@@ -35,5 +35,15 @@ describe('addStatusTile', () => {
   })
   it('has no link by default', async () => {
     expect((await render(tile())).rels).not.toContain('slide5.xml')
+  })
+})
+
+describe('fitFontSize', () => {
+  it('keeps short text at max and shrinks long text within bounds', () => {
+    expect(fitFontSize(3, 2.5, 28)).toBe(28)
+    const long = fitFontSize(23, 2.5, 28, 12)
+    expect(long).toBeLessThan(28)
+    expect(long).toBeGreaterThanOrEqual(12)
+    expect(fitFontSize(200, 1, 28, 12)).toBe(12)
   })
 })

@@ -1,0 +1,61 @@
+{
+  "title": {
+    "main": "Punteggi fifer e ciclo di vita",
+    "concerns": "{{count}} punti di attenzione rilevati da fifer",
+    "cve": "{{count}} CVE elencate per questo prodotto"
+  },
+  "tile": {
+    "security": "Punteggio sicurezza",
+    "operations": "Punteggio operatività",
+    "configuration": "Punteggio configurazione",
+    "risk": "Fattore di rischio",
+    "concerns": "Punti di attenzione",
+    "high": "Punti alti",
+    "medium": "Punti medi",
+    "total": "CVE",
+    "critical": "Critiche",
+    "highCve": "Alte"
+  },
+  "fact": {
+    "modelEos": "Fine supporto del modello",
+    "ddosEos": "Fine supporto DDOS",
+    "contractStart": "Inizio del contratto",
+    "contractEnd": "Fine del contratto",
+    "customer": "Cliente"
+  },
+  "chart": {
+    "axis": "{{unit}}",
+    "used": "Utilizzato",
+    "projected": "Proiezione fifer",
+    "size": "Dimensione"
+  },
+  "concerns": {
+    "title": "Punti di attenzione",
+    "col": {
+      "category": "Categoria",
+      "focus": "Ambito",
+      "severity": "Severità",
+      "deduction": "Detrazione",
+      "concern": "Punto",
+      "details": "Dettagli"
+    }
+  },
+  "cve": {
+    "col": {
+      "id": "CVE",
+      "cvss": "CVSS",
+      "severity": "Severità",
+      "published": "Pubblicata",
+      "summary": "Sintesi"
+    }
+  },
+  "note": {
+    "scores": "I punteggi e i punti di attenzione sono l'analisi di fifer, riportati come esportati",
+    "cve": "CVE elencate dall'export per questo prodotto; la loro applicabilità a questa versione non è indicata"
+  },
+  "notProvided": {
+    "label": "Dati",
+    "value": "Non fornito da questo export",
+    "hardwareLabel": "Dischi, shelf, NVRAM"
+  }
+}

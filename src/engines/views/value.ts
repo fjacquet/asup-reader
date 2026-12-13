@@ -67,13 +67,13 @@ export const valueView: ViewBuilder = (sys, { t, fmt }, i) => {
               categories: [t('value.value.preComp'), t('value.value.postComp')],
               series: [
                 {
-                  name: t('value.value.chartSize'),
-                  values: [pre / 1024, post / 1024],
+                  name: t('value.value.chartSize', { unit: fmt.unit.big }),
+                  values: [fmt.big(pre), fmt.big(post)],
                   tone: 'primary',
                   tones: ['primary', 'accent'],
                 },
               ],
-              axis: t('value.value.chartSize'),
+              axis: t('value.value.chartSize', { unit: fmt.unit.big }),
             },
           ],
     facts: [

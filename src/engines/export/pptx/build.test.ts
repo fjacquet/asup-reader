@@ -14,6 +14,7 @@ const input = (systems: DeckInput['systems'], annex: boolean, lang: Lang = 'en')
   customer: 'ACME',
   lang,
   annex,
+  units: 'binary',
   now: new Date('2026-12-11T12:00:00'),
 })
 

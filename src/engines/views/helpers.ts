@@ -1,8 +1,12 @@
-import type { SystemDeckData, Translate } from '@/types/deck'
+import type { Fmt, SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingLevel } from '@/types/facts'
 import type { Chart, Level, Tone, View, ViewKind, ViewTable } from './types'
 
 const TITLE_MAX = 90
+
+/** Finding value as shown to the reader: capacities follow the unit and language choice. */
+export const findingValue = (f: Finding, fmt: Fmt): string =>
+  f.license ? `${fmt.gib(f.license.sizeGiB)} > ${fmt.gib(f.license.tierGiB)}` : f.value
 
 export function worstLevel(findings: Finding[]): Level {
   if (findings.some((f) => f.level === 'red')) return 'red'

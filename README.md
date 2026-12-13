@@ -16,7 +16,7 @@ dashboard, export the deck and the workbook.
 
 - A dashboard per system: summary, capacity, compression, availability, replication, alerts,
   and an annex with the detail tables. Sections fold and unfold, with expand/collapse all.
-- A customer deck (PPTX) and an Excel workbook built from the same view model, in French or English.
+- A customer deck (PPTX) and an Excel workbook built from the same view model, in French, English, German or Italian.
 - Reads fifer Trending `.xlsx` exports: scores, concerns, CVEs.
 - Findings with a severity level. Unknown data is never shown as fact or as green.
 
@@ -50,8 +50,20 @@ CLI, without the browser:
 
 ```bash
 npm run dump -- <file>
-npm run deck -- <file...> [--out deck.pptx] [--xlsx out.xlsx] [--lang fr|en] [--customer "X"] [--no-annex] [--quiet]
+npm run deck -- <file...> [--out deck.pptx] [--xlsx out.xlsx] [--lang fr|en|de|it] [--units binary|decimal] [--customer "X"] [--no-annex] [--quiet]
 ```
+
+## Settings
+
+The settings bar offers three choices:
+
+- Theme: auto (follows the system), light or dark.
+- Language: fr, en, de or it. German and Italian are draft translations, review welcome.
+- Units: binary (GiB/TiB, shown Gio/Tio in French) or decimal (GB/TB, Go/To in French).
+  The fifer trend chart follows the selected units (binary by default, so it shows TiB).
+
+Preferences are saved only in your browser (localStorage). The stored key holds just these three
+choices, never ASUP content.
 
 ## Privacy
 

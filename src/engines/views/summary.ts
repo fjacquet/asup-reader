@@ -1,6 +1,6 @@
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Finding } from '@/types/facts'
-import { emptyView, statusWord, systemLevel } from './helpers'
+import { emptyView, findingValue, statusWord, systemLevel } from './helpers'
 import { themeTiles } from './themes'
 import type { View, ViewBuilder } from './types'
 
@@ -32,7 +32,7 @@ export const summaryView: ViewBuilder = (sys: SystemDeckData, ctx: SlideCtx, i):
     text: top.length
       ? top.map(
           (f) =>
-            `${t(`health.level.${f.level}`)} · ${t(`rules.${f.ruleId}.label`)} — ${f.subject} (${f.value})`,
+            `${t(`health.level.${f.level}`)} · ${t(`rules.${f.ruleId}.label`)} — ${f.subject} (${findingValue(f, fmt)})`,
         )
       : [t('deck.summary.noFindings')],
     notes: projection?.dateFull

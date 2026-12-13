@@ -1,11 +1,11 @@
 import type { IngestResult } from '@/types/asup'
-import type { DeckInput, Lang } from '@/types/deck'
+import type { DeckInput, Lang, Units } from '@/types/deck'
 import { analyzeSystem } from './analyze'
 import { analyzeFifer } from './analyzeFifer'
 
 export function assembleDeckInput(
   result: IngestResult,
-  opts: { customer: string; lang: Lang; annex: boolean },
+  opts: { customer: string; lang: Lang; annex: boolean; units?: Units },
   now: Date,
 ): DeckInput {
   return {
@@ -15,6 +15,7 @@ export function assembleDeckInput(
     ],
     failedFiles: result.failedFiles,
     ...opts,
+    units: opts.units ?? 'binary',
     now,
   }
 }

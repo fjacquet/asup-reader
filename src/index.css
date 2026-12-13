@@ -1,14 +1,67 @@
 @import "tailwindcss";
 
+/* Light values live in @theme (it generates the utilities); dark overrides follow. */
 @theme {
   --color-primary: #2f6f7e;
+  --color-on-primary: #ffffff;
   --color-accent: #8fb8c9;
   --color-text: #2b3440;
   --color-sub: #6b7480;
   --color-surface: #f7f8fa;
+  --color-card: #ffffff;
   --color-track: #e3e7ec;
   --color-ok: #5a9e7c;
   --color-orange: #e3a23b;
   --color-red: #d9624e;
   --color-unknown: #b8bec7;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+/* Dark values: keep the two blocks below identical (theme.test.ts checks it). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #5fb3c6;
+    --color-on-primary: #0f1419;
+    --color-accent: #6f9db0;
+    --color-text: #e6e9ee;
+    --color-sub: #9aa4b0;
+    --color-surface: #12161c;
+    --color-card: #1b212a;
+    --color-track: #2e3641;
+    --color-ok: #6fbf97;
+    --color-orange: #e8b04f;
+    --color-red: #ea7a66;
+    --color-unknown: #5b6573;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-primary: #5fb3c6;
+  --color-on-primary: #0f1419;
+  --color-accent: #6f9db0;
+  --color-text: #e6e9ee;
+  --color-sub: #9aa4b0;
+  --color-surface: #12161c;
+  --color-card: #1b212a;
+  --color-track: #2e3641;
+  --color-ok: #6fbf97;
+  --color-orange: #e8b04f;
+  --color-red: #ea7a66;
+  --color-unknown: #5b6573;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
 }

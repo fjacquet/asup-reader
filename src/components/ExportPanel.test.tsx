@@ -36,6 +36,11 @@ describe('ExportPanel', () => {
     expect(useAsupStore.getState().deck?.customer).toBe('Acme')
   })
 
+  it('has no language select (moved to the settings bar)', () => {
+    render(<ExportPanel />)
+    expect(screen.queryByLabelText('Language')).toBeNull()
+  })
+
   it('downloads a pptx', async () => {
     render(<ExportPanel />)
     await userEvent.click(screen.getByRole('button', { name: 'Download PPTX' }))

@@ -110,7 +110,11 @@ describe('privacy source scan', () => {
   it('has no network or storage API in shipped source', () => {
     const hits = walk(__dirname).flatMap((f) => {
       const src = readFileSync(f, 'utf8')
-      return FORBIDDEN.filter((s) => src.includes(s)).map((s) => `${f}: ${s}`)
+      // prefs.ts stores only theme/lang/units, never ASUP content
+      const forbidden = f.endsWith('store/prefs.ts')
+        ? FORBIDDEN.filter((s) => s !== 'localStorage')
+        : FORBIDDEN
+      return forbidden.filter((s) => src.includes(s)).map((s) => `${f}: ${s}`)
     })
     expect(hits).toEqual([])
   })

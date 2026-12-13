@@ -1,0 +1,52 @@
+{
+  "appTitle": "ASUP reader",
+  "drop": {
+    "intro": "Trasforma i file ASUP Data Domain in una presentazione per il cliente e una cartella di lavoro Excel.",
+    "title": "Trascina qui i file ASUP",
+    "hint": ".txt, .gz, .zip o .xlsx — più file = più punti nel tempo",
+    "browse": "Sfoglia",
+    "addMore": "Aggiungi ASUP",
+    "busy": "Analisi in corso…",
+    "privacy": "Elaborazione 100 % locale: nessun file lascia il browser."
+  },
+  "nav": {
+    "title": "Sistemi",
+    "expandAll": "Espandi tutto",
+    "collapseAll": "Comprimi tutto"
+  },
+  "failedReason": {
+    "not-asup": "non è un ASUP",
+    "no-identity": "identità non trovata",
+    "unreadable": "illeggibile"
+  },
+  "export": {
+    "title": "Export",
+    "customer": "Cliente",
+    "annex": "Includi l'appendice grezza",
+    "pptx": "Scarica PPTX",
+    "xlsx": "Scarica Excel",
+    "busy": "Generazione…"
+  },
+  "reset": "Ricomincia",
+  "toast": {
+    "noSystems": "Nessun ASUP Data Domain riconosciuto",
+    "failed": "{{count}} file ignorati"
+  },
+  "error": {
+    "title": "Errore"
+  },
+  "table": {
+    "rows_one": "{{count}} riga",
+    "rows_other": "{{count}} righe"
+  },
+  "settings": {
+    "theme": "Tema",
+    "themeAuto": "Automatico",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro",
+    "lang": "Lingua",
+    "units": "Unità",
+    "unitsBinary": "Binario ({{small}} / {{big}})",
+    "unitsDecimal": "Decimale ({{small}} / {{big}})"
+  }
+}

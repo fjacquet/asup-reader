@@ -6,16 +6,16 @@ import { buildDeck } from '@engines/export/pptx/build'
 import { buildWorkbook } from '@engines/export/xlsx/build'
 import { countSystems, ingestAsups } from '@engines/ingest'
 import { createT } from '@/i18n'
-import type { Lang } from '@/types/deck'
+import { LANGS, type Lang, UNITS, type Units } from '@/types/deck'
 
-const USAGE =
-  'usage: asup-deck <file...> [--out deck.pptx] [--xlsx out.xlsx] [--lang fr|en] [--customer "X"] [--no-annex] [--quiet]\n'
+const USAGE = `usage: asup-deck <file...> [--out deck.pptx] [--xlsx out.xlsx] [--lang ${LANGS.join('|')}] [--units ${UNITS.join('|')}] [--customer "X"] [--no-annex] [--quiet]\n`
 
 export async function runCli(argv: string[]): Promise<number> {
   const files: string[] = []
   let out: string | undefined
   let xlsx: string | undefined
   let lang = 'fr'
+  let units = 'binary'
   let customer = ''
   let annex = true
   let quiet = false
@@ -24,6 +24,7 @@ export async function runCli(argv: string[]): Promise<number> {
     if (a === '--out') out = argv[++i] ?? ''
     else if (a === '--xlsx') xlsx = argv[++i] ?? ''
     else if (a === '--lang') lang = argv[++i] ?? ''
+    else if (a === '--units') units = argv[++i] ?? ''
     else if (a === '--customer') customer = argv[++i] ?? ''
     else if (a === '--no-annex') annex = false
     else if (a === '--quiet') quiet = true
@@ -53,7 +54,8 @@ export async function runCli(argv: string[]): Promise<number> {
     first === undefined ||
     !out?.endsWith('.pptx') ||
     (xlsx !== undefined && !xlsx.endsWith('.xlsx')) ||
-    (lang !== 'fr' && lang !== 'en')
+    !(LANGS as readonly string[]).includes(lang) ||
+    !(UNITS as readonly string[]).includes(units)
   ) {
     process.stderr.write(USAGE)
     return 2
@@ -85,7 +87,11 @@ export async function runCli(argv: string[]): Promise<number> {
     }
     if (countSystems(result) === 0) return 1
     const now = new Date()
-    const input = assembleDeckInput(result, { customer, lang: lang as Lang, annex }, now)
+    const input = assembleDeckInput(
+      result,
+      { customer, lang: lang as Lang, annex, units: units as Units },
+      now,
+    )
     const t = createT(input.lang)
     await writeFile(out, new Uint8Array(await buildDeck(input, t)))
     if (!quiet) process.stdout.write(`${out}\n`)

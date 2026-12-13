@@ -2,7 +2,7 @@ import { CHAR_W, rowHeights, SLIDE_BODY } from '@engines/export/annex'
 import type { Chart, Fact, Tile, View, ViewTable } from '@engines/views/types'
 import type PptxGenJS from 'pptxgenjs'
 import type { Translate } from '@/types/deck'
-import { addFootnote, addStatusTile, LAYOUT_B } from './layout'
+import { addFootnote, addStatusTile, fitFontSize, LAYOUT_B } from './layout'
 import { addNote, addTable, addTitledSlide, clip, NOTE_H } from './primitives'
 import { FONT, THEME, TONE_COLOR } from './theme'
 
@@ -82,8 +82,16 @@ function addLights(
   const text = (s: string, o: PptxGenJS.TextPropsOptions) => {
     slide.addText(s, { fontFace: FONT, fontSize: 12, valign: 'middle', ...o })
   }
+  // One size for all headers, so the longest word stays on one line without insets.
+  const headSize = fitFontSize(
+    Math.max(...c.cols.flatMap((x) => x.split(/\s+/).map((w) => w.length))),
+    cw,
+    12,
+  )
   c.cols.forEach((col, i) => {
     text(col, {
+      fontSize: headSize,
+      margin: 0,
       x: box.x + labelW + i * cw,
       y: box.y,
       w: cw,

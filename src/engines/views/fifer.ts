@@ -1,3 +1,4 @@
+import { tbToGiB } from '@engines/parser/fifer'
 import type { SlideCtx, SystemDeckData } from '@/types/deck'
 import type { Concern, FiferExtras } from '@/types/fifer'
 import { detailView, na, ring, severityTone } from './helpers'
@@ -27,15 +28,16 @@ export function fiferView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
     value: scores[key] === undefined ? t('common.notAvailable') : fmt.num(scores[key], 2),
     tone: 'primary' as const,
   })
+  const big = (tb: number) => fmt.big(tbToGiB(tb))
   // shortcut: projection drawn only when every point has one (no gaps in Series), upgrade if exports mix.
   const projected = trend.every((p) => p.projectedTB !== undefined)
   const series: Series[] = [
-    { name: t('fifer.chart.used'), values: trend.map((p) => p.usedTB), tone: 'primary' },
+    { name: t('fifer.chart.used'), values: trend.map((p) => big(p.usedTB)), tone: 'primary' },
     ...(projected
       ? [
           {
             name: t('fifer.chart.projected'),
-            values: trend.map((p) => p.projectedTB ?? 0),
+            values: trend.map((p) => big(p.projectedTB ?? 0)),
             tone: 'accent' as const,
             dashed: true,
           },
@@ -43,7 +45,7 @@ export function fiferView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
       : []),
     {
       name: t('fifer.chart.size'),
-      values: trend.map((p) => p.sizeTB),
+      values: trend.map((p) => big(p.sizeTB)),
       tone: 'muted',
       dashed: true,
     },
@@ -55,7 +57,7 @@ export function fiferView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
             kind: 'line',
             categories: trend.map((p) => fmt.date(p.date)),
             series,
-            axis: t('fifer.chart.axis'),
+            axis: t('fifer.chart.axis', { unit: fmt.unit.big }),
           },
         ]
       : []

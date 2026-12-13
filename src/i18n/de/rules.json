@@ -1,0 +1,123 @@
+{
+  "category": {
+    "security": "Sicherheit",
+    "configuration": "Konfiguration",
+    "operations": "Betrieb"
+  },
+  "capacity": {
+    "used": {
+      "label": "Belegte Kapazität",
+      "condition": "Auslastung ≥ 80 % (orange), ≥ 90 % (rot)"
+    },
+    "projection": {
+      "label": "Prognostizierte Sättigung",
+      "condition": "Prognostizierte Sättigung innerhalb von 365 Tagen (orange), innerhalb von 182 Tagen (rot)"
+    },
+    "license": {
+      "label": "Kapazitätslizenz",
+      "condition": "Nutzbare Kapazität über der aktiven Lizenzstufe (orange)"
+    }
+  },
+  "reduction": {
+    "mtree": {
+      "label": "Datenreduktion",
+      "condition": "Gesamtreduktionsfaktor über 7 Tage unter 2x bei einem MTree mit Daten (orange)"
+    }
+  },
+  "replication": {
+    "state": {
+      "label": "Replikationsstatus",
+      "condition": "Aktiver Kontext im Fehlerzustand (rot) oder in einem anderen Zustand als normal (orange)"
+    },
+    "disabled": {
+      "label": "Replikation deaktiviert",
+      "condition": "Mindestens ein Replikationskontext deaktiviert (orange)"
+    }
+  },
+  "alerts": {
+    "active": {
+      "label": "Aktive Alerts",
+      "condition": "Alert mit Schweregrad CRITICAL, ALERT oder EMERGENCY (rot), WARNING (orange)"
+    }
+  },
+  "disk": {
+    "reallocated": {
+      "label": "Neu zugewiesene Sektoren",
+      "condition": "Mindestens ein neu zugewiesener Sektor auf einer Disk (orange)"
+    },
+    "failed": {
+      "label": "Ausgefallene Disks",
+      "condition": "Mindestens eine ausgefallene Disk (rot)"
+    },
+    "temperature": {
+      "label": "Disk-Temperatur",
+      "condition": "Temperatur ≥ 45 °C (orange), ≥ 55 °C (rot)"
+    }
+  },
+  "stability": {
+    "crash": {
+      "label": "Abstürze seit dem Start",
+      "condition": "Mindestens ein Absturz seit dem letzten Start (orange)"
+    },
+    "kernel": {
+      "label": "Kernel- und PCI-Fehler",
+      "condition": "Mindestens eine Kernel- oder PCI-Fehlerzeile (orange)"
+    },
+    "readErrors": {
+      "label": "Korrigierte Lesefehler",
+      "condition": "Mindestens ein korrigierter Lesefehler auf einem Gerät (orange)"
+    }
+  },
+  "hardware": {
+    "nvram": {
+      "label": "NVRAM",
+      "condition": "NVRAM-Batterie nicht im Status OK oder Speicher-, PCI- oder Controller-Fehler (orange)"
+    }
+  },
+  "network": {
+    "drops": {
+      "label": "Verworfene Pakete",
+      "condition": "Verworfene Pakete > 0,01 % des Datenverkehrs (oder > 1000 ohne Paketzähler) oder beliebiger Fehler (orange)"
+    },
+    "linkDown": {
+      "label": "Netzwerk-Link unterbrochen",
+      "condition": "Als aktiv konfigurierter Port mit unterbrochenem Link (orange)"
+    },
+    "mtu": {
+      "label": "Nicht standardmäßige MTU",
+      "condition": "MTU weder 1500 noch 9000 (orange)"
+    }
+  },
+  "time": {
+    "ntp": {
+      "label": "NTP-Synchronisierung",
+      "condition": "NTP deaktiviert (orange)"
+    }
+  },
+  "security": {
+    "encryption": {
+      "label": "Verschlüsselung des Dateisystems",
+      "condition": "Verschlüsselung deaktiviert (orange)"
+    },
+    "ddboostReplEncryption": {
+      "label": "Verschlüsselung der DDBoost-Replikation",
+      "condition": "Verschlüsselung der DDBoost-Dateireplikation deaktiviert (orange)"
+    },
+    "mfa": {
+      "label": "Multifaktor-Authentifizierung",
+      "condition": "MFA nicht erzwungen (orange)"
+    },
+    "insecureServices": {
+      "label": "Unsichere Dienste",
+      "condition": "Dienst scp, telnet, ftp oder http aktiviert (orange)"
+    },
+    "tls": {
+      "label": "TLS-Version",
+      "condition": "Minimale TLS-Version unter 1.2 (rot)"
+    },
+    "certificate": {
+      "label": "Zertifikate",
+      "condition": "Ablauf innerhalb von 90 Tagen (orange), innerhalb von 30 Tagen (rot)"
+    }
+  }
+}

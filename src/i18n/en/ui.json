@@ -22,7 +22,6 @@
   "export": {
     "title": "Export",
     "customer": "Customer",
-    "lang": "Language",
     "annex": "Include raw annex",
     "pptx": "Download PPTX",
     "xlsx": "Download Excel",
@@ -39,5 +38,15 @@
   "table": {
     "rows_one": "{{count}} row",
     "rows_other": "{{count}} rows"
+  },
+  "settings": {
+    "theme": "Theme",
+    "themeAuto": "Auto",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "lang": "Language",
+    "units": "Units",
+    "unitsBinary": "Binary ({{small}} / {{big}})",
+    "unitsDecimal": "Decimal ({{small}} / {{big}})"
   }
 }

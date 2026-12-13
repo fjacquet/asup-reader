@@ -87,18 +87,18 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
   const size = projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB
   const categories = capacitySeries.map((p) => p.date)
   const flat = (sizeGiB: number, pct: number) =>
-    categories.map(() => (sizeGiB * (pct / 100)) / 1024)
+    categories.map(() => fmt.big(sizeGiB * (pct / 100)))
   const charts: Chart[] =
     capacitySeries.length > 0 && size !== undefined
       ? [
           {
             kind: 'line',
             categories,
-            axis: t('capacity.usedSeries'),
+            axis: t('capacity.usedSeries', { unit: fmt.unit.big }),
             series: [
               {
-                name: t('capacity.usedSeries'),
-                values: capacitySeries.map((p) => (size - p.availableGiB) / 1024),
+                name: t('capacity.usedSeries', { unit: fmt.unit.big }),
+                values: capacitySeries.map((p) => fmt.big(size - p.availableGiB)),
                 tone: 'accent',
               },
               {
@@ -119,7 +119,10 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
       : []
   const lines = projection
     ? [
-        t('capacity.slope', { slope: fmt.num(projection.slopeGiBPerDay, 1) }),
+        t('capacity.slope', {
+          slope: fmt.num(fmt.small(projection.slopeGiBPerDay), 1),
+          unit: fmt.unit.small,
+        }),
         t('capacity.window', {
           points: projection.points,
           from: fmt.date(projection.fromDate),

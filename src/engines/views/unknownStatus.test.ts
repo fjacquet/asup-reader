@@ -20,6 +20,7 @@ const input = (systems: SystemDeckData[]): DeckInput => ({
   customer: 'X',
   lang: 'en',
   annex: false,
+  units: 'binary',
   now: new Date('2026-12-11T12:00:00'),
 })
 const unknownWord = t('deck.status.unknown')

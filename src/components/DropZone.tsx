@@ -53,7 +53,7 @@ export function DropZone({ onFiles, busy, variant }: Props) {
         type="button"
         disabled={busy}
         onClick={() => input.current?.click()}
-        className="rounded bg-primary px-4 py-2 text-white disabled:opacity-50"
+        className="rounded bg-primary px-4 py-2 text-on-primary disabled:opacity-50"
       >
         {busy ? t('ui.drop.busy') : hero ? t('ui.drop.browse') : t('ui.drop.addMore')}
       </button>

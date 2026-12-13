@@ -1,0 +1,9 @@
+{
+  "title": "Anhang — {{section}}",
+  "warningsTitle": "Analysehinweise",
+  "noWarnings": "Keine Analysehinweise",
+  "col": {
+    "section": "Abschnitt",
+    "message": "Meldung"
+  }
+}

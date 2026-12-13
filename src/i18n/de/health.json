@@ -1,0 +1,95 @@
+{
+  "level": {
+    "red": "Kritisch",
+    "orange": "Warnung"
+  },
+  "replication": {
+    "title": "Replikation",
+    "col": {
+      "ctx": "Kontext",
+      "mode": "Modus",
+      "destination": "Ziel",
+      "enabled": "Aktiviert",
+      "state": "Status",
+      "error": "Fehler"
+    },
+    "tile": {
+      "healthy": "Fehlerfreie Kontexte",
+      "total": "Kontexte"
+    }
+  },
+  "errors": {
+    "title": "Fehler und Alerts",
+    "col": {
+      "id": "ID",
+      "severity": "Schweregrad",
+      "class": "Klasse",
+      "object": "Objekt",
+      "message": "Meldung"
+    },
+    "tile": {
+      "active": "Aktive Alerts",
+      "history": "Alerts im Verlauf",
+      "reboots": "Neustarts",
+      "crashes": "Abstürze seit dem Start"
+    },
+    "fact": {
+      "crashesLifetime": "Abstürze (gesamt)",
+      "kernel": "Kernel-Fehlerzeilen",
+      "pci": "PCI-Fehlerzeilen"
+    }
+  },
+  "hardware": {
+    "title": "Hardware",
+    "col": {
+      "id": "Shelf",
+      "model": "Modell",
+      "serial": "Seriennr.",
+      "state": "Status",
+      "capacity": "Kapazität",
+      "name": "Port",
+      "speed": "Geschwindigkeit",
+      "link": "Link",
+      "mtu": "MTU"
+    },
+    "up": "Aktiv",
+    "down": "Inaktiv",
+    "fact": {
+      "total": "Disks gesamt",
+      "failed": "Ausgefallene Disks",
+      "nvram": "NVRAM-Fehler",
+      "batteries": "Batterien"
+    }
+  },
+  "security": {
+    "title": "Sicherheit",
+    "col": {
+      "kind": "Typ",
+      "subject": "Betreff",
+      "validUntil": "Gültig bis"
+    },
+    "fact": {
+      "ntp": "NTP aktiviert",
+      "ntpServer": "Letzte NTP-Synchronisierung",
+      "tls": "TLS-Version",
+      "mfa": "MFA erzwungen",
+      "services": "Aktivierte Dienste"
+    },
+    "expired": " (abgelaufen)",
+    "notDrawn": "{{count}} Zertifikat(e) nicht dargestellt (Datum fehlt oder jenseits der 15 nächsten)",
+    "chart": {
+      "days": "Verbleibende Tage"
+    }
+  },
+  "attention": {
+    "title": "Auffälligkeiten",
+    "col": {
+      "level": "Stufe",
+      "category": "Kategorie",
+      "rule": "Regel",
+      "subject": "Betreff",
+      "value": "Wert",
+      "source": "Quelle"
+    }
+  }
+}

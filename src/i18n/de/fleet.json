@@ -1,0 +1,34 @@
+{
+  "titleSlide": "ASUP-Analyse",
+  "systems": "{{count}} System(e)",
+  "uptimeDays_one": "{{count}} Tag",
+  "uptimeDays_other": "{{count}} Tage",
+  "overviewTitle": "Überblick über den Systembestand",
+  "attentionTitle": "Zusammenfassung der Auffälligkeiten",
+  "failedFiles": "Nicht analysierte Dateien",
+  "col": {
+    "status": "Status",
+    "hostname": "Hostname",
+    "model": "Modell",
+    "ddos": "DD OS",
+    "uptime": "Verfügbarkeit",
+    "used": "Belegt",
+    "factor": "Gesamtfaktor",
+    "alerts": "Aktive Alerts",
+    "red": "Rote Befunde",
+    "orange": "Orange Befunde",
+    "file": "Datei",
+    "reason": "Grund"
+  },
+  "level": {
+    "ok": "OK",
+    "orange": "Warnung",
+    "red": "Kritisch"
+  },
+  "tile": {
+    "status": "Gesamtstatus",
+    "red": "Kritische Befunde",
+    "orange": "Warnungen",
+    "period": "Zeitraum"
+  }
+}

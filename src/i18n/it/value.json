@@ -1,0 +1,43 @@
+{
+  "identity": {
+    "title": "Identità e uptime",
+    "field": "Campo",
+    "value": "Valore",
+    "hostname": "Hostname",
+    "model": "Modello",
+    "ddos": "Versione DD OS",
+    "serial": "Numero di serie",
+    "chassisSerial": "Seriale dello chassis",
+    "serviceTag": "Service tag",
+    "uptime": "Tempo di attività",
+    "availSince": "Uptime dal",
+    "availSystem": "Uptime del sistema",
+    "availFs": "Uptime del file system"
+  },
+  "value": {
+    "title": "Riduzione dei dati",
+    "preComp": "Pre-compressione",
+    "postComp": "Post-compressione",
+    "chartSize": "Dimensione ({{unit}})",
+    "window": "Finestra",
+    "total": "Fattore totale",
+    "global": "Fattore globale",
+    "local": "Fattore locale",
+    "last24h": "Ultime 24 ore",
+    "last7d": "Ultimi 7 giorni",
+    "reduction": "Riduzione"
+  },
+  "mtree": {
+    "title": "Compressione degli MTree",
+    "path": "MTree",
+    "preComp": "Pre-compressione",
+    "factor": "Fattore (7 g)",
+    "none": "Nessun dato di compressione per MTree"
+  },
+  "cyber": {
+    "title": "Cyber resilience",
+    "path": "MTree",
+    "mode": "Modalità Retention Lock",
+    "snapshots": "Snapshot (totali / non scaduti)"
+  }
+}

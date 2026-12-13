@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { strToU8 } from 'fflate'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fiferBytes } from '@/test/fifer'
-import { useAsupStore } from './asupStore'
+import { defaultLang, useAsupStore } from './asupStore'
+import { loadPrefs } from './prefs'
 
 const load = (name: string) => ({
   name,
@@ -13,6 +14,18 @@ const minimal = load('asup-minimal.txt')
 const st = () => useAsupStore.getState()
 
 beforeEach(() => st().reset())
+afterEach(() => vi.unstubAllGlobals())
+
+describe('defaultLang', () => {
+  it.each([
+    ['de-CH', 'de'],
+    ['it-IT', 'it'],
+    ['pt', 'en'],
+  ])('%s -> %s', (language, lang) => {
+    vi.stubGlobal('navigator', { language })
+    expect(defaultLang()).toBe(lang)
+  })
+})
 
 describe('asupStore', () => {
   it('builds a deck from a valid ASUP', () => {
@@ -53,6 +66,38 @@ describe('asupStore', () => {
     st().addFiles([rich])
     st().setLang('en')
     expect(st().deck?.lang).toBe('en')
+  })
+  it('setUnits rebuilds the deck and keeps inputs', () => {
+    st().addFiles([rich])
+    const inputs = st().inputs
+    st().setUnits('decimal')
+    expect(st().deck?.units).toBe('decimal')
+    expect(st().inputs).toBe(inputs)
+  })
+  it('setLang it rebuilds deck.lang', () => {
+    st().addFiles([rich])
+    st().setLang('it')
+    expect(st().deck?.lang).toBe('it')
+  })
+  it('setTheme persists and reset keeps preferences', () => {
+    const mem = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    })
+    st().setTheme('dark')
+    st().setUnits('decimal')
+    st().setLang('de')
+    expect(loadPrefs({ theme: 'auto', lang: 'fr', units: 'binary' })).toEqual({
+      theme: 'dark',
+      lang: 'de',
+      units: 'decimal',
+    })
+    st().reset()
+    expect([st().theme, st().lang, st().units]).toEqual(['dark', 'de', 'decimal'])
+    st().setTheme('auto')
+    st().setUnits('binary')
+    st().setLang('fr')
   })
   it('reset clears everything', () => {
     st().addFiles([rich])

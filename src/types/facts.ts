@@ -209,6 +209,8 @@ export interface Finding {
   level: FindingLevel
   subject: string
   value: string
+  /** Raw numbers of capacity.license, rendered unit-aware by views (value is the GiB/TiB fallback). */
+  license?: { sizeGiB: number; tierGiB: number }
   source: string
 }
 export interface SystemAnalysis {

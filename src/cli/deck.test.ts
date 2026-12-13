@@ -41,9 +41,17 @@ describe('asup-deck', () => {
   it.each([
     ['bad --out', ['--out', 'x.txt']],
     ['bad --xlsx', ['--xlsx', 'x.csv']],
-    ['bad --lang', ['--lang', 'de']],
+    ['bad --lang', ['--lang', 'xx']],
+    ['bad --units', ['--units', 'foo']],
   ])('refuses %s with exit 2', async (_n, args) => {
     expect(await runCli([fixture, ...args])).toBe(2)
+  })
+
+  it.each([
+    ['--lang', 'de'],
+    ['--units', 'decimal'],
+  ])('accepts %s %s', async (flag, val) => {
+    expect(await runCli([fixture, '--out', join(dir, 'a.pptx'), flag, val, '--quiet'])).toBe(0)
   })
 
   it('rejects an unknown flag, naming it', async () => {

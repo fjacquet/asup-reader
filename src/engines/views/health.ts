@@ -3,7 +3,17 @@ import { daysUntil } from '@engines/findings/evaluate'
 import { RULES } from '@engines/findings/rules'
 import type { SlideCtx, SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingCategory } from '@/types/facts'
-import { countLevel, detailView, levelOf, na, ring, severityTone, subjectTone, yn } from './helpers'
+import {
+  countLevel,
+  detailView,
+  findingValue,
+  levelOf,
+  na,
+  ring,
+  severityTone,
+  subjectTone,
+  yn,
+} from './helpers'
 import type { Chart, Tone, View, ViewTable } from './types'
 
 const CATEGORIES: FindingCategory[] = ['security', 'configuration', 'operations']
@@ -275,7 +285,7 @@ export function securityView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vie
 }
 
 export function attentionView(sys: SystemDeckData, ctx: SlideCtx, i: number): View {
-  const { t } = ctx
+  const { t, fmt } = ctx
   const findings: Finding[] = CATEGORIES.flatMap((c) =>
     sys.analysis.findings.filter((f) => f.category === c),
   )
@@ -303,7 +313,7 @@ export function attentionView(sys: SystemDeckData, ctx: SlideCtx, i: number): Vi
           t(`rules.category.${f.category}`),
           t(`rules.${f.ruleId}.label`),
           f.subject,
-          f.value,
+          findingValue(f, fmt),
           f.source,
         ]),
         tones: findings.map((f) => f.level),

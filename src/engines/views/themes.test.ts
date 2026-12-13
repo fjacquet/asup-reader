@@ -15,6 +15,7 @@ const input = (n: number): DeckInput => ({
   customer: '',
   lang: 'en',
   annex: false,
+  units: 'binary',
   now: new Date('2026-12-11T12:00:00'),
 })
 

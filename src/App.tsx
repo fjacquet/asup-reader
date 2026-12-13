@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 import { Toaster } from 'sonner'
 import { Dashboard } from '@/components/Dashboard'
 import { DropZone } from '@/components/DropZone'
+import { SettingsBar } from '@/components/SettingsBar'
 import { useIngest } from '@/hooks/useIngest'
 import { useT } from '@/hooks/useT'
+import { useTheme } from '@/hooks/useTheme'
 import { useAsupStore } from '@/store/asupStore'
 
 function Fallback({ error }: FallbackProps) {
@@ -19,15 +20,16 @@ function Fallback({ error }: FallbackProps) {
 
 function Shell() {
   const t = useT()
-  const { deck, lang, reset } = useAsupStore()
+  const { deck, reset } = useAsupStore()
   const { busy, ingest } = useIngest()
-  useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
+  useTheme()
 
   if (!deck)
     return (
       <main className="mx-auto max-w-3xl p-8">
+        <div className="mb-4 flex justify-end">
+          <SettingsBar />
+        </div>
         <h1 className="mb-6 text-center text-3xl font-semibold text-primary">{t('ui.appTitle')}</h1>
         <DropZone onFiles={(f) => void ingest(f)} busy={busy} variant="hero" />
       </main>
@@ -36,6 +38,7 @@ function Shell() {
     <main className="mx-auto flex max-w-screen-2xl flex-col gap-6 p-8">
       <header className="flex items-center gap-4 print:hidden">
         <h1 className="mr-auto text-2xl font-semibold text-primary">{t('ui.appTitle')}</h1>
+        <SettingsBar />
         <DropZone onFiles={(f) => void ingest(f)} busy={busy} variant="compact" />
         <button type="button" onClick={reset} className="rounded border border-sub px-4 py-2">
           {t('ui.reset')}
