@@ -1,3 +1,4 @@
+import { makeFmt } from '@engines/export/format'
 import { statusWord, systemLevel } from '@engines/views/helpers'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
@@ -247,6 +248,12 @@ function annexRows(e: AnnexEntry): Cell[][] {
   return blocks.flatMap((b, i) => (i > 0 ? [[], ...b] : b))
 }
 
+/** Convert the `*GiB` columns to the display unit; empty cells stay empty. */
+const toUnit = (cols: (string | undefined)[], rows: Rows, small: (gib: number) => number): Rows =>
+  rows.map((r) =>
+    r.map((v, i) => (cols[i]?.endsWith('GiB') && typeof v === 'number' ? small(v) : v)),
+  )
+
 const perSystem = (tab: string) => tab !== 'Systems' && tab !== 'Failed files'
 
 export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
@@ -284,12 +291,16 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
     for (const e of planAnnex(history.latest, i)) if (e.sheet) raw.push([e.sheet, e])
   })
   data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
+  const fmt = makeFmt(input.lang, t, input.units)
   const wb = XLSX.utils.book_new()
   const hasFifer = input.systems.some((s) => s.fifer)
   for (const [name, keys] of Object.entries(COLUMNS)) {
     if (!hasFifer && FIFER_TABS.includes(name)) continue
     const cols = perSystem(name) ? [keys[0], 'systemSerial', ...keys.slice(1)] : keys
-    const aoa = [cols.map((k) => t(`xlsx.${k}`)), ...(data[name] ?? [])]
+    const aoa = [
+      cols.map((k) => t(`xlsx.${k}`, { unit: fmt.unit.small })),
+      ...toUnit(cols, data[name] ?? [], fmt.small),
+    ]
     const ws = XLSX.utils.aoa_to_sheet(aoa)
     ws['!cols'] = colWidths(aoa)
     ws['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(cols.length - 1)}${aoa.length}` }
