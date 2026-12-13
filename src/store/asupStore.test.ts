@@ -3,6 +3,7 @@ import { strToU8 } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fiferBytes } from '@/test/fifer'
 import { defaultLang, useAsupStore } from './asupStore'
+import { loadPrefs } from './prefs'
 
 const load = (name: string) => ({
   name,
@@ -65,6 +66,35 @@ describe('asupStore', () => {
     st().addFiles([rich])
     st().setLang('en')
     expect(st().deck?.lang).toBe('en')
+  })
+  it('setUnits rebuilds the deck and keeps inputs', () => {
+    st().addFiles([rich])
+    const inputs = st().inputs
+    st().setUnits('decimal')
+    expect(st().deck?.units).toBe('decimal')
+    expect(st().inputs).toBe(inputs)
+  })
+  it('setLang it rebuilds deck.lang', () => {
+    st().addFiles([rich])
+    st().setLang('it')
+    expect(st().deck?.lang).toBe('it')
+  })
+  it('setTheme persists and reset keeps preferences', () => {
+    const mem = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    })
+    st().setTheme('dark')
+    st().setUnits('decimal')
+    st().setLang('de')
+    expect(loadPrefs({ theme: 'auto', lang: 'fr', units: 'binary' })).toEqual({
+      theme: 'dark',
+      lang: 'de',
+      units: 'decimal',
+    })
+    st().reset()
+    expect([st().theme, st().lang, st().units]).toEqual(['dark', 'de', 'decimal'])
   })
   it('reset clears everything', () => {
     st().addFiles([rich])
