@@ -83,7 +83,6 @@
   },
   "attention": {
     "title": "Points d'attention",
-    "legend": "Légende",
     "col": {
       "level": "Niveau",
       "category": "Catégorie",
