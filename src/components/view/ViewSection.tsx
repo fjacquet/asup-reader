@@ -64,7 +64,7 @@ export function ViewSection({ view }: { view: View }) {
   return (
     <section
       id={view.id}
-      className="break-inside-avoid scroll-mt-4 rounded-xl bg-white p-5 shadow-sm"
+      className="break-inside-avoid scroll-mt-4 rounded-xl bg-card p-5 shadow-sm"
     >
       <details open={!annex}>
         <summary className="cursor-pointer">

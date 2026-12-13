@@ -14,7 +14,7 @@ export function DataTable({ table, viewTitle }: { table: ViewTable; viewTitle: s
     >
       <table className="w-full text-left text-sm">
         {table.title && <caption className="p-2 text-left font-semibold">{table.title}</caption>}
-        <thead className="sticky top-0 bg-primary text-white">
+        <thead className="sticky top-0 bg-primary text-on-primary">
           <tr>
             {table.headers.map((h, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: headers may repeat

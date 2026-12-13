@@ -168,7 +168,7 @@ const link = (href: string | undefined, child: ReactNode) =>
 function Lights({ chart }: { chart: Extract<ChartModel, { kind: 'lights' }> }) {
   return (
     <div
-      className="grid items-center gap-x-3 gap-y-2 rounded-lg border border-track bg-white p-3 text-sm"
+      className="grid items-center gap-x-3 gap-y-2 rounded-lg border border-track bg-card p-3 text-sm"
       style={{ gridTemplateColumns: `max-content repeat(${chart.cols.length}, 1fr)` }}
     >
       <span />
@@ -222,7 +222,7 @@ export function Chart({ chart }: { chart: ChartModel }) {
         }))
       : chart.series.map((s) => ({ name: s.name, tone: s.tone, note: '', v: undefined }))
   return (
-    <figure className="rounded-lg border border-track bg-white p-3">
+    <figure className="rounded-lg border border-track bg-card p-3">
       {chart.kind !== 'doughnut' && chart.axis && (
         <figcaption className="mb-1 text-xs text-sub">{chart.axis}</figcaption>
       )}

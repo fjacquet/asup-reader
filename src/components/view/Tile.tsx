@@ -10,7 +10,7 @@ export function Tile({ tile }: { tile: TileModel }) {
       </div>
     </>
   )
-  const cls = 'block rounded-lg border border-l-4 bg-white p-3 shadow-sm'
+  const cls = 'block rounded-lg border border-l-4 bg-card p-3 shadow-sm'
   const style = { borderLeftColor: TONE_VAR[tile.tone] }
   return tile.link ? (
     <a href={`#${tile.link}`} className={`${cls} transition hover:shadow-md`} style={style}>
