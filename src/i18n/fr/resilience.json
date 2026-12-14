@@ -16,8 +16,7 @@
   "replication": {
     "title": "Détail de la réplication",
     "none": "Détail de la réplication non fourni dans cet export",
-    "lag": "Retard de réplication (heures), {{n}} derniers jours",
-    "efficiency": "Efficacité de la réplication",
+    "lagNone": "Aucun historique de retard de réplication dans les condensés",
     "network": "Réseau",
     "preComp": "Pré-compression",
     "unit": "Gio",

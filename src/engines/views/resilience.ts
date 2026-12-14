@@ -1,11 +1,12 @@
+import { THRESHOLDS } from '@engines/findings/rules'
 import type { SnapshotDigest } from '@/types/asup'
 import type { Mtree } from '@/types/facts'
 import { detailView, na, ring, yn } from './helpers'
 import type { Tile, Tone, ViewBuilder } from './types'
 
 const LAG_DAYS = 14
-const LAG_ORANGE_H = 24
-const LAG_RED_H = 72
+/** Factor above which a 7-day dedup counts as real reduction. */
+const DEDUP_MIN_FACTOR = 1.05
 const GIB_PER_KB = 1 / 1024 / 1024
 
 type Known = boolean | 'unknown' | undefined
@@ -50,7 +51,8 @@ export const protectionView: ViewBuilder = (sys, { t, fmt }, i) => {
   const cells = (m: Mtree): Tone[] => {
     const lock = m.lockMode === undefined ? undefined : m.lockMode !== 'none'
     const snap = m.snapshots === undefined ? undefined : m.snapshots.total > 0
-    const dedup = m.comp7d?.totalFactor === undefined ? undefined : m.comp7d.totalFactor > 1.05
+    const dedup =
+      m.comp7d?.totalFactor === undefined ? undefined : m.comp7d.totalFactor > DEDUP_MIN_FACTOR
     const t5 = [tone(lock), tone(m.replicated), tone(snap), tone(m.quotaSet), tone(dedup)]
     return flagged(m) ? t5.map((x, j) => (j < 3 ? 'red' : x)) : t5
   }
@@ -69,6 +71,7 @@ export const protectionView: ViewBuilder = (sys, { t, fmt }, i) => {
     charts: [
       {
         kind: 'lights',
+        sheet: 'Protection',
         cols: PROT_COLS,
         rows: rows.map(({ m, c }) => ({
           label: m.path,
@@ -102,7 +105,13 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
   const ctxs = [...new Set(detail.rows.map((r) => r.ctx))].sort((a, b) => a - b)
   const { keys, byDay } = lastDays(sys.history.digests, LAG_DAYS)
   const lagTone = (h: number | undefined): Tone =>
-    h === undefined ? 'unknown' : h > LAG_RED_H ? 'red' : h > LAG_ORANGE_H ? 'orange' : 'ok'
+    h === undefined
+      ? 'unknown'
+      : h > THRESHOLDS.replLagRedH
+        ? 'red'
+        : h > THRESHOLDS.replLagOrangeH
+          ? 'orange'
+          : 'ok'
   // Latest row per context, for the efficiency bars.
   const latest = ctxs.map((c) =>
     detail.rows.filter((r) => r.ctx === c).reduce((a, b) => (b.date > a.date ? b : a)),
@@ -131,6 +140,7 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
         ? [
             {
               kind: 'lights' as const,
+              sheet: 'Replication detail',
               cols: keys.map((k) => k.slice(5)),
               rows: ctxs.map((c) => ({
                 label: String(c),
@@ -185,7 +195,7 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
         sheet: 'Replication detail',
       },
     ],
-    notes,
+    notes: keys.length ? notes : [t('resilience.replication.lagNone'), ...notes],
   }
 }
 
@@ -218,10 +228,10 @@ export const immutabilityView: ViewBuilder = (sys, { t }, i) => {
   ]
   return {
     ...v,
-    tiles: rows.slice(0, 2).map(([label, value], j) => ({
+    tiles: rows.slice(0, 2).map(([label, value]) => ({
       label: label ?? '',
       value: value ?? '',
-      tone: value === t('common.notAvailable') ? 'unknown' : j ? 'ok' : 'accent',
+      tone: value === t('common.notAvailable') ? 'unknown' : 'accent',
     })),
     charts: chart && modes.length ? [chart] : [],
     facts: rows.slice(2).map(([label, value]) => ({ label: label ?? '', value: value ?? '' })),

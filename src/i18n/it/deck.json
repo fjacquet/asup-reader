@@ -69,5 +69,6 @@
     "sheet": "Seguito nella scheda Excel «{{sheet}}»"
   },
   "detailInExcel": "Dettaglio: scheda Excel {{sheets}}",
-  "moreSystems": "+{{n}} sistemi: scheda Excel Systems"
+  "moreSystems": "+{{n}} sistemi: scheda Excel Systems",
+  "moreRows": "+{{n}} righe: scheda Excel {{sheet}}"
 }

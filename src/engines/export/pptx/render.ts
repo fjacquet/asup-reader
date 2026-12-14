@@ -70,11 +70,17 @@ function addLights(
   const stacked = rh >= 0.6 + VALUE_H + 0.1 // else the value sits beside the disc
   const d = Math.min(0.6, stacked ? rh - VALUE_H - 0.1 : rh - 0.1)
   if (rows.length < c.rows.length)
-    addNote(slide, t('deck.moreSystems', { n: c.rows.length - rows.length }), {
-      x: box.x,
-      y: box.y + box.h - NOTE_H,
-      w: box.w,
-    })
+    addNote(
+      slide,
+      c.sheet
+        ? t('deck.moreRows', { n: c.rows.length - rows.length, sheet: c.sheet })
+        : t('deck.moreSystems', { n: c.rows.length - rows.length }),
+      {
+        x: box.x,
+        y: box.y + box.h - NOTE_H,
+        w: box.w,
+      },
+    )
   const link = (id?: string) => {
     const n = id === undefined ? undefined : slideOf(id)
     return n === undefined ? undefined : { slide: n }

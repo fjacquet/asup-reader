@@ -16,8 +16,7 @@
   "replication": {
     "title": "Replikationsdetails",
     "none": "Replikationsdetails in diesem Export nicht enthalten",
-    "lag": "Replikationsverzug (Stunden), letzte {{n}} Tage",
-    "efficiency": "Replikationseffizienz",
+    "lagNone": "Kein Verlauf des Replikationsverzugs in den Digests",
     "network": "Netzwerk",
     "preComp": "Vor Kompression",
     "unit": "GiB",

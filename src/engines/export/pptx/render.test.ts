@@ -255,6 +255,14 @@ describe('renderView visual', () => {
     expect(offY(last) + h).toBeLessThanOrEqual(offY(note))
   })
 
+  it('lights with a sheet name that tab in the overflow note', async () => {
+    const chart = { ...rowsOf(30), sheet: 'Protection' } as Chart
+    const r = await render(view({ kind: 'protection', charts: [chart] }), () => 2)
+    const shown = discYs(r.xml).length
+    expect(r.xml).toContain(`+${30 - shown} rows: Excel tab Protection`)
+    expect(r.xml).not.toContain('Excel tab Systems')
+  })
+
   it('a lights row label links to its slide', async () => {
     const r = await render(view({ kind: 'fleet', charts: [rowsOf(2)] }), () => 7)
     const label = blocks(r.xml, '<p:sp>').find((b) => b.includes('HOST0')) ?? ''

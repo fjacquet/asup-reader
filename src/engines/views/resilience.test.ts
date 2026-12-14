@@ -1,8 +1,10 @@
+import { THRESHOLDS } from '@engines/findings/rules'
 import { describe, expect, it } from 'vitest'
 import { createT } from '@/i18n'
 import { LANGS, type SystemDeckData } from '@/types/deck'
 import type { Mtree } from '@/types/facts'
 import { minimalSystem, testCtx } from '../../test/deck'
+import { DETAIL_KEYS } from './keys'
 import { immutabilityView, protectionView, replicationDetailView } from './resilience'
 import type { Chart } from './types'
 
@@ -89,6 +91,76 @@ describe('replicationDetailView', () => {
   })
 })
 
+describe('boundaries and edge cases', () => {
+  const lagTone = (h: number) => {
+    const epoch = new Date(2026, 5, 10, 12).getTime()
+    const base = minimalSystem().history.digests[0] ?? ({} as never)
+    const v = replicationDetailView(
+      withFacts({ replicationDetail: { rows: [{ ctx: 1, date: '2026-06-10' }] } }, [
+        { ...base, epoch, replLag: [{ ctx: 1, lagHours: h }] },
+      ]),
+      ctx,
+      0,
+    )
+    return lights(v.charts[0]).rows[0]?.cells.at(-1)?.tone
+  }
+  it('lag uses the findings thresholds with strict >', () => {
+    const { replLagOrangeH: o, replLagRedH: r } = THRESHOLDS
+    expect([o, o + 1, r, r + 1].map(lagTone)).toEqual(['ok', 'orange', 'orange', 'red'])
+  })
+  it('dedup cutoff 1.05 is strict', () => {
+    const tone = (f: number) =>
+      lights(
+        protectionView(withFacts({ mtrees: [mt({ comp7d: { totalFactor: f } as never })] }), ctx, 0)
+          .charts[0],
+      ).rows[0]?.cells[4]?.tone
+    expect([1.05, 1.06].map(tone)).toEqual(['orange', 'ok'])
+  })
+  it('matrix and heatmap name their Excel tab', () => {
+    const v = replicationDetailView(
+      withFacts({ replicationDetail: { rows: [{ ctx: 1, date: '2026-06-10' }] } }),
+      ctx,
+      0,
+    )
+    expect(lights(protectionView(withFacts({ mtrees: [mt({})] }), ctx, 0).charts[0]).sheet).toBe(
+      'Protection',
+    )
+    expect(lights(v.charts[0]).sheet ?? 'none').toBe(v.charts[0] ? 'Replication detail' : 'none')
+  })
+  it('zero volumes give no reduction note and no NaN', () => {
+    for (const [preCompKB, networkKB] of [
+      [0, 0],
+      [0, 100],
+      [100, 0],
+    ]) {
+      const v = replicationDetailView(
+        withFacts({ replicationDetail: { rows: [{ ctx: 1, date: 'd', preCompKB, networkKB }] } }),
+        ctx,
+        0,
+      )
+      expect(v.notes.filter((n) => n.includes('no reduction'))).toEqual([])
+      expect(JSON.stringify(v)).not.toMatch(/NaN|Infinity/)
+    }
+  })
+  it('no digests: heatmap replaced by a note', () => {
+    const v = replicationDetailView(
+      withFacts({ replicationDetail: { rows: [{ ctx: 1, date: 'd' }] } }, []),
+      ctx,
+      0,
+    )
+    expect(v.charts.some((c) => c.kind === 'lights')).toBe(false)
+    expect(v.notes).toContain(t('resilience.replication.lagNone'))
+  })
+  it('known compliance count 0 is not green', () => {
+    const v = immutabilityView(
+      withFacts({ immutability: { governanceMtrees: 0, complianceMtrees: 0 }, mtrees: [] }),
+      ctx,
+      0,
+    )
+    expect(v.tiles.map((x) => x.tone)).not.toContain('ok')
+  })
+})
+
 describe('immutabilityView', () => {
   it('absent facts: note only', () => {
     const v = immutabilityView(withFacts({ immutability: undefined, mtrees: [] }), ctx, 0)
@@ -106,27 +178,37 @@ describe('immutabilityView', () => {
   })
 })
 
+describe('order', () => {
+  it('resilience views follow identity and value', () => {
+    expect(DETAIL_KEYS.slice(0, 5)).toEqual([
+      'identity',
+      'value',
+      'protection',
+      'replicationDetail',
+      'immutability',
+    ])
+  })
+})
+
 describe('i18n', () => {
+  const group = (prefix: string, ks: string[]) => ks.map((k) => `resilience.${prefix}.${k}`)
   const keys = [
-    'unprotected',
-    'protection.title',
-    'protection.none',
-    'protection.tile',
-    ...['lock', 'replica', 'snapshot', 'quota', 'dedup', 'path'].map((k) => `protection.col.${k}`),
-    ...[
+    'resilience.unprotected',
+    ...group('protection', ['title', 'none', 'tile']),
+    ...group('protection.col', ['lock', 'replica', 'snapshot', 'quota', 'dedup', 'path']),
+    ...group('replication', [
       'title',
       'none',
-      'lag',
-      'efficiency',
+      'lagNone',
       'network',
       'preComp',
       'unit',
       'noReduction',
       'throttle',
       'throttleValue',
-    ].map((k) => `replication.${k}`),
-    ...['ctx', 'date', 'preComp', 'network', 'syncAsOf', 'lag'].map((k) => `replication.col.${k}`),
-    ...[
+    ]),
+    ...group('replication.col', ['ctx', 'date', 'preComp', 'network', 'syncAsOf', 'lag']),
+    ...group('immutability', [
       'title',
       'none',
       'governance',
@@ -139,8 +221,9 @@ describe('i18n', () => {
       'modeUnknown',
       'field',
       'value',
-    ].map((k) => `immutability.${k}`),
-  ].map((k) => `resilience.${k}`)
+    ]),
+    'deck.moreRows',
+  ]
   it.each(LANGS)('%s resolves every key', (lang) => {
     const tr = createT(lang)
     for (const k of keys) expect(tr(k), `${lang}:${k}`).not.toBe(k)

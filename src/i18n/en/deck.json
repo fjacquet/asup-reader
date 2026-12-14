@@ -69,5 +69,6 @@
     "sheet": "Continued in Excel tab “{{sheet}}”"
   },
   "detailInExcel": "Details: Excel tab {{sheets}}",
-  "moreSystems": "+{{n}} systems: Excel tab Systems"
+  "moreSystems": "+{{n}} systems: Excel tab Systems",
+  "moreRows": "+{{n}} rows: Excel tab {{sheet}}"
 }

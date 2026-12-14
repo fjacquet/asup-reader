@@ -16,8 +16,7 @@
   "replication": {
     "title": "Replication detail",
     "none": "Replication detail not provided in this export",
-    "lag": "Replication lag (hours), last {{n}} days",
-    "efficiency": "Replication efficiency",
+    "lagNone": "No replication lag history in the digests",
     "network": "Network",
     "preComp": "Pre-comp",
     "unit": "GiB",

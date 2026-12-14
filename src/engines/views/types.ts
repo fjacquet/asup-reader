@@ -40,7 +40,13 @@ export type Chart =
   // thresholds = dashed series
   | { kind: 'line'; categories: string[]; series: Series[]; axis?: string }
   // cells in cols order; Tile.link targets a view id
-  | { kind: 'lights'; cols: string[]; rows: { label: string; link?: string; cells: Tile[] }[] }
+  | {
+      kind: 'lights'
+      cols: string[]
+      /** Excel tab holding rows the slide cannot show. */
+      sheet?: string
+      rows: { label: string; link?: string; cells: Tile[] }[]
+    }
 export type ViewKind = 'title' | 'fleet' | 'fleetAttention' | 'summary' | DetailKey | 'annex'
 export interface View {
   /** Unique in the deck, also the web anchor: 's0-summary', 's0-annex-3'. */

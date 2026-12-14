@@ -16,8 +16,7 @@
   "replication": {
     "title": "Dettaglio della replica",
     "none": "Dettaglio della replica non fornito in questo export",
-    "lag": "Ritardo di replica (ore), ultimi {{n}} giorni",
-    "efficiency": "Efficienza della replica",
+    "lagNone": "Nessuno storico del ritardo di replica nei digest",
     "network": "Rete",
     "preComp": "Pre-compressione",
     "unit": "GiB",
