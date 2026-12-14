@@ -1,10 +1,9 @@
-import { createReadStream } from 'node:fs'
-import { access } from 'node:fs/promises'
+import { open } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { createIngest } from '@engines/ingest'
 import type { IngestResult } from '@/types/asup'
 
-// Streams each file, one at a time: a zip is digested entry by entry, never held whole.
+// Reads each file on demand, one at a time: a zip is digested entry by entry, never held whole.
 // `batch` is kept for callers; files are read strictly in sequence.
 export async function ingestPaths(
   files: string[],
@@ -13,13 +12,26 @@ export async function ingestPaths(
   const ing = createIngest()
   const unreadable: string[] = []
   for (const f of files) {
+    let fh: Awaited<ReturnType<typeof open>>
     try {
-      await access(f)
+      fh = await open(f, 'r')
     } catch {
       unreadable.push(f)
       continue
     }
-    await ing.addStream(basename(f), createReadStream(f, { highWaterMark: 1 << 20 }))
+    try {
+      const { size } = await fh.stat()
+      await ing.addSource(basename(f), {
+        size,
+        read: async (offset, length) => {
+          const buf = new Uint8Array(Math.max(0, Math.min(length, size - offset)))
+          const { bytesRead } = await fh.read(buf, 0, buf.length, offset)
+          return buf.subarray(0, bytesRead)
+        },
+      })
+    } finally {
+      await fh.close()
+    }
   }
   return { result: ing.result(), unreadable }
 }

@@ -1,5 +1,6 @@
 import { assembleDeckInput } from '@engines/assemble'
 import { countSystems, createIngest } from '@engines/ingest'
+import type { ByteSource } from '@engines/zip'
 import { create } from 'zustand'
 import type { IngestResult } from '@/types/asup'
 import { type DeckInput, LANGS, type Lang, type Units } from '@/types/deck'
@@ -20,8 +21,8 @@ type State = {
 
 type Actions = {
   addFiles: (inputs: AsupInput[]) => IngestResult
-  /** One input as chunks; a zip is digested entry by entry. `key` tells repeats apart. */
-  addStream: (name: string, key: string, chunks: AsyncIterable<Uint8Array>) => Promise<IngestResult>
+  /** One input read on demand; a zip is digested entry by entry. `key` tells repeats apart. */
+  addSource: (name: string, key: string, src: ByteSource) => Promise<IngestResult>
   setCustomer: (s: string) => void
   setLang: (l: Lang) => void
   setTheme: (t: Theme) => void
@@ -95,10 +96,10 @@ export const useAsupStore = create<State & Actions>()((set, get) => {
       update({ fileCount: seen.size, result })
       return result
     },
-    addStream: async (name, key, chunks) => {
+    addSource: async (name, key, src) => {
       if (!seen.has(key)) {
         seen.add(key)
-        await ingest.addStream(name, chunks)
+        await ingest.addSource(name, src)
         update({ fileCount: seen.size, result: ingest.result() })
       }
       return ingest.result()

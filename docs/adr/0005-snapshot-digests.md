@@ -35,9 +35,11 @@ are large; keeping all of them in memory does not scale.
 - A view needing a field absent from the digest cannot be fed from older snapshots; the digest
   must be extended and the archive re-ingested.
 - Two snapshots of one local day collapse to one digest.
-- Zip input is streamed (fflate `Unzip` + `UnzipInflate`, zip64 and data descriptors supported in
-  0.8.4): each entry is inflated, parsed and digested before the next is read, so a multi-GB archive
-  never sits in memory. An xlsx (fifer) is recognised by its first entry and read whole.
+- Zip input is read from its central directory (`src/engines/zip.ts`, zip64 aware), one entry at a
+  time: inflate, parse, digest, drop. fflate's streaming `Unzip` was rejected: for entries written
+  with a data descriptor it finds the entry end by scanning for signatures, and a signature inside
+  the data silently swallows every following entry. An xlsx (fifer) is recognised by its entry
+  names and read whole. `stats()` exposes entries seen and ingested; seen = ingested + failed.
 
 ## Alternatives considered
 

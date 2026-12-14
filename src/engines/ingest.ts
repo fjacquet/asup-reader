@@ -1,10 +1,10 @@
-import { Unzip, UnzipInflate } from 'fflate'
 import type { AsupSnapshot, FailedFile, IngestResult, SnapshotDigest } from '@/types/asup'
 import type { FiferExport } from '@/types/fifer'
 import { digestSnapshot } from './digest'
 import { decodeInput, isZip, keepEntry } from './parser/decode'
 import { FiferParseError, looksLikeFifer, parseFifer } from './parser/fifer'
 import { AsupParseError, parseAsup } from './parser/parseAsup'
+import { type ByteSource, listZip, readEntry, type ZipEntry } from './zip'
 
 export const countSystems = (r: IngestResult): number => r.systems.length + r.fifer.length
 
@@ -18,22 +18,28 @@ type Group = { digests: Map<string, SnapshotDigest>; latest: AsupSnapshot }
 // Each parsed snapshot is reduced to a digest at once; only the newest raw one is kept per serial.
 export function createIngest(): {
   add(files: Input[]): void
-  /** Chunks of one input; a zip is unpacked and digested entry by entry, never held whole. */
-  addStream(name: string, chunks: AsyncIterable<Uint8Array>): Promise<void>
+  /** One input read on demand; a zip is unpacked and digested entry by entry, never held whole. */
+  addSource(name: string, src: ByteSource): Promise<void>
+  /** Items looked at and items digested; seen = ingested + failed files, nothing vanishes. */
+  stats(): { entriesSeen: number; entriesIngested: number }
   result(): IngestResult
 } {
   const failedFiles: FailedFile[] = []
   const bySerial = new Map<string, Group>()
   const fiferBySerial = new Map<string, FiferExport>()
 
+  let seen = 0
+  let ok = 0
   const add = (files: Input[]) => {
     for (const { name, bytes } of files) {
       if (looksLikeFifer(bytes)) {
+        seen++
         try {
           const e = parseFifer(name, bytes)
           const prev = fiferBySerial.get(e.identity.serial)
           if (!prev || e.identity.generatedEpoch > prev.identity.generatedEpoch)
             fiferBySerial.set(e.identity.serial, e)
+          ok++
         } catch (e) {
           failedFiles.push(
             e instanceof FiferParseError
@@ -55,6 +61,7 @@ export function createIngest(): {
       try {
         decoded = decodeInput(name, bytes)
       } catch (e) {
+        seen++
         failedFiles.push({
           file: name,
           reason: 'unreadable',
@@ -62,8 +69,12 @@ export function createIngest(): {
         })
         continue
       }
-      if (decoded.length === 0) failedFiles.push({ file: name, reason: 'not-asup' })
+      if (decoded.length === 0) {
+        seen++
+        failedFiles.push({ file: name, reason: 'not-asup' })
+      }
       for (const d of decoded) {
+        seen++
         try {
           const snap = parseAsup(d.name, d.text)
           const dg = digestSnapshot(snap)
@@ -76,6 +87,7 @@ export function createIngest(): {
             if (!prev || dg.epoch > prev.epoch) g.digests.set(dg.date, dg)
             if (snap.identity.generatedEpoch > g.latest.identity.generatedEpoch) g.latest = snap
           }
+          ok++
         } catch (e) {
           failedFiles.push(
             e instanceof AsupParseError
@@ -102,84 +114,41 @@ export function createIngest(): {
       detail: e instanceof Error ? e.message : String(e),
     })
 
-  const join = (parts: Uint8Array[]): Uint8Array => {
-    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
-    let at = 0
-    for (const p of parts) {
-      out.set(p, at)
-      at += p.length
+  // A zip is read from its central directory, one entry at a time: the entry is inflated, parsed and
+  // digested before the next is read, so memory holds one entry whatever the archive size.
+  const addZip = async (name: string, src: ByteSource) => {
+    let entries: ZipEntry[]
+    try {
+      entries = await listZip(src)
+    } catch (e) {
+      seen++
+      unreadable(name, e)
+      return
     }
-    return out
-  }
-
-  // fflate's Unzip handles zip64 and data-descriptor entries. push() is synchronous, so an entry
-  // is inflated, parsed and digested before the next one is read: strictly one at a time.
-  const unpack = (name: string, first: Uint8Array, rest: AsyncIterator<Uint8Array>) => {
-    // An xlsx (fifer export) is a zip too, recognised by its first entry.
-    let workbook = false
-    let decided = false
-    const unzip = new Unzip((entry) => {
-      workbook ||= !decided && OFFICE_ENTRY.test(entry.name)
-      decided = true
-      if (workbook) return
-      const label = `${name}/${entry.name}`
-      if (!keepEntry(entry.name)) return
-      const parts: Uint8Array[] = []
-      let failed = false
-      entry.ondata = (e, chunk, final) => {
-        if (failed) return
-        if (e) {
-          failed = true
-          unreadable(label, e)
-          return
-        }
-        parts.push(chunk)
-        if (final) add([{ name: label, bytes: join(parts) }])
-      }
-      entry.start()
-    })
-    unzip.register(UnzipInflate)
-    return async () => {
+    // An xlsx (fifer export) is a zip too, small, and read whole by its own parser.
+    if (entries.some((e) => OFFICE_ENTRY.test(e.path))) {
+      add([{ name, bytes: await src.read(0, src.size) }])
+      return
+    }
+    for (const e of entries) {
+      if (!keepEntry(e.path)) continue
+      const label = `${name}/${e.path}`
+      let bytes: Uint8Array
       try {
-        // Chunks are kept only until the first entry shows whether this is a workbook.
-        const seen: Uint8Array[] = []
-        let chunk: Uint8Array | undefined = first
-        while (chunk) {
-          const next: IteratorResult<Uint8Array> = await rest.next()
-          if (!decided) seen.push(chunk)
-          unzip.push(chunk, next.done === true)
-          if (decided && !workbook) seen.length = 0
-          if (workbook) {
-            if (!next.done) seen.push(next.value)
-            for (let r = next.done ? next : await rest.next(); !r.done; r = await rest.next())
-              seen.push(r.value)
-            add([{ name, bytes: join(seen) }])
-            return
-          }
-          chunk = next.done ? undefined : next.value
-        }
-      } catch (e) {
-        unreadable(name, e)
+        bytes = await readEntry(src, e)
+      } catch (err) {
+        seen++
+        unreadable(label, err)
+        continue
       }
+      add([{ name: label, bytes }])
     }
   }
 
-  const addStream = async (name: string, chunks: AsyncIterable<Uint8Array>) => {
-    const it = chunks[Symbol.asyncIterator]()
-    // The first four bytes tell a zip from anything else.
-    const head: Uint8Array[] = []
-    let len = 0
-    while (len < 4) {
-      const r = await it.next()
-      if (r.done) break
-      head.push(r.value)
-      len += r.value.length
-    }
-    const first = join(head)
-    if (isZip(first)) return unpack(name, first, it)()
-    const parts = [first]
-    for (let r = await it.next(); !r.done; r = await it.next()) parts.push(r.value)
-    add([{ name, bytes: join(parts) }])
+  const addSource = async (name: string, src: ByteSource) => {
+    const head = await src.read(0, 4)
+    if (isZip(head)) return addZip(name, src)
+    add([{ name, bytes: await src.read(0, src.size) }])
   }
 
   const result = (): IngestResult => {
@@ -194,7 +163,8 @@ export function createIngest(): {
     )
     return { systems, fifer, failedFiles: [...failedFiles] }
   }
-  return { add, addStream, result }
+  const stats = () => ({ entriesSeen: seen, entriesIngested: ok })
+  return { add, addSource, stats, result }
 }
 
 export function ingestAsups(files: Input[]): IngestResult {
