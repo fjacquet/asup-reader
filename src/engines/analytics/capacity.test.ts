@@ -54,10 +54,15 @@ describe('projectCapacity', () => {
       windowDays: 90,
     })
   })
-  it('fewer than 3 exact points in window gives undefined', () => {
+  it('fewer than 3 exact falls back to backfill', () => {
+    const mixed = ser(500, 510, 520, 530).map((p, i) => ({ ...p, exact: i > 2 }))
+    const p = projectCapacity(mixed, 1000)
+    expect(p?.points).toBe(4)
+    expect(p?.slopeGiBPerDay).toBe(10)
+    expect(p?.expansions).toEqual([])
+  })
+  it('fewer than 3 points in total gives undefined', () => {
     expect(projectCapacity(ser(500, 510), 1000)).toBeUndefined()
-    const old = ser(500, 510, 520, 530).map((p, i) => ({ ...p, exact: i > 1 }))
-    expect(projectCapacity(old, 1000)).toBeUndefined()
   })
   it('flat or declining usage has no dates', () => {
     const p = projectCapacity(ser(500, 500, 500), 1000)

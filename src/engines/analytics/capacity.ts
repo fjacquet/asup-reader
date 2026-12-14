@@ -33,8 +33,6 @@ export function buildCapacitySeries(
 
 export function projectCapacity(series: CapacityPoint[], sizeGiB: number): Projection | undefined {
   const exact = series.filter((p) => p.exact)
-  const last = exact.at(-1)
-  if (!last) return undefined
   const expansions: Projection['expansions'] = []
   let cut = ''
   for (let i = 1; i < exact.length; i++) {
@@ -46,10 +44,18 @@ export function projectCapacity(series: CapacityPoint[], sizeGiB: number): Proje
       cut = b.date
     }
   }
-  const start = toDate(toDay(last.date) - THRESHOLDS.projectionWindowDays)
-  const pts = exact.filter((p) => p.date >= start && p.date >= cut)
+  const inWindow = (pts: CapacityPoint[], from: string) => {
+    const end = pts.at(-1)
+    if (!end) return []
+    const start = toDate(toDay(end.date) - THRESHOLDS.projectionWindowDays)
+    return pts.filter((p) => p.date >= start && p.date >= from)
+  }
+  const exactPts = inWindow(exact, cut)
+  // Fallback for a single file: regress in-file backfill too, assuming the size never changed.
+  const pts = exactPts.length >= 3 ? exactPts : inWindow(series, '')
   const first = pts[0]
-  if (!first || pts.length < 3) return undefined
+  const last = pts.at(-1)
+  if (!first || !last || pts.length < 3) return undefined
   const x0 = toDay(first.date)
   const xs = pts.map((p) => toDay(p.date) - x0)
   const ys = pts.map((p) => p.usedGiB)
