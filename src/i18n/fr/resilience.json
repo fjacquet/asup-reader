@@ -49,5 +49,19 @@
     "value": "Valeur"
   },
   "unprotectedSome": "{{n}} MTrees sur {{m}} non protégés, {{u}} inconnus",
-  "unprotectedUnknown": "Protection inconnue pour {{u}} MTrees sur {{m}}, aucun confirmé non protégé"
+  "unprotectedUnknown": "Protection inconnue pour {{u}} MTrees sur {{m}}, aucun confirmé non protégé",
+  "legend": {
+    "prot": {
+      "ok": "{{lock}} : actif, {{replica}} : oui, {{snapshot}} : présent, {{quota}} : défini, {{dedup}} : au-dessus de {{cut}}",
+      "orange": "{{lock}} : aucun, {{replica}} : non, {{snapshot}} : aucun, {{quota}} : aucun, {{dedup}} : {{cut}} ou moins",
+      "red": "Non protégé : ni verrou, ni réplica, ni snapshot"
+    },
+    "lagUnit": "Valeur de la cellule : retard de réplication en heures",
+    "lag": {
+      "ok": "jusqu'à {{o}} h",
+      "orange": "au-dessus de {{o}} h, jusqu'à {{r}} h",
+      "red": "au-dessus de {{r}} h"
+    },
+    "lagUnknown": "aucune mesure (inconnu)"
+  }
 }

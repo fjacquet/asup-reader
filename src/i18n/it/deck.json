@@ -70,5 +70,11 @@
   },
   "detailInExcel": "Dettaglio: scheda Excel {{sheets}}",
   "moreSystems": "+{{n}} sistemi: scheda Excel Systems",
-  "moreRows": "+{{n}} righe: scheda Excel {{sheet}}"
+  "moreRows": "+{{n}} righe: scheda Excel {{sheet}}",
+  "legend": {
+    "ok": "OK",
+    "orange": "Avviso",
+    "red": "Critico",
+    "unknown": "Non fornito (sconosciuto)"
+  }
 }

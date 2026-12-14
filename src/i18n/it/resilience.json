@@ -49,5 +49,19 @@
     "value": "Valore"
   },
   "unprotectedSome": "{{n}} MTree su {{m}} non protetti, {{u}} sconosciuti",
-  "unprotectedUnknown": "Protezione sconosciuta per {{u}} MTree su {{m}}, nessuno confermato non protetto"
+  "unprotectedUnknown": "Protezione sconosciuta per {{u}} MTree su {{m}}, nessuno confermato non protetto",
+  "legend": {
+    "prot": {
+      "ok": "{{lock}}: attivo, {{replica}}: sì, {{snapshot}}: presente, {{quota}}: impostata, {{dedup}}: oltre {{cut}}",
+      "orange": "{{lock}}: nessuno, {{replica}}: no, {{snapshot}}: nessuno, {{quota}}: nessuna, {{dedup}}: {{cut}} o meno",
+      "red": "Non protetto: nessun lock, nessuna replica, nessuno snapshot"
+    },
+    "lagUnit": "Valore della cella: ritardo di replica in ore",
+    "lag": {
+      "ok": "fino a {{o}} h",
+      "orange": "oltre {{o}} h, fino a {{r}} h",
+      "red": "oltre {{r}} h"
+    },
+    "lagUnknown": "nessuna misura (sconosciuto)"
+  }
 }

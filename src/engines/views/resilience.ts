@@ -3,7 +3,7 @@ import { latestRow } from '@engines/facts/replication'
 import { THRESHOLDS } from '@engines/findings/rules'
 import type { SnapshotDigest } from '@/types/asup'
 import type { Mtree } from '@/types/facts'
-import { dailyDigests, detailView, na, ring, yn } from './helpers'
+import { dailyDigests, detailView, na, ring, usedTones, yn } from './helpers'
 import type { Tile, Tone, ViewBuilder } from './types'
 
 const LAG_DAYS = 14
@@ -83,6 +83,21 @@ export const protectionView: ViewBuilder = (sys, { t, fmt }, i) => {
     return flagged(m) ? t5.map((x, j) => (j < 3 ? 'red' : x)) : t5
   }
   const rows = mtrees.map((m) => ({ m, c: cells(m) }))
+  const protectionKey = () => {
+    const [lock, replica, snapshot, quota, dedup] = PROT_COLS.map((c) => c ?? '')
+    const p = {
+      lock: lock ?? '',
+      replica: replica ?? '',
+      snapshot: snapshot ?? '',
+      quota: quota ?? '',
+      dedup: dedup ?? '',
+      cut: DEDUP_MIN_FACTOR,
+    }
+    return usedTones(rows.flatMap((r) => r.c.map((tone) => ({ tone })))).map((tone) => ({
+      tone,
+      label: t(tone === 'unknown' ? 'deck.legend.unknown' : `resilience.legend.prot.${tone}`, p),
+    }))
+  }
   const anyUnknown = rows.some((r) => r.c.includes('unknown'))
   const tiles: Tile[] = [
     {
@@ -99,6 +114,7 @@ export const protectionView: ViewBuilder = (sys, { t, fmt }, i) => {
         kind: 'lights',
         sheet: 'Protection',
         cols: PROT_COLS,
+        legend: protectionKey(),
         rows: rows.map(({ m, c }) => ({
           label: m.path,
           link: `s${i}-mtree`,
@@ -151,6 +167,23 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
         (r.networkKB ?? 0) / (r.preCompKB ?? 1) >= NO_REDUCTION_RATIO,
     )
     .map((r) => t('resilience.replication.noReduction', { ctx: r.ctx }))
+  const lagKey = () => {
+    const o = THRESHOLDS.replLagOrangeH
+    const r = THRESHOLDS.replLagRedH
+    const tones = keys.flatMap((k) =>
+      ctxs.map((c) => lagTone(byDay.get(k)?.replLag.find((x) => x.ctx === c)?.lagHours)),
+    )
+    return [
+      { label: t('resilience.legend.lagUnit') },
+      ...usedTones(tones.map((tone) => ({ tone }))).map((tone) => ({
+        tone,
+        label: t(
+          tone === 'unknown' ? 'resilience.legend.lagUnknown' : `resilience.legend.lag.${tone}`,
+          { o, r },
+        ),
+      })),
+    ]
+  }
   return {
     ...v,
     facts: detail.throttle
@@ -172,6 +205,7 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
         ? [
             {
               kind: 'lights' as const,
+              legend: lagKey(),
               cols: keys.map((k) => k.slice(5)),
               rows: ctxs.map((c) => ({
                 label: String(c),

@@ -25,6 +25,31 @@ const flat = (o: unknown, p = ''): string[] =>
     ? [p]
     : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k))
 
+describe('every lights chart carries a colour key', () => {
+  it('lists each used tone', () => {
+    const t = createT('en')
+    const views = buildViews(
+      {
+        systems: [richSystem(), minimalSystem()],
+        failedFiles: [],
+        customer: 'X',
+        lang: 'en',
+        annex: false,
+        units: 'binary',
+        now: new Date('2026-12-11T12:00:00'),
+      },
+      t,
+    )
+    const charts = views.flatMap((v) => v.charts).filter((c) => c.kind === 'lights')
+    expect(charts.length).toBeGreaterThan(2)
+    for (const c of charts) {
+      const used = new Set(c.rows.flatMap((r) => r.cells.map((x) => x.tone)))
+      for (const tone of ['ok', 'orange', 'red', 'unknown'] as const)
+        if (used.has(tone)) expect(c.legend?.some((l) => l.tone === tone)).toBe(true)
+    }
+  })
+})
+
 describe('buildViews', () => {
   it('one system: title + 22 views, no fleet', () => {
     const vs = views()

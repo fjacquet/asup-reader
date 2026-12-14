@@ -49,5 +49,19 @@
     "value": "Wert"
   },
   "unprotectedSome": "{{n}} von {{m}} MTrees ungeschützt, {{u}} unbekannt",
-  "unprotectedUnknown": "Schutz unbekannt bei {{u}} von {{m}} MTrees, keiner als ungeschützt bestätigt"
+  "unprotectedUnknown": "Schutz unbekannt bei {{u}} von {{m}} MTrees, keiner als ungeschützt bestätigt",
+  "legend": {
+    "prot": {
+      "ok": "{{lock}}: gesetzt, {{replica}}: ja, {{snapshot}}: vorhanden, {{quota}}: gesetzt, {{dedup}}: über {{cut}}",
+      "orange": "{{lock}}: keine, {{replica}}: nein, {{snapshot}}: keiner, {{quota}}: keine, {{dedup}}: {{cut}} oder weniger",
+      "red": "Ungeschützt: keine Sperre, kein Replikat, kein Snapshot"
+    },
+    "lagUnit": "Zellenwert: Replikationsverzug in Stunden",
+    "lag": {
+      "ok": "bis {{o}} h",
+      "orange": "über {{o}} h, bis {{r}} h",
+      "red": "über {{r}} h"
+    },
+    "lagUnknown": "kein Messwert (unbekannt)"
+  }
 }

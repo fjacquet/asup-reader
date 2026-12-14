@@ -5,7 +5,7 @@ import { capacityNowView, capacityTrendView, diskPerfView, fileAgeView, perfView
 import { concernsView, cveView, fiferView } from './fifer'
 import { fleetAttentionView, fleetView, titleView } from './fleet'
 import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
-import { dropEmptyColumns } from './helpers'
+import { dropEmptyColumns, toneKey } from './helpers'
 import { historyView } from './history'
 import { type DetailKey, detailKeys } from './keys'
 import { applyNotProvided } from './notProvided'
@@ -62,6 +62,17 @@ export function buildViews(input: DeckInput, t: Translate): View[] {
   return views.map((v) => ({
     ...v,
     // A tab pointer for a table with no row would send the reader to nothing.
+    charts: v.charts.map((c) =>
+      c.kind === 'lights' && !c.legend
+        ? {
+            ...c,
+            legend: toneKey(
+              t,
+              c.rows.flatMap((r) => r.cells),
+            ),
+          }
+        : c,
+    ),
     tables: v.tables
       .filter((x) => x.rows.length > 0 || !x.sheet)
       .map((x) => dropEmptyColumns(x, t('common.notAvailable'))),

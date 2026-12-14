@@ -146,3 +146,13 @@ export function overlapping<T extends [string, ReadonlyMap<string, unknown>]>(
   }
   return { kept, dates: dates.sort(), dropped: ranked.length - kept.length }
 }
+
+const KEY_TONES = ['ok', 'orange', 'red', 'unknown'] as const
+
+/** The tones used by cells, in severity-neutral reading order, as key entries. */
+export const usedTones = (cells: { tone: Tone }[]): (typeof KEY_TONES)[number][] =>
+  KEY_TONES.filter((k) => cells.some((c) => c.tone === k))
+
+/** Generic colour key of a lights chart: one entry per used tone. */
+export const toneKey = (t: Translate, cells: { tone: Tone }[]) =>
+  usedTones(cells).map((tone) => ({ tone, label: t(`deck.legend.${tone}`) }))

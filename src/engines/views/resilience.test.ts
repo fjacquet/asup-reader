@@ -270,6 +270,65 @@ describe('review fixes', () => {
   })
 })
 
+describe('colour keys', () => {
+  it('protection key explains each tone used, per column', () => {
+    const v = protectionView(
+      withFacts({
+        mtrees: [
+          mt({
+            path: '/c',
+            lockMode: 'compliance',
+            replicated: true,
+            snapshots: { total: 1, notExpired: 1, expired: 0 },
+            quotaSet: true,
+            comp7d: { totalFactor: 2 } as never,
+          }),
+          mt({
+            lockMode: 'none',
+            replicated: false,
+            snapshots: { total: 0, notExpired: 0, expired: 0 },
+          }),
+          mt({ path: '/b' }),
+        ],
+      }),
+      ctx,
+      0,
+    )
+    const c = lights(v.charts[0])
+    const used = new Set(c.rows.flatMap((r) => r.cells.map((x) => x.tone)))
+    expect(new Set(c.legend?.map((l) => l.tone))).toEqual(used)
+    const ok = c.legend?.find((l) => l.tone === 'ok')
+    expect(ok?.label).toContain(t('resilience.protection.col.lock'))
+    expect(ok?.label).toContain(t('resilience.protection.col.dedup'))
+    expect(c.legend?.find((l) => l.tone === 'unknown')?.label).toBe(t('deck.legend.unknown'))
+  })
+  it('heatmap key says the cell is lag in hours and gives the thresholds', () => {
+    const base = minimalSystem().history.digests[0] as SnapshotDigest
+    const day = (d: number, lag: number): SnapshotDigest => ({
+      ...base,
+      date: `2026-06-0${d}`,
+      epoch: Date.UTC(2026, 5, d, 12) / 1000,
+      replLag: [{ ctx: 1, lagHours: lag }],
+    })
+    const v = replicationDetailView(
+      withFacts({ replicationDetail: { rows: [{ ctx: 1, date: '2026-06-03' }] } }, [
+        day(1, 3),
+        day(2, 30),
+        day(3, 100),
+      ]),
+      ctx,
+      0,
+    )
+    const legend = lights(v.charts[0]).legend ?? []
+    expect(legend[0]?.tone).toBeUndefined()
+    expect(legend[0]?.label).toBe(t('resilience.legend.lagUnit'))
+    expect(legend.map((l) => l.tone)).toEqual([undefined, 'ok', 'orange', 'red', 'unknown'])
+    const text = legend.map((l) => l.label).join('|')
+    expect(text).toContain(String(THRESHOLDS.replLagOrangeH))
+    expect(text).toContain(String(THRESHOLDS.replLagRedH))
+  })
+})
+
 describe('immutabilityView', () => {
   it('absent facts: note only', () => {
     const v = immutabilityView(withFacts({ immutability: undefined, mtrees: [] }), ctx, 0)

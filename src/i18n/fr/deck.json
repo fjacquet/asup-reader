@@ -70,5 +70,11 @@
   },
   "detailInExcel": "Détail : onglet Excel {{sheets}}",
   "moreSystems": "+{{n}} systèmes : onglet Excel Systems",
-  "moreRows": "+{{n}} lignes : onglet Excel {{sheet}}"
+  "moreRows": "+{{n}} lignes : onglet Excel {{sheet}}",
+  "legend": {
+    "ok": "OK",
+    "orange": "Avertissement",
+    "red": "Critique",
+    "unknown": "Non fourni (inconnu)"
+  }
 }

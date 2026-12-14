@@ -46,6 +46,8 @@ export type Chart =
       /** Excel tab holding rows the slide cannot show. */
       sheet?: string
       rows: { label: string; link?: string; cells: Tile[] }[]
+      /** Colour key under the grid; an entry without tone is a plain note (e.g. what the number is). */
+      legend?: { tone?: Tone; label: string }[]
     }
 export type ViewKind = 'title' | 'fleet' | 'fleetAttention' | 'summary' | DetailKey | 'annex'
 export interface View {

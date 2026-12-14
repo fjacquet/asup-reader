@@ -46,6 +46,41 @@ function addTiles(
   return top + rows.length * (TILE_H + GAP)
 }
 
+const KEY_H = 0.55
+const KEY_MAX = 8
+type KeyEntry = { color?: string; label: string }
+
+/** One row of colour swatches with their meaning, at the bottom of `box`; entries share the width. */
+function addKey(slide: PptxGenJS.Slide, entries: KeyEntry[], box: Box): void {
+  const shown = entries.slice(0, KEY_MAX)
+  if (shown.length === 0) return
+  const w = box.w / shown.length
+  const y = box.y + box.h - KEY_H
+  shown.forEach((e, i) => {
+    const x = box.x + i * w
+    if (e.color)
+      slide.addShape('rect', {
+        x,
+        y: y + 0.05,
+        w: 0.14,
+        h: 0.14,
+        fill: { color: e.color },
+        line: { color: e.color, width: 0.5 },
+      })
+    slide.addText(e.label, {
+      x: e.color ? x + 0.2 : x,
+      y,
+      w: w - (e.color ? 0.25 : 0.1),
+      h: KEY_H,
+      fontFace: FONT,
+      fontSize: 10,
+      valign: 'top',
+      margin: 0,
+      color: THEME.sub,
+    })
+  })
+}
+
 const LABEL_W = 2.2
 const HEAD_H = 0.35
 const VALUE_H = 0.3
@@ -152,7 +187,15 @@ function addChart(
   t: Translate,
 ): void {
   if (c.kind === 'lights') {
-    addLights(slide, c, box, slideOf, t)
+    const key = (c.legend ?? []).map((l) => ({
+      color: l.tone === undefined ? undefined : TONE_COLOR[l.tone],
+      label: l.label,
+    }))
+    if (key.length === 0) addLights(slide, c, box, slideOf, t)
+    else {
+      addLights(slide, c, { ...box, h: box.h - KEY_H }, slideOf, t)
+      addKey(slide, key, box)
+    }
     return
   }
   const base = { ...box, showLegend: true, legendPos: 'b' as const }
@@ -184,11 +227,21 @@ function addChart(
     const order = <T>(xs: T[]): T[] => (flip ? [...xs].reverse() : xs)
     const [only] = c.series
     const perPoint = c.series.length === 1 && only?.tones
+    // Colours that vary per point are explained by a key of category swatches.
+    const keyed = !!perPoint && new Set(perPoint).size > 1
+    const area = keyed ? { ...box, h: box.h - KEY_H } : box
+    if (keyed && perPoint)
+      addKey(
+        slide,
+        c.categories.map((name, i) => ({ color: TONE_COLOR[perPoint[i] ?? 'muted'], label: name })),
+        box,
+      )
     slide.addChart(
       pptx.ChartType.bar,
       c.series.map((s) => ({ name: s.name, labels: order(c.categories), values: order(s.values) })),
       {
         ...base,
+        ...area,
         ...AXIS,
         ...axis,
         barDir: c.horizontal ? 'bar' : 'col',
