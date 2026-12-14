@@ -21,6 +21,16 @@ export const themeTiles = (sys: SystemDeckData, { t, fmt }: SlideCtx, i: number)
   const hwKnown = d?.failed !== undefined && d.total !== undefined
   const factor = facts.compression?.totalFactor
   const enc = facts.security.encryptionEnabled
+  // Lag is read from the newest detail row of each context; none known means unknown, not fine.
+  const lagKnown = (facts.replicationDetail?.rows ?? []).some((r) => r.lagHours !== undefined)
+  const replLevel = levelOf(findings, /^replication\./, facts.replication.length > 0)
+  const secLevel = levelOf(
+    findings,
+    /^(security\.|time\.ntp$|protection\.unprotectedMtree$|immutability\.none$)/,
+    withLock.length > 0 ||
+      enc !== undefined ||
+      findings.some((f) => /^(protection|immutability)\./.test(f.ruleId)),
+  )
   const tile = (key: string, detail: DetailKey, tone: Tone, value: string): Tile => ({
     label: t(`deck.summary.tile.${key}`),
     value,
@@ -31,7 +41,7 @@ export const themeTiles = (sys: SystemDeckData, { t, fmt }: SlideCtx, i: number)
     tile(
       'capacity',
       'capacityNow',
-      levelOf(findings, /^capacity\.(used|projection|license)$/, !!facts.capacity),
+      levelOf(findings, /^capacity\.(used|projection|license|cleaningBehind)$/, !!facts.capacity),
       facts.capacity ? fmt.pct(facts.capacity.usedPct) : unknown,
     ),
     tile(
@@ -62,7 +72,7 @@ export const themeTiles = (sys: SystemDeckData, { t, fmt }: SlideCtx, i: number)
     tile(
       'replication',
       'replication',
-      levelOf(findings, /^replication\./, facts.replication.length > 0),
+      replLevel === 'ok' && !lagKnown ? 'unknown' : replLevel,
       facts.replication.length
         ? t('deck.summary.value.contexts', { error: replFailed, total: facts.replication.length })
         : t('deck.summary.noneConfigured'),
@@ -72,9 +82,9 @@ export const themeTiles = (sys: SystemDeckData, { t, fmt }: SlideCtx, i: number)
       'cyber',
       // Retention lock is an optional feature: a fact, never a finding. No lock at all keeps the
       // tile neutral (grey) so a green bar never sits next to "0 / N".
-      withLock.length > 0 && locked === 0
+      withLock.length > 0 && locked === 0 && (secLevel === 'ok' || secLevel === 'unknown')
         ? 'unknown'
-        : levelOf(findings, /^(security\.|time\.ntp$)/, withLock.length > 0 || enc !== undefined),
+        : secLevel,
       withLock.length
         ? t('deck.summary.value.locks', { locked, total: withLock.length })
         : enc !== undefined
