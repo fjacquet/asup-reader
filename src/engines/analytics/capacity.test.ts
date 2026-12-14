@@ -39,6 +39,25 @@ describe('buildCapacitySeries', () => {
   })
 })
 
+describe('buildCapacitySeries after an expansion', () => {
+  it('backfill rows use the size of the snapshot that supplied them', () => {
+    const out = buildCapacitySeries([
+      { weekly: [], daily: [], usage: { date: '2026-01-01', usedGiB: 500, sizeGiB: 1000 } },
+      {
+        weekly: [],
+        daily: [cp('2026-01-09', 1400), cp('2026-01-10', 1390)],
+        usage: { date: '2026-01-10', usedGiB: 610, sizeGiB: 2000 },
+      },
+    ])
+    expect(out.find((p) => p.date === '2026-01-09')).toEqual({
+      date: '2026-01-09',
+      usedGiB: 600,
+      sizeGiB: 2000,
+      exact: false,
+    })
+  })
+})
+
 describe('projectCapacity', () => {
   it('fits a line and projects thresholds', () => {
     expect(projectCapacity(ser(500, 510, 520), 1000)).toEqual({

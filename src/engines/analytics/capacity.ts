@@ -16,13 +16,15 @@ export function buildCapacitySeries(
   const backfillSize = inputs.find((i) => i.usage)?.usage?.sizeGiB
   const byDate = new Map<string, CapacityPoint>()
   for (const i of inputs) {
-    if (backfillSize !== undefined)
+    // Each snapshot's own size, so a gap day never falls back to the pre-expansion size.
+    const size = i.usage?.sizeGiB ?? backfillSize
+    if (size !== undefined)
       for (const p of [...i.weekly, ...i.daily]) {
         if (byDate.get(p.date)?.exact) continue
         byDate.set(p.date, {
           date: p.date,
-          usedGiB: backfillSize - p.availableGiB,
-          sizeGiB: backfillSize,
+          usedGiB: size - p.availableGiB,
+          sizeGiB: size,
           exact: false,
         })
       }
