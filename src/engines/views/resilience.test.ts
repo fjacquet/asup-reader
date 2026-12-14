@@ -1,6 +1,7 @@
 import { THRESHOLDS } from '@engines/findings/rules'
 import { describe, expect, it } from 'vitest'
 import { createT } from '@/i18n'
+import type { SnapshotDigest } from '@/types/asup'
 import { LANGS, type SystemDeckData } from '@/types/deck'
 import type { Mtree } from '@/types/facts'
 import { minimalSystem, testCtx } from '../../test/deck'
@@ -22,6 +23,7 @@ const withFacts = (
   }
 }
 const mt = (o: Partial<Mtree>): Mtree => ({ path: '/data/col1/a', ...o })
+const TIB = 1024 ** 3 // KB
 const lights = (c: Chart | undefined) => c as Extract<Chart, { kind: 'lights' }>
 
 describe('protectionView', () => {
@@ -63,17 +65,20 @@ describe('replicationDetailView', () => {
     expect(v.text).toEqual([t('resilience.replication.none')])
   })
   it('heatmap: missing day is unknown; efficiency notes a 1.0 ratio', () => {
-    const epoch = new Date(2026, 5, 10, 12).getTime()
+    const epoch = Date.UTC(2026, 5, 10, 12) / 1000
     const digest = {
       ...(minimalSystem().history.digests[0] ?? ({} as never)),
       epoch,
+      date: '2026-06-10',
       replLag: [{ ctx: 1, lagHours: 3 }],
     }
     const v = replicationDetailView(
       withFacts(
         {
           replicationDetail: {
-            rows: [{ ctx: 1, date: '2026-06-10', preCompKB: 2048, networkKB: 2048, lagHours: 3 }],
+            rows: [
+              { ctx: 1, date: '2026-06-10', preCompKB: TIB * 2, networkKB: TIB * 2, lagHours: 3 },
+            ],
           },
         },
         [digest],
@@ -93,11 +98,11 @@ describe('replicationDetailView', () => {
 
 describe('boundaries and edge cases', () => {
   const lagTone = (h: number) => {
-    const epoch = new Date(2026, 5, 10, 12).getTime()
+    const epoch = Date.UTC(2026, 5, 10, 12) / 1000
     const base = minimalSystem().history.digests[0] ?? ({} as never)
     const v = replicationDetailView(
       withFacts({ replicationDetail: { rows: [{ ctx: 1, date: '2026-06-10' }] } }, [
-        { ...base, epoch, replLag: [{ ctx: 1, lagHours: h }] },
+        { ...base, epoch, date: '2026-06-10', replLag: [{ ctx: 1, lagHours: h }] },
       ]),
       ctx,
       0,
@@ -116,7 +121,7 @@ describe('boundaries and edge cases', () => {
       ).rows[0]?.cells[4]?.tone
     expect([1.05, 1.06].map(tone)).toEqual(['orange', 'ok'])
   })
-  it('matrix and heatmap name their Excel tab', () => {
+  it('matrix names its Excel tab, the heatmap does not', () => {
     const v = replicationDetailView(
       withFacts({ replicationDetail: { rows: [{ ctx: 1, date: '2026-06-10' }] } }),
       ctx,
@@ -125,7 +130,8 @@ describe('boundaries and edge cases', () => {
     expect(lights(protectionView(withFacts({ mtrees: [mt({})] }), ctx, 0).charts[0]).sheet).toBe(
       'Protection',
     )
-    expect(lights(v.charts[0]).sheet ?? 'none').toBe(v.charts[0] ? 'Replication detail' : 'none')
+    // The grid is not a row of the Replication detail tab, so it must not point there.
+    expect(lights(v.charts[0]).sheet).toBeUndefined()
   })
   it('zero volumes give no reduction note and no NaN', () => {
     for (const [preCompKB, networkKB] of [
@@ -158,6 +164,109 @@ describe('boundaries and edge cases', () => {
       0,
     )
     expect(v.tiles.map((x) => x.tone)).not.toContain('ok')
+  })
+})
+
+describe('review fixes', () => {
+  const digestOn = (date: string, lag: number) => ({
+    ...(minimalSystem().history.digests[0] as SnapshotDigest),
+    date,
+    epoch: Date.parse(`${date}T12:00:00Z`) / 1000,
+    replLag: [{ ctx: 1, lagHours: lag }],
+  })
+  it('heatmap over a 2-year history ends on the newest digest day', () => {
+    const digests = Array.from({ length: 730 }, (_, k) =>
+      digestOn(new Date(Date.UTC(2025, 0, 1 + k)).toISOString().slice(0, 10), k % 100),
+    )
+    const v = replicationDetailView(
+      withFacts({ replicationDetail: { rows: [{ ctx: 1, date: '2026-12-31' }] } }, digests),
+      ctx,
+      0,
+    )
+    const row = lights(v.charts[0]).rows[0]
+    expect(row?.cells).toHaveLength(14)
+    expect(row?.cells.every((c) => c.tone !== 'unknown')).toBe(true)
+    expect(lights(v.charts[0]).cols.at(-1)).toBe('12-31')
+  })
+  it('protection tile does not claim 0 unprotected while replicas are unknown', () => {
+    const v = protectionView(
+      withFacts({ mtrees: [mt({ lockMode: 'none', replicated: 'unknown' }), mt({ path: '/b' })] }),
+      ctx,
+      0,
+    )
+    expect(v.tiles[0]?.value).toBe(t('resilience.unprotectedUnknown', { u: 2, m: 2 }))
+    expect(v.tiles[0]?.value).not.toContain('0 of')
+    expect(v.tiles[0]?.tone).toBe('unknown')
+  })
+  it('protection table translates lock mode', () => {
+    const v = protectionView(withFacts({ mtrees: [mt({ lockMode: 'none' })] }), ctx, 0)
+    expect(v.tables[0]?.rows[0]?.[1]).toBe(t('resilience.immutability.modeNone'))
+  })
+  it('throttle limit unlimited is translated', () => {
+    const v = replicationDetailView(
+      withFacts({
+        replicationDetail: {
+          rows: [{ ctx: 1, date: '2026-06-10' }],
+          throttle: { scheduled: false, limit: 'unlimited' },
+        },
+      }),
+      ctx,
+      0,
+    )
+    expect(v.facts[0]?.value).toContain(t('resilience.replication.unlimited'))
+  })
+  it('protection.none says not provided when the section is absent, empty when present', () => {
+    const sys = withFacts({ mtrees: [] })
+    const absent = {
+      ...sys,
+      history: { ...sys.history, latest: { ...sys.history.latest, sections: [] } },
+    }
+    expect(protectionView(absent, ctx, 0).text).toEqual([t('resilience.protection.none')])
+    const present = {
+      ...absent,
+      history: {
+        ...absent.history,
+        latest: {
+          ...absent.history.latest,
+          sections: [
+            {
+              name: 'S',
+              startLine: 0,
+              lines: [],
+              subsections: [{ title: 'Mtree List', lines: [], tables: [] }],
+            },
+          ],
+        },
+      },
+    } as never
+    expect(protectionView(present, ctx, 0).text).toEqual([t('resilience.protection.empty')])
+  })
+  it('zero immutability counts follow the orange finding', () => {
+    const sys = withFacts({
+      immutability: { governanceMtrees: 0, complianceMtrees: 0 },
+      mtrees: [],
+    })
+    const proto =
+      sys.analysis.findings[0] ?? ({ ruleId: '', level: 'orange', subject: '', value: '' } as never)
+    const withF = {
+      ...sys,
+      analysis: {
+        ...sys.analysis,
+        findings: [{ ...proto, ruleId: 'immutability.none', level: 'orange' as const }],
+      },
+    }
+    expect(immutabilityView(withF, ctx, 0).tiles.map((x) => x.tone)).toEqual(['orange', 'orange'])
+    expect(immutabilityView(sys, ctx, 0).tiles.map((x) => x.tone)).toEqual(['accent', 'accent'])
+  })
+  it('noReduction needs more than 1 TiB and takes the newest row', () => {
+    const rows = (pre: number) => [
+      { ctx: 1, date: '2026-06-10', time: '08:00', preCompKB: TIB * 5, networkKB: TIB },
+      { ctx: 1, date: '2026-06-10', time: '20:00', preCompKB: pre, networkKB: pre },
+    ]
+    const notes = (pre: number) =>
+      replicationDetailView(withFacts({ replicationDetail: { rows: rows(pre) } }), ctx, 0).notes
+    expect(notes(TIB / 2)).not.toContain(t('resilience.replication.noReduction', { ctx: 1 }))
+    expect(notes(TIB * 2)).toContain(t('resilience.replication.noReduction', { ctx: 1 }))
   })
 })
 

@@ -1,12 +1,16 @@
+import { findSubsection } from '@engines/facts/lookup'
+import { latestRow } from '@engines/facts/replication'
 import { THRESHOLDS } from '@engines/findings/rules'
 import type { SnapshotDigest } from '@/types/asup'
 import type { Mtree } from '@/types/facts'
-import { detailView, na, ring, yn } from './helpers'
+import { dailyDigests, detailView, na, ring, yn } from './helpers'
 import type { Tile, Tone, ViewBuilder } from './types'
 
 const LAG_DAYS = 14
 /** Factor above which a 7-day dedup counts as real reduction. */
 const DEDUP_MIN_FACTOR = 1.05
+/** Network / pre-comp ratio from which a context shows no reduction. */
+const NO_REDUCTION_RATIO = 0.95
 const GIB_PER_KB = 1 / 1024 / 1024
 
 type Known = boolean | 'unknown' | undefined
@@ -14,23 +18,29 @@ const tone = (v: Known): Tone => (v === true ? 'ok' : v === false ? 'orange' : '
 // Unknown is not "no": only a decisive false counts.
 const flagged = (m: Mtree): boolean =>
   m.lockMode === 'none' && m.replicated === false && m.snapshots?.total === 0
+// Not flagged, yet no reading rules out "no lock, no replica, no snapshot": unprotected unknown.
+const undecided = (m: Mtree): boolean =>
+  !flagged(m) &&
+  (m.lockMode === undefined || m.lockMode === 'none') &&
+  m.replicated !== true &&
+  (m.snapshots === undefined || m.snapshots.total === 0)
+const LOCK_KEY = { none: 'modeNone', governance: 'modeGovernance', compliance: 'modeCompliance' }
 
-const dayKey = (d: Date): string =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const DAY_MS = 86_400_000
+const TIB_KB = 1024 ** 3
 
-/** Last `n` local days ending at the newest digest; one digest per day, the latest wins. */
+/** Last `n` calendar days ending at the newest digest date; keyed on the digest's local date. */
 function lastDays(
   digests: SnapshotDigest[],
   n: number,
 ): { keys: string[]; byDay: Map<string, SnapshotDigest> } {
-  const byDay = new Map<string, SnapshotDigest>()
-  for (const d of [...digests].sort((a, b) => a.epoch - b.epoch))
-    byDay.set(dayKey(new Date(d.epoch)), d)
-  const newest = digests.reduce((m, d) => Math.max(m, d.epoch), Number.NEGATIVE_INFINITY)
-  if (!Number.isFinite(newest)) return { keys: [], byDay }
-  const end = new Date(newest)
+  const days = dailyDigests(digests)
+  const byDay = new Map(days.map((d) => [d.date, d]))
+  const newest = days.at(-1)?.date
+  if (!newest) return { keys: [], byDay }
+  const end = Date.parse(`${newest}T00:00:00Z`)
   const keys = Array.from({ length: n }, (_, j) =>
-    dayKey(new Date(end.getFullYear(), end.getMonth(), end.getDate() - (n - 1 - j))),
+    new Date(end - (n - 1 - j) * DAY_MS).toISOString().slice(0, 10),
   )
   return { keys, byDay }
 }
@@ -40,14 +50,30 @@ export const protectionView: ViewBuilder = (sys, { t, fmt }, i) => {
   const col = (k: string) => t(`resilience.protection.col.${k}`)
   const PROT_COLS = ['lock', 'replica', 'snapshot', 'quota', 'dedup'].map(col)
   const bad = mtrees.filter(flagged).length
+  const unk = mtrees.filter(undecided).length
+  const m = mtrees.length
+  const summary =
+    bad && unk
+      ? t('resilience.unprotectedSome', { n: bad, m, u: unk })
+      : bad
+        ? t('resilience.unprotected', { n: bad, m })
+        : unk
+          ? t('resilience.unprotectedUnknown', { u: unk, m })
+          : t('resilience.unprotected', { n: 0, m })
   const v = detailView(
     sys,
     i,
     'protection',
-    bad ? t('resilience.unprotected', { n: bad, m: mtrees.length }) : undefined,
+    bad || unk ? summary : undefined,
     t('resilience.protection.title'),
   )
-  if (mtrees.length === 0) return { ...v, text: [t('resilience.protection.none')] }
+  if (mtrees.length === 0) {
+    const present = findSubsection(sys.history.latest, 'Mtree List') !== undefined
+    return {
+      ...v,
+      text: [t(present ? 'resilience.protection.empty' : 'resilience.protection.none')],
+    }
+  }
   const cells = (m: Mtree): Tone[] => {
     const lock = m.lockMode === undefined ? undefined : m.lockMode !== 'none'
     const snap = m.snapshots === undefined ? undefined : m.snapshots.total > 0
@@ -61,8 +87,8 @@ export const protectionView: ViewBuilder = (sys, { t, fmt }, i) => {
   const tiles: Tile[] = [
     {
       label: t('resilience.protection.tile'),
-      value: t('resilience.unprotected', { n: bad, m: mtrees.length }),
-      tone: bad ? 'red' : anyUnknown ? 'unknown' : 'ok',
+      value: summary,
+      tone: bad ? 'red' : unk || anyUnknown ? 'unknown' : 'ok',
     },
   ]
   return {
@@ -85,7 +111,9 @@ export const protectionView: ViewBuilder = (sys, { t, fmt }, i) => {
         headers: [col('path'), ...PROT_COLS],
         rows: mtrees.map((m) => [
           m.path,
-          na(t, m.lockMode),
+          m.lockMode === undefined
+            ? t('common.notAvailable')
+            : t(`resilience.immutability.${LOCK_KEY[m.lockMode]}`),
           m.replicated === 'unknown' ? t('common.notAvailable') : yn(t, m.replicated),
           m.snapshots === undefined ? t('common.notAvailable') : String(m.snapshots.total),
           yn(t, m.quotaSet),
@@ -113,13 +141,14 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
           ? 'orange'
           : 'ok'
   // Latest row per context, for the efficiency bars.
-  const latest = ctxs.map((c) =>
-    detail.rows.filter((r) => r.ctx === c).reduce((a, b) => (b.date > a.date ? b : a)),
-  )
+  const latest = ctxs.flatMap((c) => latestRow(detail.rows.filter((r) => r.ctx === c)) ?? [])
   const withVol = latest.filter((r) => r.networkKB !== undefined && r.preCompKB !== undefined)
+  // Spec: network / pre-comp >= 0.95 on a context above 1 TiB.
   const notes = withVol
     .filter(
-      (r) => (r.networkKB ?? 0) > 0 && Math.abs((r.preCompKB ?? 0) / (r.networkKB ?? 1) - 1) < 0.05,
+      (r) =>
+        (r.preCompKB ?? 0) > TIB_KB &&
+        (r.networkKB ?? 0) / (r.preCompKB ?? 1) >= NO_REDUCTION_RATIO,
     )
     .map((r) => t('resilience.replication.noReduction', { ctx: r.ctx }))
   return {
@@ -129,7 +158,10 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
           {
             label: t('resilience.replication.throttle'),
             value: t('resilience.replication.throttleValue', {
-              limit: detail.throttle.limit,
+              limit:
+                detail.throttle.limit === 'unlimited'
+                  ? t('resilience.replication.unlimited')
+                  : detail.throttle.limit,
               scheduled: yn(t, detail.throttle.scheduled),
             }),
           },
@@ -140,7 +172,6 @@ export const replicationDetailView: ViewBuilder = (sys, { t, fmt }, i) => {
         ? [
             {
               kind: 'lights' as const,
-              sheet: 'Replication detail',
               cols: keys.map((k) => k.slice(5)),
               rows: ctxs.map((c) => ({
                 label: String(c),
@@ -220,6 +251,7 @@ export const immutabilityView: ViewBuilder = (sys, { t }, i) => {
       tone: 'unknown' as Tone,
     })),
   ])
+  const noImmutability = sys.analysis.findings.some((f) => f.ruleId === 'immutability.none')
   const rows = [
     [t('resilience.immutability.governance'), n(imm?.governanceMtrees)],
     [t('resilience.immutability.compliance'), n(imm?.complianceMtrees)],
@@ -231,7 +263,12 @@ export const immutabilityView: ViewBuilder = (sys, { t }, i) => {
     tiles: rows.slice(0, 2).map(([label, value]) => ({
       label: label ?? '',
       value: value ?? '',
-      tone: value === t('common.notAvailable') ? 'unknown' : 'accent',
+      tone:
+        value === t('common.notAvailable')
+          ? 'unknown'
+          : value === '0' && noImmutability
+            ? 'orange'
+            : 'accent',
     })),
     charts: chart && modes.length ? [chart] : [],
     facts: rows.slice(2).map(([label, value]) => ({ label: label ?? '', value: value ?? '' })),

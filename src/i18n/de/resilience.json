@@ -2,7 +2,7 @@
   "unprotected": "{{n}} von {{m}} MTrees ungeschützt",
   "protection": {
     "title": "Schutz",
-    "none": "Kein MTree in diesem Export",
+    "none": "Schutzdaten in diesem Export nicht enthalten",
     "tile": "Ungeschützte MTrees",
     "col": {
       "lock": "Sperre",
@@ -11,7 +11,8 @@
       "quota": "Quota",
       "dedup": "Dedup 7 T",
       "path": "MTree"
-    }
+    },
+    "empty": "Kein MTree in diesem Export"
   },
   "replication": {
     "title": "Replikationsdetails",
@@ -30,7 +31,8 @@
       "network": "Netzwerk (KB)",
       "syncAsOf": "Sync-Stand",
       "lag": "Verzug (h)"
-    }
+    },
+    "unlimited": "unbegrenzt"
   },
   "immutability": {
     "title": "Unveränderlichkeit",
@@ -45,5 +47,7 @@
     "modeUnknown": "Unbekannt",
     "field": "Feld",
     "value": "Wert"
-  }
+  },
+  "unprotectedSome": "{{n}} von {{m}} MTrees ungeschützt, {{u}} unbekannt",
+  "unprotectedUnknown": "Schutz unbekannt bei {{u}} von {{m}} MTrees, keiner als ungeschützt bestätigt"
 }

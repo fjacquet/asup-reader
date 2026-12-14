@@ -2,7 +2,7 @@
   "unprotected": "{{n}} MTrees sur {{m}} non protégés",
   "protection": {
     "title": "Protection",
-    "none": "Aucun MTree dans cet export",
+    "none": "Données de protection non fournies dans cet export",
     "tile": "MTrees non protégés",
     "col": {
       "lock": "Verrou",
@@ -11,7 +11,8 @@
       "quota": "Quota",
       "dedup": "Dédup 7 j",
       "path": "MTree"
-    }
+    },
+    "empty": "Aucun MTree dans cet export"
   },
   "replication": {
     "title": "Détail de la réplication",
@@ -30,7 +31,8 @@
       "network": "Réseau (Ko)",
       "syncAsOf": "Synchro au",
       "lag": "Retard (h)"
-    }
+    },
+    "unlimited": "illimité"
   },
   "immutability": {
     "title": "Immuabilité",
@@ -45,5 +47,7 @@
     "modeUnknown": "Inconnu",
     "field": "Champ",
     "value": "Valeur"
-  }
+  },
+  "unprotectedSome": "{{n}} MTrees sur {{m}} non protégés, {{u}} inconnus",
+  "unprotectedUnknown": "Protection inconnue pour {{u}} MTrees sur {{m}}, aucun confirmé non protégé"
 }

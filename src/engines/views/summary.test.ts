@@ -69,7 +69,9 @@ describe('summaryView', () => {
     const sys = richSystem()
     const mtrees = [{ name: '/a', retentionLockEnabled: false }] as never[]
     const facts = { ...sys.analysis.facts, mtrees }
-    const sec = cellsOf(summaryView({ ...sys, analysis: { ...sys.analysis, facts, findings: [] } }, ctx, 0))[5]
+    const sec = cellsOf(
+      summaryView({ ...sys, analysis: { ...sys.analysis, facts, findings: [] } }, ctx, 0),
+    )[5]
     expect(sec).toMatchObject({ value: '0 / 1', tone: 'unknown' })
   })
   it('without findings, says so with no table', () => {
