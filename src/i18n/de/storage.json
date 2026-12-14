@@ -1,0 +1,51 @@
+{
+  "trend": {
+    "title": "Zuverlässigkeitstrend der Festplatten",
+    "none": "Keine Zuverlässigkeitsdaten in den Digests",
+    "unit": "Sektoren",
+    "single": "{{disk}}: nur eine Messung ({{sectors}} Sektoren), kein Trend",
+    "col": {
+      "disk": "Festplatte",
+      "latest": "Neu zugewiesene Sektoren",
+      "points": "Messungen"
+    },
+    "failures": "Ausfallhistorie der Festplatten",
+    "failCol": {
+      "time": "Zeit",
+      "disk": "Festplatte",
+      "enclosure": "Seriennummer des Shelfs",
+      "serial": "Seriennummer der Festplatte"
+    }
+  },
+  "enclosure": {
+    "title": "Shelfs",
+    "none": "Kein Shelf in diesem Export",
+    "col": {
+      "fans": "Lüfter",
+      "psu": "Netzteile",
+      "temp": "Temperatur",
+      "controller": "Controller",
+      "sas": "SAS-Fehler"
+    }
+  },
+  "network": {
+    "title": "Netzwerktopologie",
+    "none": "Netzwerktopologie in diesem Export nicht enthalten",
+    "lldpNone": "LLDP nicht enthalten",
+    "failover": "Failover",
+    "countersNone": "Ethtool-Fehlerzähler nicht enthalten",
+    "countersClean": "Kein Port meldet Fehler oder Verluste",
+    "unit": "Fehler / Verluste",
+    "col": {
+      "aggregate": "Aggregat",
+      "mode": "Modus",
+      "port": "Port",
+      "switch": "Switch",
+      "remote": "Switch-Port"
+    },
+    "rxErrors": "RX-Fehler",
+    "txErrors": "TX-Fehler",
+    "rxDropped": "RX verworfen",
+    "txDropped": "TX verworfen"
+  }
+}

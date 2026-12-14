@@ -1,5 +1,12 @@
 import type { SnapshotDigest } from '@/types/asup'
-import type { Facts, Finding, FindingLevel, Projection, ReplicationContext } from '@/types/facts'
+import type {
+  Facts,
+  Finding,
+  FindingLevel,
+  NetworkTopology,
+  Projection,
+  ReplicationContext,
+} from '@/types/facts'
 import { RULES, THRESHOLDS as T } from './rules'
 
 const DAY_MS = 86_400_000
@@ -9,6 +16,15 @@ const has = (list: readonly (string | number)[], v: string | number) => list.inc
 // Local-time convention: 'YYYY-MM-DD' and 'YYYY-MM-DDTHH:MM:SS' (no zone) both parse as local, like `now`.
 export const daysUntil = (iso: string, now: Date): number =>
   (new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).getTime() - now.getTime()) / DAY_MS
+
+/** Switch (LLDP sysName) shared by every member of an aggregate of 2+ ports; undefined otherwise. */
+export function singleSwitch(net: NetworkTopology, members: string[]): string | undefined {
+  const names = members.map((m) => net.neighbors.find((n) => n.port === m)?.sysName)
+  const first = names[0]
+  return members.length >= 2 && first !== undefined && names.every((n) => n === first)
+    ? first
+    : undefined
+}
 
 const byDays = (days: number, orange: number, red: number): FindingLevel | undefined =>
   days < red ? 'red' : days < orange ? 'orange' : undefined
@@ -81,11 +97,10 @@ export function evaluateFindings(
   if (imm?.governanceMtrees === 0 && imm.complianceMtrees === 0)
     add('immutability.none', 'orange', 'system', '0')
 
-  for (const a of facts.network?.aggregates ?? []) {
-    const names = a.members.map((m) => facts.network?.neighbors.find((n) => n.port === m)?.sysName)
-    const first = names[0]
-    if (a.members.length >= 2 && first !== undefined && names.every((n) => n === first))
-      add('network.singleSwitchAggregate', 'orange', a.name, first)
+  const net = facts.network
+  for (const a of net?.aggregates ?? []) {
+    const sw = net && singleSwitch(net, a.members)
+    if (sw !== undefined) add('network.singleSwitchAggregate', 'orange', a.name, sw)
   }
 
   if (

@@ -102,5 +102,16 @@
   "governanceMtrees": "Governance MTrees",
   "complianceMtrees": "Compliance MTrees",
   "complianceState": "Compliance state",
-  "cloudTier": "Cloud tier"
+  "cloudTier": "Cloud tier",
+  "sectors": "Reallocated sectors",
+  "fans": "Fans",
+  "psus": "Power supplies",
+  "maxTempC": "Max temperature (°C)",
+  "controllers": "Controllers",
+  "sasErrors": "SAS errors",
+  "aggregate": "Aggregate",
+  "member": "Member port",
+  "switchName": "Switch",
+  "remotePort": "Switch port",
+  "disk": "Disk"
 }

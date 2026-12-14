@@ -9,6 +9,7 @@ import { dropEmptyColumns } from './helpers'
 import { type DetailKey, detailKeys } from './keys'
 import { applyNotProvided } from './notProvided'
 import { immutabilityView, protectionView, replicationDetailView } from './resilience'
+import { enclosureView, networkTopologyView, storageTrendView } from './storage'
 import { summaryView } from './summary'
 import type { View, ViewBuilder } from './types'
 import { cyberView, identityView, mtreeView, valueView } from './value'
@@ -28,6 +29,9 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   replication: replicationView,
   errors: errorsView,
   hardware: hardwareView,
+  storageTrend: storageTrendView,
+  enclosure: enclosureView,
+  networkTopology: networkTopologyView,
   security: securityView,
   attention: attentionView,
   fifer: fiferView,

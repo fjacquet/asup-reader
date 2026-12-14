@@ -39,7 +39,19 @@ const COLUMNS: Record<string, string[]> = {
     'latencyMs',
     'busyPct',
   ],
-  Enclosures: ['system', 'id', 'model', 'serial', 'state', 'capacity'],
+  Enclosures: [
+    'system',
+    'id',
+    'model',
+    'serial',
+    'state',
+    'capacity',
+    'fans',
+    'psus',
+    'maxTempC',
+    'controllers',
+    'sasErrors',
+  ],
   Ports: [
     'system',
     'name',
@@ -104,6 +116,8 @@ const COLUMNS: Record<string, string[]> = {
   Protection: ['system', 'path', 'lockMode', 'replicated', 'snapshots', 'quotaSet', 'factor7d'],
   'Replication detail': ['system', 'ctx', 'date', 'preCompKB', 'networkKB', 'syncAsOf', 'lagHours'],
   Immutability: ['system', 'governanceMtrees', 'complianceMtrees', 'complianceState', 'cloudTier'],
+  'Storage trend': ['system', 'date', 'disk', 'sectors'],
+  'Network topology': ['system', 'aggregate', 'member', 'switchName', 'remotePort'],
   Certificates: ['system', 'kind', 'subject', 'validUntil'],
   Attention: ['system', 'level', 'category', 'focus', 'rule', 'subject', 'value', 'source'],
   'Failed files': ['file', 'reason'],
@@ -153,7 +167,18 @@ function tabRows(
       d.latencyMs,
       d.busyPct,
     ]),
-    Enclosures: f.enclosures.map((e) => [e.id, e.model, e.serial, e.state, e.capacity]),
+    Enclosures: f.enclosures.map((e) => [
+      e.id,
+      e.model,
+      e.serial,
+      e.state,
+      e.capacity,
+      e.fans && `${e.fans.ok}/${e.fans.total}`,
+      e.psus && `${e.psus.ok}/${e.psus.total}`,
+      e.maxTempC,
+      e.controllers?.map((c) => `${c.name}: ${c.status}`).join('; '),
+      e.sasErrors,
+    ]),
     Ports: f.ports.map((p) => [
       p.name,
       p.speed,
@@ -236,6 +261,12 @@ function tabRows(
           ],
         ]
       : [],
+    'Network topology': (f.network?.aggregates ?? []).flatMap((a) =>
+      a.members.map((m) => {
+        const n = f.network?.neighbors.find((x) => x.port === m)
+        return [a.name, m, n?.sysName, n?.remotePort]
+      }),
+    ),
     Certificates: f.certificates.map((c) => [c.kind, c.subject, c.validUntil]),
     Attention: findings.map((x) => [
       x.level,
@@ -309,8 +340,12 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         statusWord(t, systemLevel(sys)),
       ],
     ]
+    const trend: Rows = history.digests.flatMap((d) =>
+      d.reallocated.map((r) => [d.date, r.disk, r.sectors]),
+    )
     for (const [tab, rows] of Object.entries({
       Systems: systems,
+      'Storage trend': trend,
       ...tabRows(
         f,
         analysis.findings.map((x) => ({ ...x, value: findingValue(x, fmt) })),

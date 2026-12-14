@@ -102,5 +102,16 @@
   "governanceMtrees": "MTrees en gouvernance",
   "complianceMtrees": "MTrees en conformité",
   "complianceState": "État de la conformité",
-  "cloudTier": "Niveau cloud"
+  "cloudTier": "Niveau cloud",
+  "sectors": "Secteurs réalloués",
+  "fans": "Ventilateurs",
+  "psus": "Alimentations",
+  "maxTempC": "Température max (°C)",
+  "controllers": "Contrôleurs",
+  "sasErrors": "Erreurs SAS",
+  "aggregate": "Agrégat",
+  "member": "Port membre",
+  "switchName": "Commutateur",
+  "remotePort": "Port du commutateur",
+  "disk": "Disque"
 }

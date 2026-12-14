@@ -26,7 +26,7 @@ describe('Dashboard', () => {
       [...container.querySelectorAll('section[id^="s0-"]')].filter(
         (s) => !s.id.startsWith('s0-annex'),
       ).length,
-    ).toBe(17)
+    ).toBe(20)
     expect(container.querySelector('#fleet')).toBeNull()
   })
 

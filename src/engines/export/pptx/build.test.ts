@@ -19,18 +19,18 @@ const input = (systems: DeckInput['systems'], annex: boolean, lang: Lang = 'en')
 })
 
 describe('buildDeck', () => {
-  it('1 title + 17 per-system slides, fleet slides only for several systems', async () => {
+  it('1 title + 20 per-system slides, fleet slides only for several systems', async () => {
     const buf = await buildDeck(input([richSystem()], false), createT('en'))
-    expect(slideXml(buf)).toHaveLength(18)
+    expect(slideXml(buf)).toHaveLength(21)
     const two = await buildDeck(input([richSystem(), minimalSystem()], false), createT('en'))
-    expect(slideXml(two)).toHaveLength(3 + 34)
+    expect(slideXml(two)).toHaveLength(3 + 40)
   })
   it('summary tiles link into their own system block', async () => {
     const buf = await buildDeck(input([richSystem(), minimalSystem()], false), createT('en'))
     const rels = slideRels(buf)
     const at = slideOf(buildViews(input([richSystem(), minimalSystem()], false), createT('en')))
     const tiles = ['capacityNow', 'value', 'attention', 'hardware', 'replication', 'cyber']
-    for (const [i, n] of [4, 21].entries()) {
+    for (const [i, n] of [4, 24].entries()) {
       expect(at(`s${i}-summary`)).toBe(n)
       const targets = [
         ...(rels[n - 1]?.matchAll(/Target="(?:\.\.\/slides\/)?slide(\d+)\.xml"/g) ?? []),
@@ -66,10 +66,10 @@ describe('buildDeck', () => {
       const buf = await buildDeck(input(systems(), true, lang), createT(lang))
       expect(slideXml(buf).join('')).not.toContain('Courier New')
     })
-    it('a single system is 18 slides', async () => {
+    it('a single system is 21 slides', async () => {
       for (const sys of [richSystem(), minimalSystem()]) {
         const buf = await buildDeck(input([sys], false, lang), createT(lang))
-        expect(slideXml(buf)).toHaveLength(18)
+        expect(slideXml(buf)).toHaveLength(21)
       }
     })
     it('summary capacity % matches the Systems tab; links stay in range', async () => {
@@ -86,7 +86,7 @@ describe('buildDeck', () => {
       rows.slice(1).forEach((row, i) => {
         const used = row[7]
         if (typeof used !== 'number') return
-        expect(xml[3 + 17 * i]).toContain(fmt.pct(used))
+        expect(xml[3 + 20 * i]).toContain(fmt.pct(used))
       })
       const rels = slideRels(buf)
       for (const r of rels) {

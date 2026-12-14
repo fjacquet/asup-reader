@@ -15,6 +15,9 @@ export const DETAIL_KEYS = [
   'replication',
   'errors',
   'hardware',
+  'storageTrend',
+  'enclosure',
+  'networkTopology',
   'security',
   'attention',
 ] as const
