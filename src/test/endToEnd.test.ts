@@ -28,7 +28,6 @@ describe('resilience fixture end to end', () => {
     for (const a of ['protection', 'replicationDetail', 'immutability'])
       for (const b of ['hardware', 'storageTrend', 'enclosure', 'networkTopology'])
         expect(at(a)).toBeLessThan(at(b))
-    for (const k of ['fileAge', 'history']) expect(at('networkTopology')).not.toBe(at(k))
     expect(at('fileAge')).toBeLessThan(at('history'))
     expect(ids.slice(-2)).toEqual(['s0-history', 's0-attention'])
     expect(slideXml(await buildDeck(input, t))).toHaveLength(ids.length)

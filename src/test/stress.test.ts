@@ -18,7 +18,7 @@ describe('stress input', () => {
 
 describe('300-file ingest', () => {
   it('keeps one digest per day with bounded heap growth', () => {
-    const rich = readFileSync('src/test/fixtures/asup-rich.txt', 'utf8')
+    const rich = readFileSync(new URL('./fixtures/asup-rich.txt', import.meta.url), 'utf8')
     const at = (epoch: number) =>
       strToU8(rich.replace(/GENERATED_EPOCH_TIME=\d+/, `GENERATED_EPOCH_TIME=${epoch}`))
     const before = process.memoryUsage().heapUsed
@@ -27,7 +27,7 @@ describe('300-file ingest', () => {
     for (let i = 0; i < 300; i += 20)
       ing.add(
         Array.from({ length: 20 }, (_, j) => {
-          const e = 1796000000 + (i + j) * 86_400
+          const e = 1796000000 + 43_200 + (i + j) * 86_400
           return { name: `r${e}.txt`, bytes: at(e) }
         }),
       )

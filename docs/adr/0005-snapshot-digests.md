@@ -36,7 +36,7 @@ are large; keeping all of them in memory does not scale.
   must be extended and the archive re-ingested.
 - Two snapshots of one local day collapse to one digest.
 - Known gap: `decodeInput` still decodes a whole zip at once, so a very large archive peaks in
-  memory before batching begins.
+  memory before batching begins. Streaming the archive with fflate `Unzip` is the deferred fix.
 
 ## Alternatives considered
 

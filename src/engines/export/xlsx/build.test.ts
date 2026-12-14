@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
 import { minimalSystem, richSystem } from '@/test/deck'
 import { fiferSystem } from '@/test/fifer'
-import type { Subsection } from '@/types/asup'
+import type { SnapshotDigest, Subsection } from '@/types/asup'
 import type { DeckInput } from '@/types/deck'
 import { freeLines, planAnnex } from '../annex'
 import { buildWorkbook } from './build'
@@ -73,6 +73,18 @@ describe('buildWorkbook', () => {
     expect(read([rich]).SheetNames).not.toContain('Concerns')
     expect(read([rich]).SheetNames).not.toContain('CVEs')
   })
+
+  it('survives a history with over 100k history rows', () => {
+    const sys = richSystem()
+    const d0 = sys.history.digests[0] as SnapshotDigest
+    const n = 130_000
+    const digest = {
+      ...d0,
+      reallocated: Array.from({ length: n }, (_, k) => ({ disk: `d${k}`, sectors: k })),
+    }
+    const wb = read([{ ...sys, history: { ...sys.history, digests: [digest] } }])
+    expect(aoa(wb, 'Storage trend')).toHaveLength(n + 1)
+  }, 60_000)
 
   it('returns a real Uint8Array', () => {
     expect(buildWorkbook(input([rich]), createT('en'))).toBeInstanceOf(Uint8Array)

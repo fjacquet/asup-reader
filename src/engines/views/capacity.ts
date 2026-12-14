@@ -5,7 +5,7 @@ import type { Chart, Tile, Tone, ViewBuilder } from './types'
 
 const TOP_DISKS = 12
 
-const max = (xs: number[]) => (xs.length > 0 ? Math.max(...xs) : undefined)
+const max = (xs: number[]) => (xs.length > 0 ? xs.reduce((a, b) => Math.max(a, b)) : undefined)
 const avg = (xs: number[]) =>
   xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : undefined
 

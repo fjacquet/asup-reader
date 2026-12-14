@@ -296,7 +296,7 @@ function tabRows(
 
 /** Max string length per column over the first 200 rows, clamped to 8..60. */
 function colWidths(aoa: Cell[][]): { wch: number }[] {
-  const n = Math.max(0, ...aoa.map((r) => r.length))
+  const n = aoa.reduce((m, r) => Math.max(m, r.length), 0)
   return Array.from({ length: n }, (_, c) => ({
     wch: Math.min(60, Math.max(8, ...aoa.slice(0, 200).map((r) => String(r[c] ?? '').length))),
   }))
@@ -364,13 +364,13 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
       ),
     })) {
       // Systems already carries the serial; the others get it so renamed/rebuilt hosts stay distinct.
-      data[tab]?.push(
-        ...rows.map((r) => (tab === 'Systems' ? [host, ...r] : [host, history.serial, ...r])),
-      )
+      // Loop, not push(...rows): thousands of history rows would overflow the call stack.
+      for (const r of rows)
+        data[tab]?.push(tab === 'Systems' ? [host, ...r] : [host, history.serial, ...r])
     }
     for (const e of planAnnex(history.latest, i)) if (e.sheet) raw.push([e.sheet, e])
   })
-  data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
+  for (const f of input.failedFiles) data['Failed files']?.push([f.file, f.reason])
   const wb = XLSX.utils.book_new()
   const hasFifer = input.systems.some((s) => s.fifer)
   for (const [name, keys] of Object.entries(COLUMNS)) {
