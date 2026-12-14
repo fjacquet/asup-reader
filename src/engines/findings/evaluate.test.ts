@@ -177,6 +177,8 @@ describe('evaluateFindings', () => {
       fromDate: '',
       toDate: '',
       slopeGiBPerDay: 1,
+      expansions: [],
+      windowDays: 90,
       dateFull: d === undefined ? undefined : iso(plusDays(d)).slice(0, 10),
     })
     expect(levels(empty(), proj(100))).toEqual(['red'])

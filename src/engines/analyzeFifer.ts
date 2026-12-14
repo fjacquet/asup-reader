@@ -21,7 +21,9 @@ export function analyzeFifer(e: FiferExport, now: Date): SystemDeckData {
     {
       weekly: facts.consumptionWeekly,
       daily: facts.consumptionDaily,
-      usage: facts.capacity ? { date, availGiB: facts.capacity.availGiB } : undefined,
+      usage: facts.capacity
+        ? { date, usedGiB: facts.capacity.usedGiB, sizeGiB: facts.capacity.sizeGiB }
+        : undefined,
     },
   ])
   const projection = facts.capacity

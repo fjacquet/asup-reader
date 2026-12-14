@@ -98,8 +98,14 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
             series: [
               {
                 name: t('capacity.usedSeries', { unit: fmt.unit.big }),
-                values: capacitySeries.map((p) => fmt.big(size - p.availableGiB)),
+                values: capacitySeries.map((p) => fmt.big(p.usedGiB)),
                 tone: 'accent',
+              },
+              {
+                name: t('capacity.size'),
+                values: capacitySeries.map((p) => fmt.big(p.sizeGiB)),
+                tone: 'muted',
+                dashed: true,
               },
               {
                 name: t('deck.chart.thresholdOrange'),
@@ -122,6 +128,7 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
         t('capacity.slope', {
           slope: fmt.num(fmt.small(projection.slopeGiBPerDay), 1),
           unit: fmt.unit.small,
+          days: projection.windowDays,
         }),
         t('capacity.window', {
           points: projection.points,
@@ -137,7 +144,18 @@ export const capacityTrendView: ViewBuilder = (sys, { t, fmt }, i) => {
     ...detailView(sys, i, 'capacityTrend', message, topic),
     charts,
     text: lines,
-    notes: projection ? [t('capacity.historyNote', { sheet: 'Capacity history' })] : [],
+    notes: projection
+      ? [
+          t('capacity.historyNote', { sheet: 'Capacity history' }),
+          ...projection.expansions.map((e) =>
+            t('capacity.expansionNote', {
+              date: fmt.date(e.date),
+              from: fmt.gib(e.fromGiB),
+              to: fmt.gib(e.toGiB),
+            }),
+          ),
+        ]
+      : [],
   }
 }
 

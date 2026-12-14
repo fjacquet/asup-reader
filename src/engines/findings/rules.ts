@@ -5,6 +5,8 @@ export const THRESHOLDS = {
   usedPctRed: 90,
   projectionOrangeDays: 365,
   projectionRedDays: 182,
+  projectionWindowDays: 90,
+  expansionMinPct: 2,
   minTotalFactor: 2,
   tempOrangeC: 45,
   tempRedC: 55,

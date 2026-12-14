@@ -19,7 +19,7 @@ describe('analyzeSystem', () => {
     expect(a.facts.mtrees).toHaveLength(6)
     expect(a.facts.perf).toHaveLength(9)
     expect(a.capacitySeries.length).toBeGreaterThanOrEqual(13)
-    expect(a.projection?.points).toBeGreaterThanOrEqual(13)
+    expect(a.projection).toBeUndefined() // backfill rows are charted, never regressed
     const ids = a.findings.map((f) => `${f.ruleId}:${f.level}`)
     expect(ids.some((i) => i.startsWith('security.retentionLock'))).toBe(false)
     expect(ids).toContain('alerts.active:orange')

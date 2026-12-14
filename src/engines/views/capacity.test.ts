@@ -1,9 +1,23 @@
+import { projectCapacity } from '@engines/analytics/capacity'
 import { describe, expect, it } from 'vitest'
 import { minimalSystem, richSystem, testCtx } from '@/test/deck'
+import type { CapacityPoint } from '@/types/facts'
 import { capacityNowView, capacityTrendView, diskPerfView, perfView } from './capacity'
 
 const ctx = testCtx()
 const builders = [capacityNowView, capacityTrendView, perfView, diskPerfView]
+/** Rich fixture plus a synthetic exact history (with one expansion) so a projection exists. */
+const projected = () => {
+  const sys = richSystem()
+  const capacitySeries: CapacityPoint[] = Array.from({ length: 6 }, (_, i) => ({
+    date: `2026-11-${String(10 + i * 3).padStart(2, '0')}`,
+    usedGiB: 600_000 + i * 900,
+    sizeGiB: i < 2 ? 1_000_000 : 1_214_477.6,
+    exact: true,
+  }))
+  const projection = projectCapacity(capacitySeries, 1_214_477.6)
+  return { ...sys, analysis: { ...sys.analysis, capacitySeries, projection } }
+}
 const dump = (v: unknown) => JSON.stringify(v)
 
 describe('capacity views', () => {
@@ -38,24 +52,27 @@ describe('capacity views', () => {
   })
 
   it('trend: accent used series + dashed orange/red references', () => {
-    const v = capacityTrendView(richSystem(), ctx, 0)
+    const v = capacityTrendView(projected(), ctx, 0)
     const c = v.charts[0]
     if (c?.kind !== 'line') throw new Error('line chart expected')
     expect(c.series.map((s) => [s.tone, !!s.dashed])).toEqual([
       ['accent', false],
+      ['muted', true],
       ['orange', true],
       ['red', true],
     ])
     expect(v.notes[0]).toContain('Capacity history')
+    expect(v.notes).toHaveLength(2) // one expansion note
+    expect(v.notes[1]).toContain('2026-11-16')
+    expect(v.text[0]).toContain('last 90 days')
   })
 
   it('trend: values and axis follow the units', () => {
-    const sys = richSystem()
-    const size = sys.analysis.projection?.sizeGiB ?? sys.analysis.facts.capacity?.sizeGiB ?? 0
-    const first = sys.analysis.capacitySeries[0]?.availableGiB ?? 0
+    const sys = projected()
+    const first = sys.analysis.capacitySeries[0]?.usedGiB ?? 0
     const dec = capacityTrendView(sys, testCtx('en', 'decimal'), 0).charts[0]
     if (dec?.kind !== 'line') throw new Error('line chart expected')
-    expect(dec.series[0]?.values[0]).toBeCloseTo(((size - first) * 2 ** 30) / 1e12, 9)
+    expect(dec.series[0]?.values[0]).toBeCloseTo((first * 2 ** 30) / 1e12, 9)
     expect(dec.axis).toContain('TB')
     const fr = capacityTrendView(sys, testCtx('fr', 'decimal'), 0).charts[0]
     expect(fr?.kind === 'line' && fr.axis).toContain('To')
@@ -64,7 +81,7 @@ describe('capacity views', () => {
   })
 
   it('trend: growth rate follows the units', () => {
-    const sys = richSystem()
+    const sys = projected()
     const slope = sys.analysis.projection?.slopeGiBPerDay ?? 0
     const text = (lang: 'fr' | 'en', u: 'binary' | 'decimal') =>
       capacityTrendView(sys, testCtx(lang, u), 0).text.join('\n')

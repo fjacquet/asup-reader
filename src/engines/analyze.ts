@@ -21,7 +21,9 @@ export function analyzeSystem(history: SystemHistory, now: Date): SystemAnalysis
     perSnap.map(({ date, facts: f }) => ({
       weekly: f.consumptionWeekly,
       daily: f.consumptionDaily,
-      usage: f.capacity ? { date, availGiB: f.capacity.availGiB } : undefined,
+      usage: f.capacity
+        ? { date, usedGiB: f.capacity.usedGiB, sizeGiB: f.capacity.sizeGiB }
+        : undefined,
     })),
   )
   const projection = facts.capacity

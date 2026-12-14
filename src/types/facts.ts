@@ -188,7 +188,10 @@ export interface Facts {
 }
 export interface CapacityPoint {
   date: string
-  availableGiB: number
+  usedGiB: number
+  sizeGiB: number
+  /** Size read from a real SERVER USAGE snapshot; backfilled rows use the first snapshot's size. */
+  exact: boolean
 }
 export interface Projection {
   sizeGiB: number
@@ -199,6 +202,8 @@ export interface Projection {
   date80?: string
   date90?: string
   dateFull?: string
+  expansions: { date: string; fromGiB: number; toGiB: number }[]
+  windowDays: number
 }
 export type FindingLevel = 'orange' | 'red'
 export type FindingCategory = 'security' | 'configuration' | 'operations'

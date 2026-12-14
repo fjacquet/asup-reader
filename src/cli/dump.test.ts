@@ -76,6 +76,6 @@ describe('asup-dump', () => {
     expect(await runCli(['src/test/fixtures/asup-rich.txt', '--findings'])).toBe(0)
     expect(out).toContain('  [orange] security/encryption security.encryption')
     expect(out).not.toContain('retentionLock')
-    expect(out).toContain('  projection: full ')
+    expect(out).not.toContain('  projection:') // one file has no exact history to regress
   })
 })
