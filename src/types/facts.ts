@@ -57,6 +57,10 @@ export interface Mtree {
   snapshots?: { total: number; notExpired: number; expired: number }
   comp24h?: CompWindow
   comp7d?: CompWindow
+  quotaSet?: boolean
+  /** true/false when the join is decisive, 'unknown' when it cannot be told, undefined without replication data. */
+  replicated?: boolean | 'unknown'
+  lockMode?: 'governance' | 'compliance' | 'none'
 }
 export interface Alert {
   id: string
@@ -124,6 +128,23 @@ export interface ReplicationContext {
   error?: string
   connection?: string
 }
+export interface ReplicationDetail {
+  throttle?: { scheduled: boolean; limit: string }
+  rows: {
+    ctx: number
+    date: string
+    preCompKB?: number
+    networkKB?: number
+    syncAsOf?: string
+    lagHours?: number
+  }[]
+}
+export interface Immutability {
+  governanceMtrees?: number
+  complianceMtrees?: number
+  complianceState?: string
+  cloudTier?: boolean
+}
 export interface PerfSample {
   time: string
   readMBs: number
@@ -180,6 +201,8 @@ export interface Facts {
   ports: Port[]
   routes: Route[]
   replication: ReplicationContext[]
+  replicationDetail?: ReplicationDetail
+  immutability?: Immutability
   perf: PerfSample[]
   certificates: Certificate[]
   security: Security

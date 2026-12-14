@@ -1,0 +1,98 @@
+Telemetry-Type: autosupport
+Telemetry-Platform: dd
+Telemetry-Serial: TST00000000003
+Telemetry-Truncated: false
+
+
+==========  GENERAL INFO  ==========
+GENERATED_ON=Mon Dec 14 07:00:00 CET 2026
+GENERATED_EPOCH_TIME=1797228000
+TIME_ZONE=Europe/Zurich
+VERSION=DD OS 8.3.1.20-1208918
+SYSTEM_SERIALNO=TST00000000003
+CHASSIS_SERIALNO=CHS00000000003
+DELL_SERVICETAG=SVC0003
+MODEL_NO=DD9900
+HOSTNAME=host-a
+HA_ENABLED=false
+UPTIME= 07:00:00 up 10 days, 1:00,  0 users,  load average: 1.00, 1.00, 1.00
+
+==========  GENERAL STATUS  ==========
+
+Mtree List
+----------
+Name                    Pre-Comp (GiB)   Status
+---------------------   --------------   ------
+/data/col1/mtree-a              1000.0   RW    
+/data/col1/mtree-b                10.0   RW    
+
+Mtree Retention-lock Status
+---------------------------
+
+Mtree: /data/col1/mtree-a 
+
+Option                                      Value                            
+-----------------------------------------   ---------------------------------
+Retention-lock                              enabled                          
+Retention-lock mode                         governance                       
+
+Mtree: /data/col1/mtree-b 
+
+Option                                      Value                            
+-----------------------------------------   ---------------------------------
+Retention-lock                              disabled (never enabled)         
+Retention-lock mode                         N/A                              
+
+Snapshots Summary: 
+-------------------
+                                                Mtree Name   Total       Not   Expired    Min Expire    Max Expire
+                                                                     Expired             (day:hh:mm)   (day:hh:mm)
+----------------------------------------------------------   -----   -------   -------   -----------   -----------
+                                         /data/col1/mtree-a       3         2         1             -             -
+                                         /data/col1/mtree-b       0         0         0             -             -
+
+Replication Status
+------------------
+CTX:                                        1                                                              
+Mode:                                       source                                                         
+Destination:                                mtree://host-b/data/col1/mtree-a                               
+Enabled:                                    yes                                                            
+Sync'ed-as-of time:                         Sun Dec 13 06:56                                               
+
+Replication Detailed History
+----------------------------
+Date         Time       CTX   Pre-Comp (KB)   Pre-Comp (KB)   Replicated (KB)   Replicated (KB)   Network (KB)   Network (KB)   Sync-as-of Time
+                              Written         Remaining       Pre-Comp          Post-Comp         Sent           Received
+----------   --------   ---   -------------   -------------   ---------------   ---------------   ------------   ------------   ----------------
+2026-12-13   07:00:00     1       1,200,000               0         1,100,000           500,000        400,000        100,000   Sun Dec 13 06:56
+                          2         300,000               0           300,000           290,000        280,000              0   Sun Dec 13 05:00
+2026-12-13   08:00:00     1       1,000,000               0         1,000,000           450,000        350,000         90,000   Sun Dec 13 07:30
+                          2         200,000               0           200,000           190,000        180,000              0   -
+
+Replication Throttle
+--------------------
+Throttle: Default
+No scheduled throttle times.
+Actual throttle value: unlimited bps
+
+Quota Show All
+--------------
+Mtree                       Pre-Comp (MiB)   Soft-Limit (MiB)   Hard-Limit (MiB)
+-------------------------   --------------   ----------------   ----------------
+/data/col1/mtree-a                 1024000            1000000            2000000
+/data/col1/mtree-b                   10240               none               none
+
+RETENTION LOCK COMPLIANCE USAGE
+-------------------------------
+ Governance:        3
+ Compliance:        0
+
+System Compliance Status
+------------------------
+System configuration state               : not-configured
+
+Cloud Status
+------------
+Cloud feature is disabled.
+
+[EOF]

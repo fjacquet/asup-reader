@@ -1,0 +1,62 @@
+Telemetry-Type: autosupport
+Telemetry-Platform: dd
+Telemetry-Serial: TST00000000003
+Telemetry-Truncated: false
+
+
+==========  GENERAL INFO  ==========
+GENERATED_ON=Mon Dec 14 07:00:00 CET 2026
+GENERATED_EPOCH_TIME=1797228000
+TIME_ZONE=Europe/Zurich
+VERSION=DD OS 7.10.1.30-1000000
+SYSTEM_SERIALNO=TST00000000003
+CHASSIS_SERIALNO=CHS00000000003
+DELL_SERVICETAG=SVC0003
+MODEL_NO=DD9900
+HOSTNAME=host-a
+HA_ENABLED=false
+UPTIME= 07:00:00 up 10 days, 1:00,  0 users,  load average: 1.00, 1.00, 1.00
+
+==========  GENERAL STATUS  ==========
+
+Mtree List
+----------
+Name                    Pre-Comp (GiB)   Status
+---------------------   --------------   ------
+/data/col1/mtree-a              1000.0   RW    
+/data/col1/mtree-b                10.0   RW    
+
+Mtree Retention-lock Status
+---------------------------
+
+Mtree: /data/col1/mtree-a 
+
+Option                                      Value                            
+-----------------------------------------   ---------------------------------
+Retention-lock                              enabled                          
+Retention-lock mode                         governance                       
+
+Mtree: /data/col1/mtree-b 
+
+Option                                      Value                            
+-----------------------------------------   ---------------------------------
+Retention-lock                              disabled (never enabled)         
+Retention-lock mode                         N/A                              
+
+Snapshots Summary: 
+-------------------
+                                                Mtree Name   Total       Not   Expired    Min Expire    Max Expire
+                                                                     Expired             (day:hh:mm)   (day:hh:mm)
+----------------------------------------------------------   -----   -------   -------   -----------   -----------
+                                         /data/col1/mtree-a       3         2         1             -             -
+                                         /data/col1/mtree-b       0         0         0             -             -
+
+Replication Status
+------------------
+CTX:                                        1                                                              
+Mode:                                       source                                                         
+Destination:                                mtree://host-b/data/col1/mtree-a                               
+Enabled:                                    yes                                                            
+Sync'ed-as-of time:                         Sun Dec 13 06:56                                               
+
+[EOF]

@@ -9,11 +9,13 @@ import {
 } from './capacity'
 import { extractDisks, extractEnclosures, extractPorts, extractRoutes } from './hardware'
 import { extractAlerts, extractDiskStates, extractNvram, extractStability } from './health'
-import { extractMtrees } from './mtrees'
 import { extractPerf } from './perf'
+import { extractImmutability, extractProtection } from './protection'
+import { extractReplicationDetail } from './replication'
 import { extractCertificates, extractNtp, extractReplication, extractSecurity } from './security'
 
 export function extractFacts(snap: AsupSnapshot): Facts {
+  const replication = extractReplication(snap)
   return {
     capacity: extractCapacity(snap),
     compression: extractCompression(snap),
@@ -21,7 +23,7 @@ export function extractFacts(snap: AsupSnapshot): Facts {
     consumptionDaily: extractConsumption(snap, 'daily'),
     consumptionWeekly: extractConsumption(snap, 'weekly'),
     licenses: extractLicenses(snap),
-    mtrees: extractMtrees(snap),
+    mtrees: extractProtection(snap, replication),
     alerts: extractAlerts(snap, 'current'),
     alertsHistory: extractAlerts(snap, 'history'),
     diskStates: extractDiskStates(snap),
@@ -30,7 +32,9 @@ export function extractFacts(snap: AsupSnapshot): Facts {
     nvram: extractNvram(snap),
     ports: extractPorts(snap),
     routes: extractRoutes(snap),
-    replication: extractReplication(snap),
+    replication,
+    replicationDetail: extractReplicationDetail(snap),
+    immutability: extractImmutability(snap),
     perf: extractPerf(snap),
     certificates: extractCertificates(snap),
     security: extractSecurity(snap),
