@@ -112,7 +112,34 @@ describe('growers and drift', () => {
     expect(c.categories).toEqual(['2026-06-02', '2026-06-03'])
     expect(v.notes.some((n) => n.includes('2') && n.includes('3'))).toBe(true)
   })
-  it('drops the chart with a note when no date is common', () => {
+  it('draws the series that share dates and counts the ones left out', () => {
+    const days = Array.from({ length: 30 }, (_, k) => k + 1)
+    const v = historyView(
+      withDigests(
+        days.map((d) =>
+          dg(d, {
+            mtrees: [
+              // /x and /y have the largest drift but exist only in disjoint windows.
+              ...(d <= 2 ? [mt('/x', 1, 1 + d * 10)] : []),
+              ...(d >= 28 ? [mt('/y', 1, 1 + d * 10)] : []),
+              ...['/a', '/b', '/c', '/d'].map((p, k) => mt(p, 1, 2 + (k + d) / 100)),
+            ],
+          }),
+        ),
+      ),
+      ctx,
+      0,
+    )
+    const drift = line(
+      v.charts.find((x) => x.kind === 'line' && x.axis === t('capacity.history.drift')),
+    )
+    const names = drift.series.map((x) => x.name)
+    expect(names.filter((n) => n === '/x' || n === '/y')).toHaveLength(1)
+    expect(drift.series.length).toBeGreaterThanOrEqual(2)
+    expect(drift.categories.length).toBeGreaterThanOrEqual(2)
+    expect(v.notes).toContain(t('capacity.history.dropped', { count: 1 }))
+  })
+  it('keeps the first series and drops the one sharing no date with it', () => {
     const v = historyView(
       withDigests([
         dg(1, { mtrees: [mt('/a', 1)] }),
@@ -123,8 +150,8 @@ describe('growers and drift', () => {
       ctx,
       0,
     )
-    expect(v.charts.filter((c) => c.kind === 'line')).toHaveLength(1) // alerts only
-    expect(v.notes.length).toBeGreaterThan(0)
+    expect(v.charts.filter((c) => c.kind === 'line')).toHaveLength(2) // alerts + /a
+    expect(v.notes).toContain(t('capacity.history.dropped', { count: 1 }))
   })
   it('compression drift is a line over the readings that exist', () => {
     const v = historyView(

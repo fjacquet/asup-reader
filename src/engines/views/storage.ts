@@ -1,7 +1,7 @@
 import { singleSwitch } from '@engines/findings/evaluate'
 import { THRESHOLDS } from '@engines/findings/rules'
 import type { Enclosure } from '@/types/facts'
-import { detailView, na } from './helpers'
+import { detailView, na, overlapping } from './helpers'
 import type { Chart, Tile, Tone, ViewBuilder } from './types'
 
 const WORST_DISKS = 5
@@ -34,11 +34,7 @@ export const storageTrendView: ViewBuilder = (sys, { t }, i) => {
       ]
     : []
   if (worst.length === 0) return { ...v, text: [t('storage.trend.none')], tables: failTable }
-  const drawn = worst.filter(([, p]) => p.size > 1)
-  // Only dates where every drawn disk has a reading: no value is invented.
-  const dates = [...(drawn[0]?.[1].keys() ?? [])]
-    .filter((d) => drawn.every(([, p]) => p.has(d)))
-    .sort()
+  const { kept: drawn, dates, dropped } = overlapping(worst.filter(([, p]) => p.size > 1))
   const charts: Chart[] =
     dates.length > 1
       ? [
@@ -69,7 +65,8 @@ export const storageTrendView: ViewBuilder = (sys, { t }, i) => {
       ...worst
         .filter(([, p]) => p.size === 1)
         .map(([disk, p]) => t('storage.trend.single', { disk, sectors: last(p) })),
-      ...(drawn.length && !charts.length ? [t('storage.trend.noCommon')] : []),
+      ...(dropped && charts.length ? [t('capacity.history.dropped', { count: dropped })] : []),
+      ...(worst.some(([, p]) => p.size > 1) && !charts.length ? [t('storage.trend.noCommon')] : []),
     ],
   }
 }

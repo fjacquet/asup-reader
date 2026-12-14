@@ -127,3 +127,22 @@ export const detailView = (
 export const dailyDigests = (digests: SnapshotDigest[]): SnapshotDigest[] => [
   ...new Map([...digests].sort((a, b) => a.epoch - b.epoch).map((d) => [d.date, d])).values(),
 ]
+
+/**
+ * Series in rank order, each kept only while at least two dates stay common to all kept ones;
+ * the others are dropped, so one short-lived series never costs the whole chart.
+ */
+export function overlapping<T extends [string, ReadonlyMap<string, unknown>]>(
+  ranked: T[],
+): { kept: T[]; dates: string[]; dropped: number } {
+  const kept: T[] = []
+  let dates: string[] = []
+  for (const e of ranked) {
+    const next = (kept.length ? dates : [...e[1].keys()]).filter((d) => e[1].has(d))
+    if (next.length >= 2) {
+      kept.push(e)
+      dates = next
+    }
+  }
+  return { kept, dates: dates.sort(), dropped: ranked.length - kept.length }
+}

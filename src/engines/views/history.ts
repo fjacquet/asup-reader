@@ -1,6 +1,6 @@
 import type { SnapshotDigest } from '@/types/asup'
 import type { Translate } from '@/types/deck'
-import { dailyDigests, detailView } from './helpers'
+import { dailyDigests, detailView, overlapping } from './helpers'
 import type { Chart, Tone, ViewBuilder } from './types'
 
 const TOP = 5
@@ -54,7 +54,7 @@ const delta = (s: Series) => {
   return (v.at(-1) ?? 0) - (v[0] ?? 0)
 }
 
-/** Line over the dates every drawn series has: no value is invented, a narrower window is noted. */
+/** Line over the dates every kept series has (see overlapping): no value is invented, a narrower window is noted. */
 function plot(
   t: Translate,
   what: string,
@@ -62,24 +62,26 @@ function plot(
   convert: (v: number) => number,
   axis: string,
 ): { chart?: Chart; notes: string[] } {
-  const union = new Set(drawn.flatMap(([, s]) => [...s.keys()]))
-  const dates = [...union].filter((d) => drawn.every(([, s]) => s.has(d))).sort()
-  if (dates.length < 2) return { notes: [t('capacity.history.noCommon', { what })] }
+  const { kept, dates, dropped } = overlapping(drawn)
+  const union = new Set(kept.flatMap(([, s]) => [...s.keys()]))
+  if (kept.length === 0) return { notes: [t('capacity.history.noCommon', { what })] }
   return {
     chart: {
       kind: 'line',
       categories: dates,
       axis,
-      series: drawn.map(([name, s], j) => ({
+      series: kept.map(([name, s], j) => ({
         name,
         tone: LINE_TONES[j] ?? 'muted',
         values: dates.map((d) => convert(s.get(d) as number)),
       })),
     },
-    notes:
-      dates.length < union.size
+    notes: [
+      ...(dropped ? [t('capacity.history.dropped', { count: dropped })] : []),
+      ...(dates.length < union.size
         ? [t('capacity.history.narrow', { what, plotted: dates.length, total: union.size })]
-        : [],
+        : []),
+    ],
   }
 }
 

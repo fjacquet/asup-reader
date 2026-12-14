@@ -68,6 +68,7 @@
     "driftNone": "Kein MTree mit zwei Kompressionsmessungen",
     "noCommon": "{{what}}: weniger als zwei gemeinsame Daten aller dargestellten Reihen, Diagramm entfällt",
     "narrow": "{{what}}: Diagramm auf die {{plotted}} gemeinsamen Daten aller dargestellten Reihen beschränkt, von {{total}} beobachteten",
+    "dropped": "{{count}} Reihen nicht dargestellt: keine gemeinsamen Daten mit den anderen",
     "alertsNone": "Kein Alarmabschnitt in diesen Digests"
   }
 }

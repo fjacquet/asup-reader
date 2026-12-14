@@ -68,6 +68,7 @@
     "driftNone": "No MTree with two compression readings",
     "noCommon": "{{what}}: fewer than two dates common to every plotted series, chart dropped",
     "narrow": "{{what}}: chart limited to the {{plotted}} dates shared by every plotted series, out of {{total}} observed",
+    "dropped": "{{count}} series not drawn: no dates shared with the others",
     "alertsNone": "No alerts section in these digests"
   }
 }
