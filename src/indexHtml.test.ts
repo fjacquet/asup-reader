@@ -16,6 +16,6 @@ describe('index.html pre-paint script', () => {
     expect(script).not.toMatch(/fetch|XMLHttpRequest|sendBeacon|WebSocket|setItem/)
   })
   it('has a self-contained favicon', () => {
-    expect(html).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/)
+    expect(html).toMatch(/<link rel="icon" href="data:image\/png;base64,/)
   })
 })
