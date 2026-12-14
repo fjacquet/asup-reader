@@ -313,6 +313,19 @@ function annexRows(e: AnnexEntry): Cell[][] {
   return blocks.flatMap((b, i) => (i > 0 ? [[], ...b] : b))
 }
 
+const CELL_MAX = 32_767 // Excel's per-cell character limit
+const CUT = '… [truncated]'
+
+/** Sheet from rows; a string over Excel's cell limit is cut with a visible marker, never dropped. */
+const toSheet = (aoa: Cell[][]) =>
+  XLSX.utils.aoa_to_sheet(
+    aoa.map((r) =>
+      r.map((v) =>
+        typeof v === 'string' && v.length > CELL_MAX ? v.slice(0, CELL_MAX - CUT.length) + CUT : v,
+      ),
+    ),
+  )
+
 /** Convert the `*GiB` columns to the display unit; empty cells stay empty. */
 const toUnit = (cols: (string | undefined)[], rows: Rows, small: (gib: number) => number): Rows =>
   rows.map((r) =>
@@ -380,14 +393,14 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
       cols.map((k) => t(`xlsx.${k}`, { unit: fmt.unit.small })),
       ...toUnit(cols, data[name] ?? [], fmt.small),
     ]
-    const ws = XLSX.utils.aoa_to_sheet(aoa)
+    const ws = toSheet(aoa)
     ws['!cols'] = colWidths(aoa)
     ws['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(cols.length - 1)}${aoa.length}` }
     XLSX.utils.book_append_sheet(wb, ws, name)
   }
   for (const [name, e] of raw) {
     const rows = annexRows(e)
-    const ws = XLSX.utils.aoa_to_sheet(rows)
+    const ws = toSheet(rows)
     ws['!cols'] = colWidths(rows)
     XLSX.utils.book_append_sheet(wb, ws, name)
   }

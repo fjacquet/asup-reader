@@ -253,6 +253,32 @@ describe('buildWorkbook', () => {
     expect(rows.some((r) => r[1] === 'x'.repeat(100))).toBe(true)
   })
 
+  it('truncates cells over the Excel limit visibly, in raw and regular tabs', () => {
+    const big = 'y'.repeat(40_000)
+    const lines = [big]
+    const latest = {
+      ...rich.history.latest,
+      sections: [{ name: 'HUGE', startLine: 0, lines, subsections: splitSubsections(lines) }],
+    }
+    const sys = { ...rich, history: { ...rich.history, latest } }
+    const [e] = planAnnex(latest, 0)
+    const wb = XLSX.read(
+      buildWorkbook(
+        { ...input([sys]), failedFiles: [{ file: big, reason: 'not-asup' }] },
+        createT('en'),
+      ),
+      { type: 'array' },
+    )
+    for (const [tab, row] of [
+      [e?.sheet ?? 'missing', 0],
+      ['Failed files', 1],
+    ] as const) {
+      const cell = String(aoa(wb, tab)[row]?.[0])
+      expect(cell).toHaveLength(32_767)
+      expect(cell.endsWith('[truncated]')).toBe(true)
+    }
+  })
+
   describe('units', () => {
     const sys = (sizeGiB?: number) => {
       const b = minimalSystem()
