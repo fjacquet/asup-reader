@@ -277,6 +277,11 @@ describe('resilience and health rules', () => {
     expect(ids(empty(), { digests: grow }).map((x) => [x.ruleId, x.subject])).toEqual([
       ['disk.sectorTrend', '1.1'],
     ])
+    const edge = [
+      dg('2026-09-11', [{ disk: '1.1', sectors: 1 }]),
+      dg('2026-12-10', [{ disk: '1.1', sectors: 2 }]),
+    ]
+    expect(ids(empty(), { digests: edge }).map((x) => x.subject)).toEqual(['1.1'])
     const flat = [
       dg('2026-11-20', [{ disk: '1.1', sectors: 5 }]),
       dg('2026-12-10', [{ disk: '1.1', sectors: 5 }]),

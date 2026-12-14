@@ -74,12 +74,12 @@ export function evaluateFindings(
 
   for (const m of facts.mtrees) {
     if (m.lockMode === 'none' && m.replicated === false && m.snapshots?.total === 0)
-      add('protection.unprotectedMtree', 'orange', m.path, 'no lock, replica or snapshot')
+      add('protection.unprotectedMtree', 'orange', m.path, '0')
   }
 
   const imm = facts.immutability
   if (imm?.governanceMtrees === 0 && imm.complianceMtrees === 0)
-    add('immutability.none', 'orange', 'system', '0 locked MTrees')
+    add('immutability.none', 'orange', 'system', '0')
 
   for (const a of facts.network?.aggregates ?? []) {
     const names = a.members.map((m) => facts.network?.neighbors.find((n) => n.port === m)?.sysName)
@@ -93,7 +93,7 @@ export function evaluateFindings(
     capacity.usedGiB > 0 &&
     (capacity.cleanableGiB / capacity.usedGiB) * 100 > T.cleaningBehindPct
   ) {
-    const pct = Math.round((capacity.cleanableGiB / capacity.usedGiB) * 100)
+    const pct = +((capacity.cleanableGiB / capacity.usedGiB) * 100).toFixed(1)
     add('capacity.cleaningBehind', 'orange', 'system', `${pct}%`)
   }
 
@@ -149,8 +149,10 @@ export function evaluateFindings(
   const last = digests.at(-1)
   if (last) {
     const from =
-      new Date(`${last.date.slice(0, 10)}T00:00:00`).getTime() - T.sectorTrendWindowDays * DAY_MS
-    const win = digests.filter((d) => new Date(`${d.date.slice(0, 10)}T00:00:00`).getTime() >= from)
+      new Date(`${last.date.slice(0, 10)}T00:00:00Z`).getTime() - T.sectorTrendWindowDays * DAY_MS
+    const win = digests.filter(
+      (d) => new Date(`${d.date.slice(0, 10)}T00:00:00Z`).getTime() >= from,
+    )
     for (const { disk, sectors } of last.reallocated) {
       const seen = win.flatMap((d) => d.reallocated.filter((x) => x.disk === disk))
       const first = seen[0]
