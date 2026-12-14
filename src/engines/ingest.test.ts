@@ -35,6 +35,18 @@ describe('ingestAsups', () => {
     expect(r.fifer).toHaveLength(0)
   })
 
+  it('createIngest over 3 batches equals ingestAsups of all files', () => {
+    const files = [1796000000, 1796100000, 1796200000, 1796300000, 1796400000, 1796500000].map(
+      (e) => file(`r${e}.txt`, richAt(e)),
+    )
+    files.push(file('junk.txt', 'hello'))
+    const ing = createIngest()
+    ing.add(files.slice(0, 2))
+    ing.add(files.slice(2, 5))
+    ing.add(files.slice(5))
+    expect(ing.result()).toEqual(ingestAsups(files))
+  })
+
   it('keeps the newest raw snapshot whatever the arrival order', () => {
     const r = ingestAsups([file('n.txt', richAt(1796100000)), file('o.txt', richAt(1796000000))])
     expect(r.systems[0]?.latest.identity.generatedEpoch).toBe(1796100000)

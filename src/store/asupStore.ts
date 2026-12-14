@@ -1,5 +1,5 @@
 import { assembleDeckInput } from '@engines/assemble'
-import { countSystems, ingestAsups } from '@engines/ingest'
+import { countSystems, createIngest } from '@engines/ingest'
 import { create } from 'zustand'
 import type { IngestResult } from '@/types/asup'
 import { type DeckInput, LANGS, type Lang, type Units } from '@/types/deck'
@@ -8,7 +8,7 @@ import { loadPrefs, type Prefs, savePrefs, type Theme } from './prefs'
 export type AsupInput = { name: string; bytes: Uint8Array }
 
 type State = {
-  inputs: AsupInput[]
+  fileCount: number
   result: IngestResult | null
   deck: DeckInput | null
   customer: string
@@ -27,6 +27,20 @@ type Actions = {
   setAnnex: (b: boolean) => void
   reset: () => void
 }
+
+// cyrb53: fast 53-bit string hash, enough to tell two files apart without keeping their bytes.
+const cyrb53 = (b: Uint8Array): number => {
+  let h1 = 0xdeadbeef
+  let h2 = 0x41c6ce57
+  for (const c of b) {
+    h1 = Math.imul(h1 ^ c, 2654435761)
+    h2 = Math.imul(h2 ^ c, 1597334677)
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0)
+}
+const BATCH = 20
 
 // fr without a navigator (node tests), else the browser language if supported, else en.
 export const defaultLang = (): Lang => {
@@ -48,6 +62,9 @@ export const useAsupStore = create<State & Actions>()((set, get) => {
   // Apply a patch, then rebuild the deck from the merged state.
   const update = (patch: Partial<State>) =>
     set((s) => ({ ...patch, deck: buildDeck({ ...s, ...patch }) }))
+  // Raw bytes are never kept: each file is digested on arrival, only its key is remembered.
+  let ingest = createIngest()
+  const seen = new Set<string>()
   const prefs = loadPrefs({ theme: 'auto', lang: defaultLang(), units: 'binary' })
   // Apply a preference change and persist all three.
   const setPref = (patch: Partial<Prefs>) => {
@@ -56,7 +73,7 @@ export const useAsupStore = create<State & Actions>()((set, get) => {
     savePrefs({ theme, lang, units })
   }
   return {
-    inputs: [],
+    fileCount: 0,
     result: null,
     deck: null,
     customer: '',
@@ -65,16 +82,15 @@ export const useAsupStore = create<State & Actions>()((set, get) => {
     units: prefs.units,
     annex: true,
     addFiles: (added) => {
-      const inputs = [...get().inputs]
-      for (const a of added) {
-        const same = (k: AsupInput) =>
-          k.name === a.name &&
-          k.bytes.length === a.bytes.length &&
-          k.bytes.every((v, i) => v === a.bytes[i])
-        if (!inputs.some(same)) inputs.push(a)
-      }
-      const result = ingestAsups(inputs)
-      update({ inputs, result })
+      const fresh = added.filter((a) => {
+        const key = `${a.name}:${a.bytes.length}:${cyrb53(a.bytes)}`
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      for (let i = 0; i < fresh.length; i += BATCH) ingest.add(fresh.slice(i, i + BATCH))
+      const result = ingest.result()
+      update({ fileCount: seen.size, result })
       return result
     },
     setCustomer: (customer) => update({ customer }),
@@ -82,6 +98,10 @@ export const useAsupStore = create<State & Actions>()((set, get) => {
     setTheme: (theme) => setPref({ theme }),
     setUnits: (units) => setPref({ units }),
     setAnnex: (annex) => update({ annex }),
-    reset: () => set({ inputs: [], result: null, deck: null, customer: '' }),
+    reset: () => {
+      ingest = createIngest()
+      seen.clear()
+      set({ fileCount: 0, result: null, deck: null, customer: '' })
+    },
   }
 })

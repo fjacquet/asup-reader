@@ -1,7 +1,7 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { basename, resolve } from 'node:path'
+import { writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { analyzeSystem } from '@engines/analyze'
-import { ingestAsups } from '@engines/ingest'
+import { ingestPaths } from './ingestPaths'
 
 export async function runCli(argv: string[]): Promise<number> {
   const files: string[] = []
@@ -29,20 +29,7 @@ export async function runCli(argv: string[]): Promise<number> {
     return 2
   }
   try {
-    const unreadable: string[] = []
-    const inputs = (
-      await Promise.all(
-        files.map(async (f) => {
-          try {
-            return { name: basename(f), bytes: new Uint8Array(await readFile(f)) }
-          } catch {
-            unreadable.push(f)
-            return undefined
-          }
-        }),
-      )
-    ).filter((i) => i !== undefined)
-    const result = ingestAsups(inputs)
+    const { result, unreadable } = await ingestPaths(files)
     if (!quiet) {
       for (const f of unreadable) process.stderr.write(`skipped ${f}: unreadable\n`)
       for (const f of result.failedFiles) process.stderr.write(`skipped ${f.file}: ${f.reason}\n`)
