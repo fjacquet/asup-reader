@@ -21,7 +21,7 @@ export function extractProtection(snap: AsupSnapshot, repl: ReplicationContext[]
     // The ASUP never names a context's local mtree: only a matching destination path is decisive.
     m.replicated = sources.some((c) => destPath(c.destination) === m.path)
       ? true
-      : sources.length === 0
+      : sources.length === 0 && repl.every((c) => c.mode !== undefined && c.enabled !== undefined)
         ? false
         : 'unknown'
   }

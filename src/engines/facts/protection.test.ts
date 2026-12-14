@@ -32,8 +32,27 @@ describe('extractProtection', () => {
     const s = load('asup-resilience.txt')
     expect(extractProtection(s, [])[0]?.replicated).toBe(false)
   })
+  it('is unknown, not false, when a context lacks enabled or mode', () => {
+    const s = load('asup-resilience.txt')
+    const noEnabled = [{ ctx: 1, mode: 'source' }]
+    const noMode = [{ ctx: 1, enabled: true }]
+    const complete = [{ ctx: 1, mode: 'destination', enabled: true }]
+    expect(extractProtection(s, noEnabled)[0]?.replicated).toBe('unknown')
+    expect(extractProtection(s, noMode)[0]?.replicated).toBe('unknown')
+    expect(extractProtection(s, complete)[0]?.replicated).toBe(false)
+  })
+  it('is undefined without a Replication Status section', () => {
+    const s = load('asup-resilience.txt')
+    for (const sec of s.sections)
+      sec.subsections = sec.subsections.filter((x) => x.title !== 'Replication Status')
+    const r = extractProtection(s, [])
+    expect(r.length).toBeGreaterThan(0)
+    expect(r.every((x) => x.replicated === undefined)).toBe(true)
+  })
   it('leaves quotaSet undefined on 7.x, and replicated undefined without replication', () => {
-    expect(prot('asup-resilience-7x.txt').every((x) => x.quotaSet === undefined)).toBe(true)
+    const x7 = prot('asup-resilience-7x.txt')
+    expect(x7.length).toBeGreaterThan(0)
+    expect(x7.every((x) => x.quotaSet === undefined)).toBe(true)
     expect(extractProtection(load('asup-minimal.txt'), [])).toEqual([])
     expect(
       prot('asup-rich.txt').every((x) => x.replicated === 'unknown' || x.replicated === false),
