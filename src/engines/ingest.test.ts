@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { strToU8, zipSync } from 'fflate'
+import { gzipSync, strFromU8, strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { FIFER_DEFAULT, fiferBytes } from '@/test/fifer'
 import type { SystemHistory } from '@/types/asup'
@@ -18,6 +18,68 @@ const richAt = (epoch: number) =>
   rich
     .replace(/GENERATED_EPOCH_TIME=\d+/, `GENERATED_EPOCH_TIME=${epoch}`)
     .replace(/GENERATED_ON=.*/, `GENERATED_ON=copy ${epoch}`)
+
+async function* chunked(bytes: Uint8Array, size = 65_536) {
+  for (let i = 0; i < bytes.length; i += size) yield bytes.subarray(i, i + size)
+}
+
+describe('addStream', () => {
+  const entries = (n: number) =>
+    Object.fromEntries(
+      Array.from({ length: n }, (_, i) => {
+        const e = 1796000000 + 43_200 + i * 86_400
+        return [`dir/r${e}.txt`, strToU8(richAt(e))]
+      }),
+    )
+
+  it('streams a zip of 300 entries in 64 KB chunks to the same result as a one-shot decode', async () => {
+    const zip = zipSync(entries(300))
+    const streamed = createIngest()
+    await streamed.addStream('big.zip', chunked(zip))
+    const direct = ingestAsups([{ name: 'big.zip', bytes: zip }])
+    expect(streamed.result().systems[0]?.digests).toHaveLength(300)
+    expect(streamed.result()).toEqual(direct)
+  })
+
+  it('a corrupt entry lands in failedFiles and the others still ingest', async () => {
+    const zip = zipSync(entries(3))
+    const name = Object.keys(entries(3))[1] as string
+    const at = zip.findIndex((_, i) => strFromU8(zip.subarray(i, i + name.length)) === name)
+    const data = at + name.length // no extra field
+    zip.fill(0xff, data, data + 40) // an invalid deflate block
+    const ing = createIngest()
+    await ing.addStream('c.zip', chunked(zip))
+    const r = ing.result()
+    expect(r.systems[0]?.digests).toHaveLength(2)
+    expect(r.failedFiles.map((f) => f.file)).toEqual([`c.zip/${name}`])
+    expect(r.failedFiles[0]?.reason).toBe('unreadable')
+  })
+
+  it('a plain file and a gzip stream like a one-shot add', async () => {
+    const txt = strToU8(richAt(1796000000))
+    const ing = createIngest()
+    await ing.addStream('a.txt', chunked(txt, 1000))
+    await ing.addStream('b.txt.gz', chunked(gzipSync(strToU8(richAt(1796100000))), 1000))
+    expect(ing.result().systems[0]?.digests).toHaveLength(2)
+  })
+
+  it('an xlsx fifer export streamed in tiny chunks equals the one-shot result', async () => {
+    const bytes = fiferBytes()
+    const ing = createIngest()
+    await ing.addStream('f.xlsx', chunked(bytes, 50))
+    expect(ing.result()).toEqual(ingestAsups([{ name: 'f.xlsx', bytes }]))
+    expect(ing.result().fifer).toHaveLength(1)
+  })
+
+  it('keeps heap growth bounded over a large archive', async () => {
+    const zip = zipSync(entries(300))
+    const before = process.memoryUsage().heapUsed
+    const ing = createIngest()
+    await ing.addStream('big.zip', chunked(zip))
+    expect(ing.result().systems[0]?.digests).toHaveLength(300)
+    expect(process.memoryUsage().heapUsed - before).toBeLessThan(300 * 1024 * 1024)
+  })
+})
 
 describe('ingestAsups', () => {
   it('keeps 50 digests and one raw snapshot, across batches', () => {

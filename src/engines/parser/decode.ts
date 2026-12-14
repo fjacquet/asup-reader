@@ -6,7 +6,8 @@ export interface DecodedFile {
 }
 
 const isGzip = (b: Uint8Array) => b[0] === 0x1f && b[1] === 0x8b
-const isZip = (b: Uint8Array) => b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04
+export const isZip = (b: Uint8Array) =>
+  b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04
 
 // Keep .txt (any case) or extension-less entries.
 const wanted = (path: string) => {
@@ -17,15 +18,16 @@ const wanted = (path: string) => {
 // macOS Finder resource-fork entries.
 const junk = /(^|\/)(__MACOSX\/|\._)/
 
+/** Zip entries worth decoding: not a directory, not Finder junk, a .txt/extension-less/.gz file. */
+export const keepEntry = (path: string): boolean =>
+  !path.endsWith('/') && !junk.test(path) && (wanted(path) || /\.gz$/i.test(path))
+
 export function decodeInput(name: string, bytes: Uint8Array): DecodedFile[] {
   try {
     if (isGzip(bytes)) return decodeInput(name.replace(/\.gz$/i, ''), gunzipSync(bytes))
     if (isZip(bytes)) {
       return Object.entries(unzipSync(bytes))
-        .filter(
-          ([path]) =>
-            !path.endsWith('/') && !junk.test(path) && (wanted(path) || /\.gz$/i.test(path)),
-        )
+        .filter(([path]) => keepEntry(path))
         .flatMap(([path, data]) => decodeInput(`${name}/${path}`, data))
     }
   } catch (e) {

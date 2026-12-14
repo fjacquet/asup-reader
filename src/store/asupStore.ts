@@ -20,6 +20,8 @@ type State = {
 
 type Actions = {
   addFiles: (inputs: AsupInput[]) => IngestResult
+  /** One input as chunks; a zip is digested entry by entry. `key` tells repeats apart. */
+  addStream: (name: string, key: string, chunks: AsyncIterable<Uint8Array>) => Promise<IngestResult>
   setCustomer: (s: string) => void
   setLang: (l: Lang) => void
   setTheme: (t: Theme) => void
@@ -92,6 +94,14 @@ export const useAsupStore = create<State & Actions>()((set, get) => {
       const result = ingest.result()
       update({ fileCount: seen.size, result })
       return result
+    },
+    addStream: async (name, key, chunks) => {
+      if (!seen.has(key)) {
+        seen.add(key)
+        await ingest.addStream(name, chunks)
+        update({ fileCount: seen.size, result: ingest.result() })
+      }
+      return ingest.result()
     },
     setCustomer: (customer) => update({ customer }),
     setLang: (lang) => setPref({ lang }),

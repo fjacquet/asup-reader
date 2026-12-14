@@ -35,8 +35,9 @@ are large; keeping all of them in memory does not scale.
 - A view needing a field absent from the digest cannot be fed from older snapshots; the digest
   must be extended and the archive re-ingested.
 - Two snapshots of one local day collapse to one digest.
-- Known gap: `decodeInput` still decodes a whole zip at once, so a very large archive peaks in
-  memory before batching begins. Streaming the archive with fflate `Unzip` is the deferred fix.
+- Zip input is streamed (fflate `Unzip` + `UnzipInflate`, zip64 and data descriptors supported in
+  0.8.4): each entry is inflated, parsed and digested before the next is read, so a multi-GB archive
+  never sits in memory. An xlsx (fifer) is recognised by its first entry and read whole.
 
 ## Alternatives considered
 
