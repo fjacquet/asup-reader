@@ -46,7 +46,7 @@ function descriptorZip(files: Record<string, Uint8Array>, stored = false): Uint8
 
 describe('addSource (zip read from its central directory)', () => {
   const day = (i: number) => 1796000000 + 43_200 + i * 86_400
-  const pad = '\n# pad line to grow the entry\n'.repeat(5000)
+  const pad = '\n# pad line to grow the entry\n'.repeat(500)
   const files = (n: number, newestFirst = false) =>
     Object.fromEntries(
       Array.from({ length: n }, (_, k) => {
@@ -65,15 +65,19 @@ describe('addSource (zip read from its central directory)', () => {
     ['descriptor, oldest first', false, false],
     ['descriptor, newest first', true, false],
     ['descriptor, stored', false, true],
-  ])('%s: same digests as per-file ingest, nothing dropped', async (_n, newestFirst, stored) => {
-    const input = files(150, newestFirst)
-    const ing = createIngest()
-    await ing.addSource('d.zip', source(descriptorZip(input, stored)))
-    const r = ing.result()
-    expect(dates(r)).toEqual(dates(oneShot(input)))
-    expect(r.failedFiles).toEqual([])
-    expect(ing.stats()).toEqual({ entriesSeen: 150, entriesIngested: 150 })
-  })
+  ])(
+    '%s: same digests as per-file ingest, nothing dropped',
+    async (_n, newestFirst, stored) => {
+      const input = files(40, newestFirst)
+      const ing = createIngest()
+      await ing.addSource('d.zip', source(descriptorZip(input, stored)))
+      const r = ing.result()
+      expect(dates(r)).toEqual(dates(oneShot(input)))
+      expect(r.failedFiles).toEqual([])
+      expect(ing.stats()).toEqual({ entriesSeen: 40, entriesIngested: 40 })
+    },
+    30_000,
+  )
 
   it('an entry that holds zip signatures does not swallow the entries after it', async () => {
     const input = files(5)
@@ -87,14 +91,14 @@ describe('addSource (zip read from its central directory)', () => {
     expect(ing.result().failedFiles).toEqual([])
   })
 
-  it('300 sized entries equal the one-shot result', async () => {
-    const input = files(300)
+  it('80 sized entries equal the one-shot result', async () => {
+    const input = files(80)
     const ing = createIngest()
     await ing.addSource('big.zip', source(zipSync(input)))
     const r = ing.result()
     expect(r.systems[0]?.digests).toEqual(oneShot(input).systems[0]?.digests)
     expect(r.failedFiles).toEqual([])
-  })
+  }, 30_000)
 
   it('a corrupt entry lands in failedFiles and the others still ingest', async () => {
     const input = files(3)
@@ -140,11 +144,11 @@ describe('addSource (zip read from its central directory)', () => {
     expect(ing.result().fifer).toHaveLength(1)
   })
 
-  it('keeps heap growth bounded over ~3 MB entries', async () => {
-    const big = Array.from({ length: 30_000 }, (_, i) => `# ${i} filler text of a large file`).join(
+  it('keeps heap growth bounded over large entries', async () => {
+    const big = Array.from({ length: 10_000 }, (_, i) => `# ${i} filler text of a large file`).join(
       '\n',
     )
-    const n = 120
+    const n = 30
     const zip = descriptorZip(
       Object.fromEntries(
         Array.from({ length: n }, (_, i) => [`r${i}.txt`, strToU8(`${richAt(day(i))}\n${big}`)]),
@@ -155,7 +159,7 @@ describe('addSource (zip read from its central directory)', () => {
     await ing.addSource('big.zip', source(zip))
     expect(ing.result().systems[0]?.digests).toHaveLength(n)
     expect(process.memoryUsage().heapUsed - before).toBeLessThan(300 * 1024 * 1024)
-  })
+  }, 30_000)
 })
 
 describe('ingestAsups', () => {

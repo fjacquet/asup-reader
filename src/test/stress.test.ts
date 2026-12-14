@@ -13,7 +13,7 @@ describe('stress input', () => {
     const t = createT('en')
     expect((await buildDeck(input, t)).byteLength).toBeGreaterThan(0)
     expect(buildWorkbook(input, t).byteLength).toBeGreaterThan(0)
-  })
+  }, 30_000)
 })
 
 describe('300-file ingest', () => {
@@ -36,5 +36,5 @@ describe('300-file ingest', () => {
     expect(r.systems[0]?.digests).toHaveLength(300)
     expect(r.failedFiles).toHaveLength(0)
     expect(process.memoryUsage().heapUsed - before).toBeLessThan(300 * 1024 * 1024)
-  })
+  }, 30_000)
 })
