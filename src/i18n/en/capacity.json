@@ -25,5 +25,48 @@
   "colDisk": "Disk",
   "colType": "Type",
   "colLatency": "Latency (ms)",
-  "colBusy": "Busy %"
+  "colBusy": "Busy %",
+  "fileAge": {
+    "title": "File age and cleaning",
+    "none": "File age distribution not provided in this export",
+    "unit": "files",
+    "tileCleanable": "Cleanable data",
+    "tileSchedule": "Cleaning schedule",
+    "tileMemory": "Available memory",
+    "memoryOf": "{{avail}} of {{total}}",
+    "col": {
+      "age": "Age",
+      "files": "Files",
+      "space": "Space"
+    },
+    "total": "{{n}} files in total"
+  },
+  "history": {
+    "title": "History and trends",
+    "event": {
+      "upgrade": "Upgrade",
+      "reboot": "Reboot"
+    },
+    "col": {
+      "date": "Date",
+      "event": "Event",
+      "detail": "Detail",
+      "mtree": "MTree",
+      "first": "First reading",
+      "last": "Last reading",
+      "delta": "Growth",
+      "readings": "Readings"
+    },
+    "uptimeChange": "uptime {{from}} d to {{to}} d",
+    "timelineNone": "Event timeline not provided: a single digest, no change can be observed",
+    "timelineQuiet": "No upgrade or reboot observed across {{n}} digests",
+    "trendsNone": "Trends need digests from at least two different days",
+    "alerts": "Alert count",
+    "growers": "Fastest growing MTrees ({{unit}})",
+    "growersNone": "No MTree with two readings and growth",
+    "drift": "Compression drift (7 days, x)",
+    "driftNone": "No MTree with two compression readings",
+    "noCommon": "{{what}}: no common date across the plotted MTrees, see the table",
+    "narrow": "{{what}}: chart limited to the {{plotted}} dates shared by every plotted MTree, out of {{total}} observed"
+  }
 }

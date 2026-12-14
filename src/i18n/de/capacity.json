@@ -25,5 +25,48 @@
   "colDisk": "Disk",
   "colType": "Typ",
   "colLatency": "Latenz (ms)",
-  "colBusy": "Auslastung %"
+  "colBusy": "Auslastung %",
+  "fileAge": {
+    "title": "Dateialter und Bereinigung",
+    "none": "Altersverteilung der Dateien in diesem Export nicht enthalten",
+    "unit": "Dateien",
+    "tileCleanable": "Bereinigbare Daten",
+    "tileSchedule": "Bereinigungsplan",
+    "tileMemory": "Verfügbarer Arbeitsspeicher",
+    "memoryOf": "{{avail}} von {{total}}",
+    "col": {
+      "age": "Alter",
+      "files": "Dateien",
+      "space": "Speicherplatz"
+    },
+    "total": "{{n}} Dateien insgesamt"
+  },
+  "history": {
+    "title": "Verlauf und Trends",
+    "event": {
+      "upgrade": "Upgrade",
+      "reboot": "Neustart"
+    },
+    "col": {
+      "date": "Datum",
+      "event": "Ereignis",
+      "detail": "Detail",
+      "mtree": "MTree",
+      "first": "Erste Messung",
+      "last": "Letzte Messung",
+      "delta": "Wachstum",
+      "readings": "Messungen"
+    },
+    "uptimeChange": "Betriebszeit {{from}} T, dann {{to}} T",
+    "timelineNone": "Zeitleiste nicht verfügbar: nur ein Digest, keine Änderung beobachtbar",
+    "timelineQuiet": "Kein Upgrade und kein Neustart in {{n}} Digests beobachtet",
+    "trendsNone": "Trends benötigen Digests von mindestens zwei verschiedenen Tagen",
+    "alerts": "Anzahl Alarme",
+    "growers": "Am schnellsten wachsende MTrees ({{unit}})",
+    "growersNone": "Kein MTree mit zwei Messungen und Wachstum",
+    "drift": "Kompressionsdrift (7 Tage, x)",
+    "driftNone": "Kein MTree mit zwei Kompressionsmessungen",
+    "noCommon": "{{what}}: kein gemeinsames Datum der dargestellten MTrees, siehe Tabelle",
+    "narrow": "{{what}}: Diagramm auf die {{plotted}} gemeinsamen Daten aller dargestellten MTrees beschränkt, von {{total}} beobachteten"
+  }
 }

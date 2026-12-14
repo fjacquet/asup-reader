@@ -10,6 +10,7 @@ export const DETAIL_KEYS = [
   'cyber',
   'capacityNow',
   'capacityTrend',
+  'fileAge',
   'perf',
   'diskPerf',
   'replication',
@@ -19,6 +20,7 @@ export const DETAIL_KEYS = [
   'enclosure',
   'networkTopology',
   'security',
+  'history',
   'attention',
 ] as const
 

@@ -113,5 +113,11 @@
   "member": "Member port",
   "switchName": "Switch",
   "remotePort": "Switch port",
-  "disk": "Disk"
+  "disk": "Disk",
+  "ageBucket": "Age",
+  "files": "Files",
+  "spaceGiB": "Space ({{unit}})",
+  "event": "Event",
+  "fromValue": "From",
+  "toValue": "To"
 }

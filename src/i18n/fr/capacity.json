@@ -25,5 +25,48 @@
   "colDisk": "Disque",
   "colType": "Type",
   "colLatency": "Latence (ms)",
-  "colBusy": "Occupation %"
+  "colBusy": "Occupation %",
+  "fileAge": {
+    "title": "Âge des fichiers et nettoyage",
+    "none": "Répartition de l'âge des fichiers non fournie dans cet export",
+    "unit": "fichiers",
+    "tileCleanable": "Données nettoyables",
+    "tileSchedule": "Planification du nettoyage",
+    "tileMemory": "Mémoire disponible",
+    "memoryOf": "{{avail}} sur {{total}}",
+    "col": {
+      "age": "Âge",
+      "files": "Fichiers",
+      "space": "Espace"
+    },
+    "total": "{{n}} fichiers au total"
+  },
+  "history": {
+    "title": "Historique et tendances",
+    "event": {
+      "upgrade": "Mise à niveau",
+      "reboot": "Redémarrage"
+    },
+    "col": {
+      "date": "Date",
+      "event": "Événement",
+      "detail": "Détail",
+      "mtree": "MTree",
+      "first": "Première mesure",
+      "last": "Dernière mesure",
+      "delta": "Croissance",
+      "readings": "Mesures"
+    },
+    "uptimeChange": "disponibilité {{from}} j puis {{to}} j",
+    "timelineNone": "Chronologie non fournie : un seul digest, aucun changement observable",
+    "timelineQuiet": "Aucune mise à niveau ni redémarrage observé sur {{n}} digests",
+    "trendsNone": "Les tendances demandent des digests de deux jours différents au moins",
+    "alerts": "Nombre d'alertes",
+    "growers": "MTrees à plus forte croissance ({{unit}})",
+    "growersNone": "Aucun MTree avec deux mesures et une croissance",
+    "drift": "Dérive de compression (7 jours, x)",
+    "driftNone": "Aucun MTree avec deux mesures de compression",
+    "noCommon": "{{what}} : aucune date commune aux MTrees tracés, voir le tableau",
+    "narrow": "{{what}} : graphique limité aux {{plotted}} dates communes à tous les MTrees tracés, sur {{total}} observées"
+  }
 }

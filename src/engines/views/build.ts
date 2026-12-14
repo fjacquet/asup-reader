@@ -1,11 +1,12 @@
 import { makeFmt } from '@engines/export/format'
 import type { DeckInput, SlideCtx, Translate } from '@/types/deck'
 import { annexViews } from './annex'
-import { capacityNowView, capacityTrendView, diskPerfView, perfView } from './capacity'
+import { capacityNowView, capacityTrendView, diskPerfView, fileAgeView, perfView } from './capacity'
 import { concernsView, cveView, fiferView } from './fifer'
 import { fleetAttentionView, fleetView, titleView } from './fleet'
 import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
 import { dropEmptyColumns } from './helpers'
+import { historyView } from './history'
 import { type DetailKey, detailKeys } from './keys'
 import { applyNotProvided } from './notProvided'
 import { immutabilityView, protectionView, replicationDetailView } from './resilience'
@@ -24,6 +25,7 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   cyber: cyberView,
   capacityNow: capacityNowView,
   capacityTrend: capacityTrendView,
+  fileAge: fileAgeView,
   perf: perfView,
   diskPerf: diskPerfView,
   replication: replicationView,
@@ -33,6 +35,7 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   enclosure: enclosureView,
   networkTopology: networkTopologyView,
   security: securityView,
+  history: historyView,
   attention: attentionView,
   fifer: fiferView,
   concerns: concernsView,

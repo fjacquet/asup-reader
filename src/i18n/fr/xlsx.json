@@ -113,5 +113,11 @@
   "member": "Port membre",
   "switchName": "Commutateur",
   "remotePort": "Port du commutateur",
-  "disk": "Disque"
+  "disk": "Disque",
+  "ageBucket": "Âge",
+  "files": "Fichiers",
+  "spaceGiB": "Espace ({{unit}})",
+  "event": "Événement",
+  "fromValue": "De",
+  "toValue": "À"
 }

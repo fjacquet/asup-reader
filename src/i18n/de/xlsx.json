@@ -113,5 +113,11 @@
   "member": "Mitgliedsport",
   "switchName": "Switch",
   "remotePort": "Switch-Port",
-  "disk": "Festplatte"
+  "disk": "Festplatte",
+  "ageBucket": "Alter",
+  "files": "Dateien",
+  "spaceGiB": "Speicherplatz ({{unit}})",
+  "event": "Ereignis",
+  "fromValue": "Von",
+  "toValue": "Nach"
 }

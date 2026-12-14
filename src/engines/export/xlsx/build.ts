@@ -1,5 +1,6 @@
 import { makeFmt } from '@engines/export/format'
 import { findingValue, statusWord, systemLevel } from '@engines/views/helpers'
+import { historyEvents } from '@engines/views/history'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { type AnnexEntry, freeLines, planAnnex } from '../annex'
@@ -90,6 +91,7 @@ const COLUMNS: Record<string, string[]> = {
     'ovhdGiB',
     'cleanedGiB',
   ],
+  'File age': ['system', 'ageBucket', 'files', 'spaceGiB'],
   Performance: [
     'system',
     'time',
@@ -118,6 +120,7 @@ const COLUMNS: Record<string, string[]> = {
   Immutability: ['system', 'governanceMtrees', 'complianceMtrees', 'complianceState', 'cloudTier'],
   'Storage trend': ['system', 'date', 'disk', 'sectors'],
   'Network topology': ['system', 'aggregate', 'member', 'switchName', 'remotePort'],
+  'System history': ['system', 'date', 'event', 'fromValue', 'toValue'],
   Certificates: ['system', 'kind', 'subject', 'validUntil'],
   Attention: ['system', 'level', 'category', 'focus', 'rule', 'subject', 'value', 'source'],
   'Failed files': ['file', 'reason'],
@@ -214,6 +217,7 @@ function tabRows(
       ...f.consumptionDaily.map(cap('daily')),
       ...f.consumptionWeekly.map(cap('weekly')),
     ],
+    'File age': (f.fileAge?.buckets ?? []).map((b) => [b.age, b.files, b.spaceGiB]),
     Performance: f.perf.map((p) => [
       p.time,
       p.readMBs,
@@ -347,6 +351,12 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
     for (const [tab, rows] of Object.entries({
       Systems: systems,
       'Storage trend': trend,
+      'System history': historyEvents(history.digests).map((e) => [
+        e.date,
+        t(`capacity.history.event.${e.kind}`),
+        e.from,
+        e.to,
+      ]),
       ...tabRows(
         f,
         analysis.findings.map((x) => ({ ...x, value: findingValue(x, fmt) })),

@@ -19,14 +19,14 @@ describe('Dashboard', () => {
     useAsupStore.getState().reset()
   })
 
-  it('renders the summary and 19 detail sections, no fleet for one system', () => {
+  it('renders the summary and 22 detail sections, no fleet for one system', () => {
     const { container } = render(<Dashboard />)
     expect(container.querySelector('#s0-summary')).not.toBeNull()
     expect(
       [...container.querySelectorAll('section[id^="s0-"]')].filter(
         (s) => !s.id.startsWith('s0-annex'),
       ).length,
-    ).toBe(20)
+    ).toBe(22)
     expect(container.querySelector('#fleet')).toBeNull()
   })
 

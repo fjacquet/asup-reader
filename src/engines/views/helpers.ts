@@ -1,3 +1,4 @@
+import type { SnapshotDigest } from '@/types/asup'
 import type { Fmt, SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingLevel } from '@/types/facts'
 import type { Chart, Level, Tone, View, ViewKind, ViewTable } from './types'
@@ -121,3 +122,8 @@ export const detailView = (
     kind,
     messageTitle(sys.history.latest.identity.hostname, message ?? topic),
   )
+
+/** One digest per day, the latest epoch of the day wins; oldest day first. */
+export const dailyDigests = (digests: SnapshotDigest[]): SnapshotDigest[] => [
+  ...new Map([...digests].sort((a, b) => a.epoch - b.epoch).map((d) => [d.date, d])).values(),
+]

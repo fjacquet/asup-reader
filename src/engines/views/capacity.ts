@@ -1,7 +1,7 @@
 import { THRESHOLDS } from '@engines/findings/rules'
 import type { Translate } from '@/types/deck'
 import { detailView, levelOf } from './helpers'
-import type { Chart, ViewBuilder } from './types'
+import type { Chart, Tile, Tone, ViewBuilder } from './types'
 
 const TOP_DISKS = 12
 
@@ -264,5 +264,72 @@ export const diskPerfView: ViewBuilder = (sys, { t, fmt }, i) => {
         sheet: 'Disks',
       },
     ],
+  }
+}
+
+export const fileAgeView: ViewBuilder = (sys, { t, fmt }, i) => {
+  const { fileAge, cleaning, memory, capacity } = sys.analysis.facts
+  const v = detailView(sys, i, 'fileAge', undefined, t('capacity.fileAge.title'))
+  const { cleanableGiB, usedGiB } = capacity ?? {}
+  const pct = cleanableGiB === undefined || !usedGiB ? undefined : (cleanableGiB / usedGiB) * 100
+  const schedule = cleaning?.schedule
+  // Unknown when the cleanable share or the schedule is missing; behind uses the finding's threshold.
+  const behind: Tone =
+    pct === undefined
+      ? 'unknown'
+      : pct > THRESHOLDS.cleaningBehindPct
+        ? 'orange'
+        : schedule === undefined
+          ? 'unknown'
+          : 'ok'
+  const known = memory?.totalMiB !== undefined && memory.availableMiB !== undefined
+  const tiles: Tile[] = [
+    { label: t('capacity.fileAge.tileCleanable'), value: fmt.pct(pct), tone: behind },
+    {
+      label: t('capacity.fileAge.tileSchedule'),
+      value: schedule ?? t('common.notAvailable'),
+      tone: schedule === undefined ? 'unknown' : 'muted',
+    },
+    {
+      label: t('capacity.fileAge.tileMemory'),
+      value: known
+        ? t('capacity.fileAge.memoryOf', {
+            avail: fmt.gib((memory.availableMiB ?? 0) / 1024),
+            total: fmt.gib((memory.totalMiB ?? 0) / 1024),
+          })
+        : t('common.notAvailable'),
+      tone: known ? 'muted' : 'unknown',
+    },
+  ]
+  if (!fileAge?.buckets.length) return { ...v, tiles, text: [t('capacity.fileAge.none')] }
+  return {
+    ...v,
+    tiles,
+    charts: [
+      {
+        kind: 'bar',
+        horizontal: false,
+        categories: fileAge.buckets.map((b) => b.age),
+        axis: t('capacity.fileAge.unit'),
+        series: [
+          {
+            name: t('capacity.fileAge.unit'),
+            values: fileAge.buckets.map((b) => b.files),
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+    tables: [
+      {
+        headers: ['age', 'files', 'space'].map((k) => t(`capacity.fileAge.col.${k}`)),
+        rows: fileAge.buckets.map((b) => [b.age, fmt.num(b.files), fmt.gib(b.spaceGiB)]),
+        sheet: 'File age',
+      },
+    ],
+    notes:
+      fileAge.totalFiles === undefined
+        ? []
+        : [t('capacity.fileAge.total', { n: fmt.num(fileAge.totalFiles) })],
   }
 }
