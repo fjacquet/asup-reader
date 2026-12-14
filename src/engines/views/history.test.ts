@@ -44,10 +44,10 @@ describe('keys', () => {
 })
 
 describe('historyEvents', () => {
-  it('a version change is one upgrade row with both versions', () => {
+  it('a version change is one version-change row with both versions', () => {
     const v = historyView(withDigests([dg(1), dg(2, { version: '8.1' })]), ctx, 0)
     expect(v.tables[0]?.rows).toEqual([
-      ['2026-06-02', t('capacity.history.event.upgrade'), '7.10 → 8.1'],
+      ['2026-06-02', t('capacity.history.event.versionChange'), '7.10 → 8.1'],
     ])
     expect(v.tables[0]?.sheet).toBe('System history')
   })
@@ -157,6 +157,36 @@ describe('growers and drift', () => {
   })
 })
 
+describe('alert line', () => {
+  const alertChart = (v: ReturnType<typeof historyView>) =>
+    line(v.charts.find((x) => x.kind === 'line' && x.axis === t('capacity.history.alerts')))
+  it('skips a day without an alerts section instead of plotting 0, and notes it', () => {
+    const v = historyView(
+      withDigests([
+        dg(1, { alertCount: 2 }),
+        dg(2, { alertCount: undefined }),
+        dg(3, { alertCount: 0 }),
+      ]),
+      ctx,
+      0,
+    )
+    const c = alertChart(v)
+    expect(c.categories).toEqual(['2026-06-01', '2026-06-03'])
+    expect(c.series[0]?.values).toEqual([2, 0])
+  })
+  it('a single known day drops the chart with a note', () => {
+    const v = historyView(
+      withDigests([dg(1, { alertCount: 2 }), dg(2, { alertCount: undefined })]),
+      ctx,
+      0,
+    )
+    expect(v.charts.some((x) => x.kind === 'line' && x.axis === t('capacity.history.alerts'))).toBe(
+      false,
+    )
+    expect(v.notes.length).toBeGreaterThan(0)
+  })
+})
+
 describe('fileAgeView', () => {
   const facts = (o: object) => withDigests([dg(1)], o)
   it('not provided without file age: no chart, unknown tiles', () => {
@@ -207,7 +237,9 @@ describe('i18n', () => {
     expect(
       same.filter(
         (k) =>
-          !/^(history\.(col\.(date|mtree|detail)|event\.upgrade)|fileAge\.col\.files)$/.test(k),
+          !/^(history\.(col\.(date|mtree|detail)|event\.versionChange)|fileAge\.col\.files)$/.test(
+            k,
+          ),
       ),
     ).toEqual([])
   })

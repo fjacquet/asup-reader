@@ -44,7 +44,7 @@
   "history": {
     "title": "Historique et tendances",
     "event": {
-      "upgrade": "Mise à niveau",
+      "versionChange": "Changement de version",
       "reboot": "Redémarrage"
     },
     "col": {
@@ -59,14 +59,15 @@
     },
     "uptimeChange": "disponibilité {{from}} j puis {{to}} j",
     "timelineNone": "Chronologie non fournie : un seul digest, aucun changement observable",
-    "timelineQuiet": "Aucune mise à niveau ni redémarrage observé sur {{n}} digests",
+    "timelineQuiet": "Aucun changement de version ni baisse de disponibilité observé sur {{n}} digests",
     "trendsNone": "Les tendances demandent des digests de deux jours différents au moins",
     "alerts": "Nombre d'alertes",
     "growers": "MTrees à plus forte croissance ({{unit}})",
     "growersNone": "Aucun MTree avec deux mesures et une croissance",
     "drift": "Dérive de compression (7 jours, x)",
     "driftNone": "Aucun MTree avec deux mesures de compression",
-    "noCommon": "{{what}} : aucune date commune aux MTrees tracés, voir le tableau",
-    "narrow": "{{what}} : graphique limité aux {{plotted}} dates communes à tous les MTrees tracés, sur {{total}} observées"
+    "noCommon": "{{what}} : moins de deux dates communes à toutes les séries tracées, graphique supprimé",
+    "narrow": "{{what}} : graphique limité aux {{plotted}} dates communes à toutes les séries tracées, sur {{total}} observées",
+    "alertsNone": "Aucune section d'alertes dans ces digests"
   }
 }

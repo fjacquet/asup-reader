@@ -44,7 +44,7 @@
   "history": {
     "title": "History and trends",
     "event": {
-      "upgrade": "Upgrade",
+      "versionChange": "Version change",
       "reboot": "Reboot"
     },
     "col": {
@@ -59,14 +59,15 @@
     },
     "uptimeChange": "uptime {{from}} d to {{to}} d",
     "timelineNone": "Event timeline not provided: a single digest, no change can be observed",
-    "timelineQuiet": "No upgrade or reboot observed across {{n}} digests",
+    "timelineQuiet": "No version change or uptime drop observed across {{n}} digests",
     "trendsNone": "Trends need digests from at least two different days",
     "alerts": "Alert count",
     "growers": "Fastest growing MTrees ({{unit}})",
     "growersNone": "No MTree with two readings and growth",
     "drift": "Compression drift (7 days, x)",
     "driftNone": "No MTree with two compression readings",
-    "noCommon": "{{what}}: no common date across the plotted MTrees, see the table",
-    "narrow": "{{what}}: chart limited to the {{plotted}} dates shared by every plotted MTree, out of {{total}} observed"
+    "noCommon": "{{what}}: fewer than two dates common to every plotted series, chart dropped",
+    "narrow": "{{what}}: chart limited to the {{plotted}} dates shared by every plotted series, out of {{total}} observed",
+    "alertsNone": "No alerts section in these digests"
   }
 }

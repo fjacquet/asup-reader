@@ -46,7 +46,8 @@ export interface SnapshotDigest {
   sizeGiB?: number
   usedGiB?: number
   totalFactor?: number
-  alertCount: number
+  /** Undefined when the snapshot has no alerts section: unknown, not zero. */
+  alertCount?: number
   mtrees: { path: string; sizeGiB?: number; factor7d?: number }[]
   replLag: { ctx: number; lagHours?: number }[]
   reallocated: { disk: string; sectors: number }[]

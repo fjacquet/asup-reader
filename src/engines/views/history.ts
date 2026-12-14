@@ -8,7 +8,7 @@ const LINE_TONES: Tone[] = ['accent', 'orange', 'primary', 'red', 'muted']
 
 export interface HistoryEvent {
   date: string
-  kind: 'upgrade' | 'reboot'
+  kind: 'versionChange' | 'reboot'
   from: string
   to: string
 }
@@ -21,7 +21,7 @@ export function historyEvents(digests: SnapshotDigest[]): HistoryEvent[] {
     if (!p) return []
     const ev: HistoryEvent[] = []
     if (p.version && d.version && p.version !== d.version)
-      ev.push({ date: d.date, kind: 'upgrade', from: p.version, to: d.version })
+      ev.push({ date: d.date, kind: 'versionChange', from: p.version, to: d.version })
     if (p.uptimeDays !== undefined && d.uptimeDays !== undefined && d.uptimeDays < p.uptimeDays)
       ev.push({
         date: d.date,
@@ -96,15 +96,16 @@ export const historyView: ViewBuilder = (sys, { t, fmt }, i) => {
   if (days.length < 2) {
     text.push(t('capacity.history.trendsNone'))
   } else {
-    const alerts: Series = new Map(days.map((d) => [d.date, d.alertCount]))
-    charts.push({
-      kind: 'line',
-      categories: [...alerts.keys()],
-      axis: t('capacity.history.alerts'),
-      series: [
-        { name: t('capacity.history.alerts'), tone: 'orange', values: [...alerts.values()] },
-      ],
-    })
+    // A day without an alerts section is unknown and left out, never drawn as 0.
+    const alerts: Series = new Map(
+      days.flatMap((d) => (d.alertCount === undefined ? [] : [[d.date, d.alertCount] as const])),
+    )
+    const label = t('capacity.history.alerts')
+    const p = alerts.size
+      ? plot(t, label, [[label, alerts]], (n) => n, label)
+      : { notes: [t('capacity.history.alertsNone')], chart: undefined }
+    if (p.chart) charts.push(p.chart)
+    notes.push(...p.notes)
   }
   const tables = []
   if (events.length) {
@@ -113,7 +114,7 @@ export const historyView: ViewBuilder = (sys, { t, fmt }, i) => {
       rows: events.map((e) => [
         e.date,
         t(`capacity.history.event.${e.kind}`),
-        e.kind === 'upgrade'
+        e.kind === 'versionChange'
           ? `${e.from} → ${e.to}`
           : t('capacity.history.uptimeChange', { from: e.from, to: e.to }),
       ]),

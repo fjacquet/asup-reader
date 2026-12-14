@@ -282,7 +282,10 @@ export const fileAgeView: ViewBuilder = (sys, { t, fmt }, i) => {
         : schedule === undefined
           ? 'unknown'
           : 'ok'
-  const known = memory?.totalMiB !== undefined && memory.availableMiB !== undefined
+  const mem =
+    memory?.totalMiB !== undefined && memory.availableMiB !== undefined
+      ? { total: memory.totalMiB, avail: memory.availableMiB }
+      : undefined
   const tiles: Tile[] = [
     { label: t('capacity.fileAge.tileCleanable'), value: fmt.pct(pct), tone: behind },
     {
@@ -292,13 +295,13 @@ export const fileAgeView: ViewBuilder = (sys, { t, fmt }, i) => {
     },
     {
       label: t('capacity.fileAge.tileMemory'),
-      value: known
+      value: mem
         ? t('capacity.fileAge.memoryOf', {
-            avail: fmt.gib((memory.availableMiB ?? 0) / 1024),
-            total: fmt.gib((memory.totalMiB ?? 0) / 1024),
+            avail: fmt.gib(mem.avail / 1024),
+            total: fmt.gib(mem.total / 1024),
           })
         : t('common.notAvailable'),
-      tone: known ? 'muted' : 'unknown',
+      tone: mem ? 'muted' : 'unknown',
     },
   ]
   if (!fileAge?.buckets.length) return { ...v, tiles, text: [t('capacity.fileAge.none')] }

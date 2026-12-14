@@ -24,6 +24,21 @@ describe('digestSnapshot', () => {
     expect(d.uptimeDays).toBe(148)
   })
 
+  it('alertCount is 0 with an empty alerts section, undefined without the section', () => {
+    expect(digestSnapshot(load('asup-minimal.txt')).alertCount).toBe(
+      extractFacts(load('asup-minimal.txt')).alerts.length,
+    )
+    const noSection = load('asup-minimal.txt')
+    const stripped = {
+      ...noSection,
+      sections: noSection.sections.map((s) => ({
+        ...s,
+        subsections: s.subsections.filter((x) => x.title !== 'Current Alerts'),
+      })),
+    }
+    expect(digestSnapshot(stripped).alertCount).toBeUndefined()
+  })
+
   it('stays small', () => {
     expect(JSON.stringify(d).length).toBeLessThan(40_000)
   })

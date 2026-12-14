@@ -44,7 +44,7 @@
   "history": {
     "title": "Storico e tendenze",
     "event": {
-      "upgrade": "Aggiornamento",
+      "versionChange": "Cambio di versione",
       "reboot": "Riavvio"
     },
     "col": {
@@ -59,14 +59,15 @@
     },
     "uptimeChange": "uptime {{from}} g poi {{to}} g",
     "timelineNone": "Cronologia non fornita: un solo digest, nessuna variazione osservabile",
-    "timelineQuiet": "Nessun aggiornamento né riavvio osservato su {{n}} digest",
+    "timelineQuiet": "Nessun cambio di versione né calo dell'uptime osservato su {{n}} digest",
     "trendsNone": "Le tendenze richiedono digest di almeno due giorni diversi",
     "alerts": "Numero di allarmi",
     "growers": "MTree a crescita più rapida ({{unit}})",
     "growersNone": "Nessun MTree con due misure e crescita",
     "drift": "Deriva della compressione (7 giorni, x)",
     "driftNone": "Nessun MTree con due misure di compressione",
-    "noCommon": "{{what}}: nessuna data comune agli MTree tracciati, vedere la tabella",
-    "narrow": "{{what}}: grafico limitato alle {{plotted}} date comuni a tutti gli MTree tracciati, su {{total}} osservate"
+    "noCommon": "{{what}}: meno di due date comuni a tutte le serie tracciate, grafico omesso",
+    "narrow": "{{what}}: grafico limitato alle {{plotted}} date comuni a tutte le serie tracciate, su {{total}} osservate",
+    "alertsNone": "Nessuna sezione allarmi in questi digest"
   }
 }

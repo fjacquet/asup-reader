@@ -1,5 +1,6 @@
 import type { AsupSnapshot, SnapshotDigest } from '@/types/asup'
 import { extractFacts } from './facts'
+import { findSubsection } from './facts/lookup'
 import { localDay } from './localDay'
 
 // `up 151 days` -> 151; `up 12:03` (under a day) -> 0; anything else is unknown.
@@ -27,7 +28,7 @@ export function digestSnapshot(snap: AsupSnapshot): SnapshotDigest {
     sizeGiB: f.capacity?.sizeGiB,
     usedGiB: f.capacity?.usedGiB,
     totalFactor: f.compression?.totalFactor,
-    alertCount: f.alerts.length,
+    alertCount: findSubsection(snap, 'Current Alerts') ? f.alerts.length : undefined,
     mtrees: f.mtrees.map((m) => ({
       path: m.path,
       sizeGiB: m.preCompGiB,
