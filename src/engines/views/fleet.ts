@@ -16,7 +16,7 @@ export function titleView(input: DeckInput, { t }: SlideCtx): View {
   const red = countLevel(findings, 'red')
   const orange = countLevel(findings, 'orange')
   const epochs = input.systems
-    .flatMap((s) => s.history.snapshots.map((n) => n.identity.generatedEpoch))
+    .flatMap((s) => s.history.digests.map((n) => n.epoch))
     .sort((a, b) => a - b)
   const day = (e: number | undefined) =>
     e === undefined ? undefined : localDate(new Date(e * 1000))

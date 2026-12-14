@@ -7,8 +7,8 @@ const toDate = (day: number) => new Date(day * DAY).toISOString().slice(0, 10)
 
 export function buildCapacitySeries(
   inputs: {
-    weekly: ConsumptionPoint[]
-    daily: ConsumptionPoint[]
+    weekly: Pick<ConsumptionPoint, 'date' | 'availableGiB'>[]
+    daily: Pick<ConsumptionPoint, 'date' | 'availableGiB'>[]
     usage?: { date: string; usedGiB: number; sizeGiB: number }
   }[],
 ): CapacityPoint[] {

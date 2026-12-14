@@ -38,9 +38,26 @@ export interface AsupSnapshot {
   sections: Section[]
   warnings: ParseWarning[]
 }
+export interface SnapshotDigest {
+  date: string
+  epoch: number
+  version: string
+  uptimeDays?: number
+  sizeGiB?: number
+  usedGiB?: number
+  totalFactor?: number
+  alertCount: number
+  mtrees: { path: string; sizeGiB?: number; factor7d?: number }[]
+  replLag: { ctx: number; lagHours?: number }[]
+  reallocated: { disk: string; sectors: number }[]
+  consumption: {
+    weekly: { date: string; availableGiB: number }[]
+    daily: { date: string; availableGiB: number }[]
+  }
+}
 export interface SystemHistory {
   serial: string
-  snapshots: AsupSnapshot[]
+  digests: SnapshotDigest[]
   latest: AsupSnapshot
 }
 export interface FailedFile {

@@ -56,7 +56,7 @@ export async function runCli(argv: string[]): Promise<number> {
         0,
       )
       process.stdout.write(
-        `${s.serial}  ${id.hostname}  ${id.model}  DD OS ${id.ddosVersion}  snapshots=${s.snapshots.length}  sections=${sections.length}  tables=${tables}  warnings=${warnings.length}\n`,
+        `${s.serial}  ${id.hostname}  ${id.model}  DD OS ${id.ddosVersion}  snapshots=${s.digests.length}  sections=${sections.length}  tables=${tables}  warnings=${warnings.length}\n`,
       )
       const a = analyses[i]
       if (findings && a) {

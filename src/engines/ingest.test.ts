@@ -3,7 +3,7 @@ import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { FIFER_DEFAULT, fiferBytes } from '@/test/fifer'
 import type { SystemHistory } from '@/types/asup'
-import { countSystems, ingestAsups } from './ingest'
+import { countSystems, createIngest, ingestAsups } from './ingest'
 
 const base = readFileSync('src/test/fixtures/asup-minimal.txt', 'utf8')
 const variant = (serial: string, host: string, epoch: number) =>
@@ -13,7 +13,40 @@ const variant = (serial: string, host: string, epoch: number) =>
     .replaceAll('1796967999', String(epoch))
 const file = (name: string, text: string) => ({ name, bytes: strToU8(text) })
 
+const rich = readFileSync('src/test/fixtures/asup-rich.txt', 'utf8')
+const richAt = (epoch: number) =>
+  rich
+    .replace(/GENERATED_EPOCH_TIME=\d+/, `GENERATED_EPOCH_TIME=${epoch}`)
+    .replace(/GENERATED_ON=.*/, `GENERATED_ON=copy ${epoch}`)
+
 describe('ingestAsups', () => {
+  it('keeps 50 digests and one raw snapshot, across batches', () => {
+    const ing = createIngest()
+    const epochs = Array.from({ length: 50 }, (_, i) => 1796000000 + i * 86_400)
+    for (let i = 0; i < 50; i += 10)
+      ing.add(epochs.slice(i, i + 10).map((e) => file(`r${e}.txt`, richAt(e))))
+    const r = ing.result()
+    const s = r.systems[0] as SystemHistory
+    expect(r.systems).toHaveLength(1)
+    expect(s.digests).toHaveLength(50)
+    expect(s.latest.identity.generatedEpoch).toBe(epochs[49])
+    expect(Object.keys(s).sort()).toEqual(['digests', 'latest', 'serial'])
+    expect(JSON.stringify(s.digests)).not.toContain('"sections"')
+    expect(r.fifer).toHaveLength(0)
+  })
+
+  it('keeps the newest raw snapshot whatever the arrival order', () => {
+    const r = ingestAsups([file('n.txt', richAt(1796100000)), file('o.txt', richAt(1796000000))])
+    expect(r.systems[0]?.latest.identity.generatedEpoch).toBe(1796100000)
+  })
+
+  it('keeps one digest per local day, the later epoch winning', () => {
+    const e = 1796000000
+    const r = ingestAsups([file('b.txt', richAt(e + 9)), file('a.txt', richAt(e))])
+    expect(r.systems[0]?.digests).toHaveLength(1)
+    expect(r.systems[0]?.digests[0]?.epoch).toBe(e + 9)
+  })
+
   it('groups two systems', () => {
     const r = ingestAsups([
       file('b.txt', variant('TST0000000002', 'dd-test-b', 1796967999)),
@@ -25,22 +58,22 @@ describe('ingestAsups', () => {
   it('dedupes the same ASUP dropped twice', () => {
     const r = ingestAsups([file('a.txt', base), file('a2.txt', base)])
     expect(r.systems).toHaveLength(1)
-    expect(r.systems[0]?.snapshots).toHaveLength(1)
+    expect(r.systems[0]?.digests).toHaveLength(1)
   })
 
   it('dedupes an ASUP present loose and inside a zip', () => {
     const zip = zipSync({ 'a.txt': strToU8(base) })
     const r = ingestAsups([file('a.txt', base), { name: 'x.zip', bytes: zip }])
-    expect(r.systems[0]?.snapshots).toHaveLength(1)
+    expect(r.systems[0]?.digests).toHaveLength(1)
   })
 
-  it('sorts snapshots and picks latest', () => {
+  it('sorts digests and picks latest', () => {
     const r = ingestAsups([
       file('n.txt', base),
       file('o.txt', variant('TST0000000001', 'dd-test-a', 1796000000)),
     ])
     const s = r.systems[0] as SystemHistory
-    expect(s.snapshots[0]?.identity.generatedEpoch).toBe(1796000000)
+    expect(s.digests[0]?.epoch).toBe(1796000000)
     expect(s.latest.identity.generatedEpoch).toBe(1796967999)
   })
 

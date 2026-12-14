@@ -3,12 +3,13 @@ import { parseAsup } from '@engines/parser/parseAsup'
 import { describe, expect, it } from 'vitest'
 import type { SystemHistory } from '@/types/asup'
 import { analyzeSystem } from './analyze'
+import { digestSnapshot } from './digest'
 
 const load = (f: string) =>
   parseAsup(f, readFileSync(new URL(`../test/fixtures/${f}`, import.meta.url), 'utf8'))
 const hist = (...snapshots: ReturnType<typeof load>[]): SystemHistory => ({
   serial: 'x',
-  snapshots,
+  digests: snapshots.map(digestSnapshot),
   latest: snapshots[snapshots.length - 1] as ReturnType<typeof load>,
 })
 const now = new Date('2026-12-11T12:00:00')

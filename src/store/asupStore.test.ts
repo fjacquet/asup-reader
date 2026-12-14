@@ -36,7 +36,7 @@ describe('asupStore', () => {
     st().addFiles([rich])
     st().addFiles([rich])
     expect(st().inputs.length).toBe(1)
-    expect(st().result?.systems[0]?.snapshots.length).toBe(1)
+    expect(st().result?.systems[0]?.digests.length).toBe(1)
     expect(st().result?.failedFiles.length).toBe(0)
   })
   it('keeps two different files with the same name and length', () => {
@@ -59,7 +59,7 @@ describe('asupStore', () => {
     st().addFiles([minimal])
     st().addFiles([rich])
     expect(st().inputs.length).toBe(2)
-    const n = st().result?.systems.reduce((a, s) => a + s.snapshots.length, 0)
+    const n = st().result?.systems.reduce((a, s) => a + s.digests.length, 0)
     expect(n).toBe(2)
   })
   it('setLang updates the deck', () => {
