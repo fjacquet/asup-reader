@@ -20,10 +20,10 @@ export function extractNetworkTopology(snap: AsupSnapshot): NetworkTopology | un
     aggregates: rows(agg?.lines ?? [])
       .filter((c) => c.length >= 4 && c[0] !== 'Ifname')
       .map((c) => ({ name: c[0] ?? '', members: members(c[3]), mode: c[2] })),
-    // shortcut: non-empty failover layout is unverified (only "No interfaces in failover mode." seen); name + last column
-    failovers: rows(fo?.lines ?? [])
-      .filter((c) => c.length >= 2 && c[0] !== 'Ifname')
-      .map((c) => ({ name: c[0] ?? '', members: members(c[c.length - 1]) })),
+    // only the empty form is recognised; any other content is left unparsed
+    failovers: fo?.lines.some((l) => l.trim() === 'No interfaces in failover mode.')
+      ? []
+      : undefined,
     neighbors: rows(lldp?.lines ?? [])
       .filter((c) => c.length === 3 && c[0] !== 'Local port')
       .map((c) => ({ port: c[0] ?? '', sysName: c[1], remotePort: c[2] })),

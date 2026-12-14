@@ -76,7 +76,9 @@ describe('hardware facts', () => {
   it('enriches enclosures with fans, psus, temperature and shelf controllers', () => {
     const e = extractEnclosures(res)
     expect(e[0]?.fans).toBeUndefined()
-    expect(e[0]?.controllers).toBeUndefined()
+    expect(e[0]?.controllers).toEqual([{ name: 'Controller A', status: 'OK' }])
+    // status without an error table: counters unknown, never 0
+    expect(e[0]?.sasErrors).toBeUndefined()
     expect(e[1]).toMatchObject({
       id: '2',
       fans: { ok: 2, total: 3 },
@@ -86,7 +88,7 @@ describe('hardware facts', () => {
         { name: 'Controller A', status: 'OK' },
         { name: 'Controller B', status: 'Degraded' },
       ],
-      sasErrors: 6,
+      sasErrors: 6, // Stats and Controllers both carry the table: counted once
     })
   })
   it('leaves enrichment undefined without the subsections', () => {

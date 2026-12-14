@@ -17,6 +17,14 @@ describe('extractNetworkTopology', () => {
     ])
   })
   it('empty failover form gives no failovers', () => expect(n?.failovers).toEqual([]))
+  it('unrecognised non-empty failover content is left undefined', () => {
+    const snap = load('asup-resilience.txt')
+    const sub = snap.sections
+      .flatMap((x) => x.subsections)
+      .find((x) => x.title === 'Net Failover Show')
+    if (sub) sub.lines = ['Ifname  Other', 'veth9   x']
+    expect(extractNetworkTopology(snap)?.failovers).toBeUndefined()
+  })
   it('parses LLDP neighbors', () => {
     expect(n?.neighbors).toHaveLength(3)
     expect(n?.neighbors[0]).toEqual({

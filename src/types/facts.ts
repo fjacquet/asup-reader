@@ -111,7 +111,7 @@ export interface DiskFailure {
 }
 export interface NetworkTopology {
   aggregates: { name: string; members: string[]; mode?: string }[]
-  failovers: { name: string; members: string[] }[]
+  failovers?: { name: string; members: string[] }[]
   neighbors: { port: string; sysName?: string; remotePort?: string }[]
 }
 export interface FileAge {

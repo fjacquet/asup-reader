@@ -107,42 +107,66 @@ Enclosure Show All
 ------------------
 Enclosure 2
 
-Fans
-Description          Level    Status
+        Fans
+                Description          Level    Status
 ------------------   ------   ------
-System Board Fan1    medium   OK
-System Board Fan2    medium   OK
-System Board Fan3    medium   Failed
+                System Board Fan1    medium   OK
+                System Board Fan2    medium   OK
+                System Board Fan3    medium   Failed
 
-Temperature
-Description   C/F      Status
------------   ------   ------
-CPU1 Temp     40/104   OK
-CPU2 Temp     47/116   OK
+        Temperature
+                Description   C/F      Status
+                -----------   ------   ------
+                CPU1 Temp     40/104   OK
+                CPU2 Temp     47/116   OK
 
-Power Supply
-Description      Status
---------------   ------
-Power Supply 1   OK
-Power Supply 2   Absent
+        Power Supply
+                Description      Status
+                --------------   ------
+                Power Supply 1   OK
+                Power Supply 2   Absent
 
 Enclosure Show Stats 2
 ----------------------
 Encl 2
-Controller A
-Status                OK
-HOST port             48.0 Gbps
-Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
-----------   -------------   -----------------------   ------------------   -----------------
-HOST port    0               0                         0                    0
-EXP'N port   0               0                         0                    0
-Controller B
-Status                Degraded
-HOST port             48.0 Gbps
-Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
-----------   -------------   -----------------------   ------------------   -----------------
-HOST port    3               0                         1                    0
-EXP'N port   0               2                         0                    0
+         Controller A
+                        Status                OK
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    0               0                         0                    0
+                        EXP'N port   0               0                         0                    0
+         Controller B
+                        Status                Degraded
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    3               0                         1                    0
+                        EXP'N port   0               2                         0                    0
+
+Enclosure Show Controllers 2
+----------------------------
+Encl 2
+         Controller A
+                        Status                OK
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    0               0                         0                    0
+                        EXP'N port   0               0                         0                    0
+         Controller B
+                        Status                Degraded
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    3               0                         1                    0
+                        EXP'N port   0               2                         0                    0
+
+Enclosure Show Controllers 1
+----------------------------
+Encl 1
+         Controller A
+                        Status                OK
 
 Disk Show Hardware
 ------------------

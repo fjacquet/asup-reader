@@ -20,21 +20,22 @@ function enclosureHealth(snap: AsupSnapshot): Map<string, Health> {
   const out = new Map<string, Health>()
   let cur: Health | undefined
   let mode = ''
-  for (const l of lines(snap, 'Enclosure Show All')) {
-    const enc = /^Enclosure (\d+)\s*$/.exec(l)
+  for (const raw of lines(snap, 'Enclosure Show All')) {
+    const l = raw.trim()
+    const enc = /^Enclosure (\d+)$/.exec(l)
     if (enc?.[1]) {
       cur = { fans: { ok: 0, total: 0 }, psus: { ok: 0, total: 0 } }
       out.set(enc[1], cur)
       mode = ''
       continue
     }
-    const head = /^(Fans|Temperature|Power Supply)\s*$/.exec(l)
+    const head = /^(Fans|Temperature|Power Supply)$/.exec(l)
     if (head?.[1]) {
       mode = head[1]
       continue
     }
     const c = cols(l)
-    if (!cur || l.trim() === '' || isRule(l) || c[0] === 'Description') continue
+    if (!cur || l === '' || isRule(l) || c[0] === 'Description') continue
     const status = c[c.length - 1]
     if (mode === 'Fans' && c.length >= 2) {
       cur.fans.total++
@@ -52,34 +53,40 @@ function enclosureHealth(snap: AsupSnapshot): Map<string, Health> {
 
 interface Shelf {
   controllers: Map<string, string>
-  sasErrors: number
+  sasErrors?: number
 }
 
-/** Shelf controllers and SAS error counters from `Enclosure Show Stats|Controllers N`. */
+/** Controllers from `Enclosure Show Stats|Controllers N` (Stats wins); SAS counters from Stats only. */
 function shelfControllers(snap: AsupSnapshot): Map<string, Shelf> {
   const out = new Map<string, Shelf>()
-  for (const sub of snap.sections.flatMap((s) => s.subsections)) {
-    const t = /^Enclosure Show (?:Stats|Controllers) (\d+)$/.exec(sub.title)
-    if (!t?.[1]) continue
-    let shelf: Shelf | undefined
-    let ctrl: string | undefined
-    for (const l of sub.lines) {
-      const encl = /^Encl(?:osure)? (\d+)\s*$/.exec(l)
-      if (encl?.[1] || !shelf) {
-        const id = encl?.[1] ?? t[1]
-        shelf = out.get(id) ?? { controllers: new Map(), sasErrors: 0 }
-        out.set(id, shelf)
-        if (encl) continue
+  const subs = snap.sections.flatMap((s) => s.subsections)
+  for (const kind of ['Stats', 'Controllers']) {
+    for (const sub of subs) {
+      const t = new RegExp(`^Enclosure Show ${kind} (\\d+)$`).exec(sub.title)
+      if (!t?.[1]) continue
+      let shelf: Shelf | undefined
+      let ctrl: string | undefined
+      for (const raw of sub.lines) {
+        const l = raw.trim()
+        const encl = /^Encl(?:osure)? (\d+)$/.exec(l)
+        if (encl?.[1] || !shelf) {
+          const id = encl?.[1] ?? t[1]
+          shelf = out.get(id) ?? { controllers: new Map() }
+          out.set(id, shelf)
+          if (encl) continue
+        }
+        const c = /^(Controller \w+)$/.exec(l)
+        if (c?.[1]) {
+          ctrl = c[1]
+          continue
+        }
+        const st = /^Status\s+(\S.*)$/.exec(l)
+        if (st?.[1] && ctrl && !shelf.controllers.has(ctrl)) shelf.controllers.set(ctrl, st[1])
+        const e = /^(?:HOST|EXP'N) port\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/.exec(l)
+        if (e && kind === 'Stats')
+          shelf.sasErrors =
+            (shelf.sasErrors ?? 0) + [e[1], e[2], e[3], e[4]].reduce((a, v) => a + Number(v), 0)
       }
-      const c = /^(Controller \w+)\s*$/.exec(l)
-      if (c?.[1]) {
-        ctrl = c[1]
-        continue
-      }
-      const st = /^Status\s+(\S.*?)\s*$/.exec(l)
-      if (st?.[1] && ctrl) shelf.controllers.set(ctrl, st[1])
-      const e = /^(?:HOST|EXP'N) port\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/.exec(l)
-      if (e) shelf.sasErrors += [e[1], e[2], e[3], e[4]].reduce((a, v) => a + Number(v), 0)
     }
   }
   return out
@@ -100,7 +107,7 @@ export function extractEnclosures(snap: AsupSnapshot): Enclosure[] {
     const s = shelves.get(m[1])
     if (s?.controllers.size)
       enc.controllers = [...s.controllers].map(([name, status]) => ({ name, status }))
-    if (s?.controllers.size) enc.sasErrors = s.sasErrors
+    if (s?.sasErrors !== undefined) enc.sasErrors = s.sasErrors
     out.push(enc)
   }
   return out
