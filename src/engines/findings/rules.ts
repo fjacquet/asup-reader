@@ -18,6 +18,10 @@ export const THRESHOLDS = {
   minTlsVersion: 1.2,
   nvramCleanPrefix: '0 memory (0 uncorrectable), 0 PCI, 0 controller',
   insecureServices: ['scp', 'telnet', 'ftp', 'http'],
+  replLagOrangeH: 24,
+  replLagRedH: 72,
+  cleaningBehindPct: 15,
+  sectorTrendWindowDays: 90,
   redAlertSeverities: ['CRITICAL', 'ALERT', 'EMERGENCY'],
 } as const
 
@@ -54,6 +58,12 @@ export const RULES: RuleMeta[] = [
   r('network.linkDown', 'configuration', 'networking', 'Net Show Hardware'),
   r('network.mtu', 'configuration', 'networking', 'Net Show Config'),
   r('time.ntp', 'configuration', 'time', 'Ntp Status'),
+  r('protection.unprotectedMtree', 'configuration', 'protection', 'Mtree List'),
+  r('replication.lag', 'operations', 'replication', 'Replication History'),
+  r('immutability.none', 'configuration', 'protection', 'Retention Lock'),
+  r('network.singleSwitchAggregate', 'configuration', 'networking', 'Net Show Config'),
+  r('disk.sectorTrend', 'operations', 'hardware', 'Disk Show Reliability-Data'),
+  r('capacity.cleaningBehind', 'operations', 'capacity', 'Filesystem Show Space'),
   r('security.encryption', 'security', 'encryption', 'Filesystem Encryption Status'),
   r(
     'security.ddboostReplEncryption',

@@ -35,6 +35,15 @@ describe.each(LANGS)('rules i18n (%s)', (lang) => {
     expect(drops).toContain(String(THRESHOLDS.dropsMax))
     // 0.01 % in en, 0,01 % in fr
     expect(drops.replace(',', '.')).toContain(String(THRESHOLDS.dropsRatio * 100))
+    const lag = t('rules.replication.lag.condition')
+    expect(lag).toContain(String(THRESHOLDS.replLagOrangeH))
+    expect(lag).toContain(String(THRESHOLDS.replLagRedH))
+    expect(t('rules.capacity.cleaningBehind.condition')).toContain(
+      String(THRESHOLDS.cleaningBehindPct),
+    )
+    expect(t('rules.disk.sectorTrend.condition')).toContain(
+      String(THRESHOLDS.sectorTrendWindowDays),
+    )
     const mtu = t('rules.network.mtu.condition')
     for (const m of THRESHOLDS.mtuAllowed) expect(mtu).toContain(String(m))
     expect(t('rules.security.tls.condition').replace(',', '.')).toContain(

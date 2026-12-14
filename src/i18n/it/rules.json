@@ -16,6 +16,10 @@
     "license": {
       "label": "Licenza di capacità",
       "condition": "Capacità utilizzabile superiore allo scaglione di licenza attivo (arancione)"
+    },
+    "cleaningBehind": {
+      "label": "Pulizia in ritardo",
+      "condition": "Spazio recuperabile oltre il 15 % della capacità usata (arancione)"
     }
   },
   "reduction": {
@@ -32,6 +36,10 @@
     "disabled": {
       "label": "Replica disabilitata",
       "condition": "Almeno un contesto di replica disabilitato (arancione)"
+    },
+    "lag": {
+      "label": "Ritardo di replica",
+      "condition": "Ultimo ritardo di un contesto attivo oltre 24 h (arancione), oltre 72 h (rosso)"
     }
   },
   "alerts": {
@@ -52,6 +60,10 @@
     "temperature": {
       "label": "Temperatura dei dischi",
       "condition": "Temperatura ≥ 45 °C (arancione), ≥ 55 °C (rosso)"
+    },
+    "sectorTrend": {
+      "label": "Settori riallocati in crescita",
+      "condition": "Settori riallocati superiori a quelli di inizio degli ultimi 90 giorni (arancione)"
     }
   },
   "stability": {
@@ -86,6 +98,10 @@
     "mtu": {
       "label": "MTU non standard",
       "condition": "MTU diverso da 1500 e 9000 (arancione)"
+    },
+    "singleSwitchAggregate": {
+      "label": "Aggregato su un solo switch",
+      "condition": "Aggregato i cui membri sono tutti collegati allo stesso switch (arancione)"
     }
   },
   "time": {
@@ -118,6 +134,18 @@
     "certificate": {
       "label": "Certificati",
       "condition": "Scadenza entro 90 giorni (arancione), entro 30 giorni (rosso)"
+    }
+  },
+  "protection": {
+    "unprotectedMtree": {
+      "label": "MTree senza protezione",
+      "condition": "MTree senza retention lock, senza replica e senza snapshot (arancione)"
+    }
+  },
+  "immutability": {
+    "none": {
+      "label": "Nessuna immutabilità",
+      "condition": "Nessun MTree sotto lock governance o compliance (arancione)"
     }
   }
 }

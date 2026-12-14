@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import type { SnapshotDigest } from '@/types/asup'
 import type { Certificate, Facts, Projection } from '@/types/facts'
 import { evaluateFindings } from './evaluate'
 import { RULES } from './rules'
@@ -185,5 +186,113 @@ describe('evaluateFindings', () => {
     expect(levels(empty(), proj(300))).toEqual(['orange'])
     expect(levels(empty(), proj(undefined))).toEqual([])
     expect(levels(empty(), undefined)).toEqual([])
+  })
+})
+
+describe('resilience and health rules', () => {
+  const ids = (f: Facts, h?: { digests: SnapshotDigest[] }) =>
+    evaluateFindings(f, undefined, now, h).filter((x) =>
+      /^(protection|immutability)\.|replication\.lag|singleSwitch|sectorTrend|cleaningBehind/.test(
+        x.ruleId,
+      ),
+    )
+  const mt = (o: object): Facts => ({
+    ...empty(),
+    mtrees: [
+      {
+        path: '/data/col1/a',
+        lockMode: 'none',
+        replicated: false,
+        snapshots: { total: 0, notExpired: 0, expired: 0 },
+        ...o,
+      },
+    ],
+  })
+
+  it('flags an unprotected mtree only when all three are known', () => {
+    expect(ids(mt({})).map((x) => [x.ruleId, x.level, x.subject])).toEqual([
+      ['protection.unprotectedMtree', 'orange', '/data/col1/a'],
+    ])
+    expect(ids(mt({ replicated: 'unknown' }))).toEqual([])
+    expect(ids(mt({ lockMode: undefined }))).toEqual([])
+    expect(ids(mt({ snapshots: undefined }))).toEqual([])
+    expect(ids(mt({ snapshots: { total: 1, notExpired: 1, expired: 0 } }))).toEqual([])
+  })
+
+  const repl = (lag: number | undefined, enabled = true): Facts => ({
+    ...empty(),
+    replication: [
+      { ctx: 3, enabled, mode: 'mtree', destination: 'dd2:/x' },
+    ] as Facts['replication'],
+    replicationDetail: {
+      rows: [
+        { ctx: 3, date: '2026-12-10', lagHours: 500 },
+        { ctx: 3, date: '2026-12-11', lagHours: lag },
+        { ctx: 3, date: '2026-12-09', lagHours: 500 },
+      ],
+    },
+  })
+  it('grades replication lag on the latest row of enabled contexts', () => {
+    expect(ids(repl(24)).length).toBe(0)
+    expect(ids(repl(25)).map((x) => [x.level, x.value])).toEqual([['orange', '25 h']])
+    expect(ids(repl(72)).map((x) => x.level)).toEqual(['orange'])
+    expect(ids(repl(80)).map((x) => x.level)).toEqual(['red'])
+    expect(ids(repl(undefined))).toEqual([])
+    expect(ids(repl(80, false))).toEqual([])
+  })
+
+  it('flags missing immutability only with data showing zero', () => {
+    const f = (i?: Facts['immutability']): Facts => ({ ...empty(), immutability: i })
+    expect(ids(f({ governanceMtrees: 0, complianceMtrees: 0 })).map((x) => x.ruleId)).toEqual([
+      'immutability.none',
+    ])
+    expect(ids(f({ governanceMtrees: 0 }))).toEqual([])
+    expect(ids(f({ governanceMtrees: 1, complianceMtrees: 0 }))).toEqual([])
+    expect(ids(f())).toEqual([])
+  })
+
+  const net = (neighbors: { port: string; sysName?: string }[]): Facts => ({
+    ...empty(),
+    network: { aggregates: [{ name: 'veth0', members: ['eth4a', 'eth4b'] }], neighbors },
+  })
+  it('flags aggregates cabled to a single switch', () => {
+    const n = (a?: string, b?: string) => [
+      { port: 'eth4a', sysName: a },
+      { port: 'eth4b', sysName: b },
+    ]
+    expect(ids(net(n('sw1', 'sw1'))).map((x) => x.subject)).toEqual(['veth0'])
+    expect(ids(net(n('sw1', 'sw2')))).toEqual([])
+    expect(ids(net(n('sw1', undefined)))).toEqual([])
+    expect(ids(net([{ port: 'eth4a', sysName: 'sw1' }]))).toEqual([])
+  })
+
+  const dg = (date: string, reallocated: { disk: string; sectors: number }[]) =>
+    ({ date, reallocated }) as SnapshotDigest
+  it('flags growing reallocated sectors over the window of the last digest', () => {
+    const grow = [
+      dg('2026-09-01', [{ disk: '1.1', sectors: 9 }]),
+      dg('2026-11-20', [{ disk: '1.1', sectors: 5 }]),
+      dg('2026-12-10', [{ disk: '1.1', sectors: 6 }]),
+    ]
+    expect(ids(empty(), { digests: grow }).map((x) => [x.ruleId, x.subject])).toEqual([
+      ['disk.sectorTrend', '1.1'],
+    ])
+    const flat = [
+      dg('2026-11-20', [{ disk: '1.1', sectors: 5 }]),
+      dg('2026-12-10', [{ disk: '1.1', sectors: 5 }]),
+    ]
+    expect(ids(empty(), { digests: flat })).toEqual([])
+    expect(ids(empty(), { digests: [grow[2] as SnapshotDigest] })).toEqual([])
+    expect(ids(empty())).toEqual([])
+  })
+
+  it('flags cleaning behind above 15 % of used', () => {
+    const c = (cleanableGiB?: number): Facts => ({
+      ...empty(),
+      capacity: { sizeGiB: 1000, usedGiB: 100, availGiB: 900, usedPct: 10, cleanableGiB },
+    })
+    expect(ids(c(16)).map((x) => x.ruleId)).toEqual(['capacity.cleaningBehind'])
+    expect(ids(c(15))).toEqual([])
+    expect(ids(c())).toEqual([])
   })
 })

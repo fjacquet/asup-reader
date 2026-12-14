@@ -1,3 +1,4 @@
+import type { SnapshotDigest } from '@/types/asup'
 import type { Facts, Finding, FindingLevel, Projection, ReplicationContext } from '@/types/facts'
 import { RULES, THRESHOLDS as T } from './rules'
 
@@ -16,6 +17,7 @@ export function evaluateFindings(
   facts: Facts,
   projection: Projection | undefined,
   now: Date,
+  history?: { digests: SnapshotDigest[] },
 ): Finding[] {
   const out: Finding[] = []
   const add = (
@@ -71,6 +73,31 @@ export function evaluateFindings(
   }
 
   for (const m of facts.mtrees) {
+    if (m.lockMode === 'none' && m.replicated === false && m.snapshots?.total === 0)
+      add('protection.unprotectedMtree', 'orange', m.path, 'no lock, replica or snapshot')
+  }
+
+  const imm = facts.immutability
+  if (imm?.governanceMtrees === 0 && imm.complianceMtrees === 0)
+    add('immutability.none', 'orange', 'system', '0 locked MTrees')
+
+  for (const a of facts.network?.aggregates ?? []) {
+    const names = a.members.map((m) => facts.network?.neighbors.find((n) => n.port === m)?.sysName)
+    const first = names[0]
+    if (a.members.length >= 2 && first !== undefined && names.every((n) => n === first))
+      add('network.singleSwitchAggregate', 'orange', a.name, first)
+  }
+
+  if (
+    capacity?.cleanableGiB !== undefined &&
+    capacity.usedGiB > 0 &&
+    (capacity.cleanableGiB / capacity.usedGiB) * 100 > T.cleaningBehindPct
+  ) {
+    const pct = Math.round((capacity.cleanableGiB / capacity.usedGiB) * 100)
+    add('capacity.cleaningBehind', 'orange', 'system', `${pct}%`)
+  }
+
+  for (const m of facts.mtrees) {
     const f = m.comp7d?.totalFactor
     if (f !== undefined && f < T.minTotalFactor && (m.comp7d?.preCompGiB ?? 0) > 0) {
       add('reduction.mtree', 'orange', m.path, `${f}x`)
@@ -89,6 +116,22 @@ export function evaluateFindings(
   }
   if (disabled > 0) add('replication.disabled', 'orange', 'system', `${disabled} contexts`)
 
+  for (const c of facts.replication.filter((x) => !isDisabled(x))) {
+    const rows = (facts.replicationDetail?.rows ?? []).filter((x) => x.ctx === c.ctx)
+    const latest = rows.reduce<(typeof rows)[number] | undefined>(
+      (best, x) => (best === undefined || x.date >= best.date ? x : best),
+      undefined,
+    )
+    const lag = latest?.lagHours
+    if (lag !== undefined && lag > T.replLagOrangeH)
+      add(
+        'replication.lag',
+        lag > T.replLagRedH ? 'red' : 'orange',
+        c.destination ?? `ctx ${c.ctx}`,
+        `${lag} h`,
+      )
+  }
+
   for (const a of facts.alerts) {
     const sev = a.severity.toUpperCase()
     const red = has(T.redAlertSeverities, sev)
@@ -99,6 +142,21 @@ export function evaluateFindings(
   for (const d of facts.disks) {
     if ((d.reallocatedSectors ?? 0) > 0)
       add('disk.reallocated', 'orange', d.id, String(d.reallocatedSectors))
+  }
+
+  // Digests inside the window ending at the LAST digest, so old uploads still work.
+  const digests = [...(history?.digests ?? [])].sort((a, b) => a.date.localeCompare(b.date))
+  const last = digests.at(-1)
+  if (last) {
+    const from =
+      new Date(`${last.date.slice(0, 10)}T00:00:00`).getTime() - T.sectorTrendWindowDays * DAY_MS
+    const win = digests.filter((d) => new Date(`${d.date.slice(0, 10)}T00:00:00`).getTime() >= from)
+    for (const { disk, sectors } of last.reallocated) {
+      const seen = win.flatMap((d) => d.reallocated.filter((x) => x.disk === disk))
+      const first = seen[0]
+      if (seen.length >= 2 && first && sectors > first.sectors)
+        add('disk.sectorTrend', 'orange', disk, `${first.sectors} → ${sectors}`)
+    }
   }
 
   if ((facts.diskStates?.failed ?? 0) > 0) {

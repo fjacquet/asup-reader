@@ -27,6 +27,6 @@ export function analyzeSystem(history: SystemHistory, now: Date): SystemAnalysis
     compressionTrend: compressionTrend(
       history.digests.map(({ date, totalFactor }) => ({ date, totalFactor })),
     ),
-    findings: evaluateFindings(facts, projection, now),
+    findings: evaluateFindings(facts, projection, now, history),
   }
 }
