@@ -15,7 +15,8 @@
       "disk": "Festplatte",
       "enclosure": "Seriennummer des Shelfs",
       "serial": "Seriennummer der Festplatte"
-    }
+    },
+    "noCommon": "Kein gemeinsames Datum der dargestellten Festplatten, siehe Tabelle"
   },
   "enclosure": {
     "title": "Shelfs",
@@ -33,7 +34,7 @@
     "none": "Netzwerktopologie in diesem Export nicht enthalten",
     "lldpNone": "LLDP nicht enthalten",
     "failover": "Failover",
-    "countersNone": "Ethtool-Fehlerzähler nicht enthalten",
+    "countersNone": "Fehlerzähler der Ports nicht enthalten",
     "countersClean": "Kein Port meldet Fehler oder Verluste",
     "unit": "Fehler / Verluste",
     "col": {

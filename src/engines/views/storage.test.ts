@@ -4,11 +4,16 @@ import { createT } from '@/i18n'
 import type { SnapshotDigest } from '@/types/asup'
 import { LANGS, type SystemDeckData } from '@/types/deck'
 import type { Enclosure } from '@/types/facts'
+import storageDe from '../../i18n/de/storage.json'
+import storageEn from '../../i18n/en/storage.json'
+import storageFr from '../../i18n/fr/storage.json'
+import storageIt from '../../i18n/it/storage.json'
 import { minimalSystem, testCtx } from '../../test/deck'
 import { DETAIL_KEYS } from './keys'
 import { enclosureView, networkTopologyView, storageTrendView } from './storage'
 import type { Chart } from './types'
 
+const storageJson = { en: storageEn, fr: storageFr, de: storageDe, it: storageIt }
 const ctx = testCtx()
 const { t } = ctx
 const withFacts = (facts: object, digests?: SnapshotDigest[]): SystemDeckData => {
@@ -74,6 +79,36 @@ describe('storageTrendView', () => {
     expect(v.notes).toEqual([t('storage.trend.single', { disk: 'z', sectors: 50 })])
     expect(v.tables[0]?.rows[0]).toEqual(['z', '50', '1'])
   })
+  it('plots only dates where every drawn disk has a reading, never invents one', () => {
+    const v = storageTrendView(
+      withFacts({}, [
+        dg(1, [{ disk: 'a', sectors: 1 }]),
+        dg(2, [
+          { disk: 'a', sectors: 2 },
+          { disk: 'b', sectors: 7 },
+        ]),
+        dg(3, [
+          { disk: 'a', sectors: 3 },
+          { disk: 'b', sectors: 8 },
+        ]),
+      ]),
+      ctx,
+      0,
+    )
+    const c = line(v.charts[0])
+    expect(c.categories).toEqual(['2026-06-02', '2026-06-03'])
+    expect(c.series.map((x) => x.values)).toEqual([
+      [7, 8],
+      [2, 3],
+    ])
+  })
+  it('same date, later epoch wins', () => {
+    const d1 = { ...dg(1, [{ disk: 'a', sectors: 1 }]), date: '2026-06-01' }
+    const d2 = { ...dg(2, [{ disk: 'a', sectors: 5 }]), date: '2026-06-01' }
+    const d3 = dg(3, [{ disk: 'a', sectors: 6 }])
+    const v = storageTrendView(withFacts({}, [d1, d2, d3]), ctx, 0)
+    expect(line(v.charts[0]).series[0]?.values).toEqual([5, 6])
+  })
   it('without reliability data: a note and no chart', () => {
     const v = storageTrendView(withFacts({}, [dg(1, [])]), ctx, 0)
     expect(v.charts).toEqual([])
@@ -120,6 +155,15 @@ describe('enclosureView', () => {
         .rows[0]?.cells[2]?.tone
     expect(tone(THRESHOLDS.tempOrangeC - 1)).toBe('ok')
     expect(tone(THRESHOLDS.tempRedC)).toBe('red')
+  })
+  it('empty counts and unrecognised controller status stay unknown; a fault is orange', () => {
+    const tones = (e: Partial<Enclosure>) =>
+      lights(
+        enclosureView(withFacts({ enclosures: [enc(e)] }), ctx, 0).charts[0],
+      ).rows[0]?.cells.map((c) => c.tone)
+    expect(tones({ fans: { ok: 0, total: 0 } })?.[0]).toBe('unknown')
+    expect(tones({ controllers: [{ name: 'A', status: 'Maybe' }] })?.[3]).toBe('unknown')
+    expect(tones({ controllers: [{ name: 'A', status: 'Failed' }] })?.[3]).toBe('orange')
   })
   it('no enclosure: a note, no chart', () => {
     const v = enclosureView(withFacts({ enclosures: [] }), ctx, 0)
@@ -179,7 +223,12 @@ describe('networkTopologyView', () => {
       { name: 'eth1', rxErrors: 0 },
     ])
     expect(v.charts).toHaveLength(1)
-    expect((v.charts[0] as Extract<Chart, { kind: 'bar' }>).categories).toEqual(['eth0'])
+    const bar = v.charts[0] as Extract<Chart, { kind: 'bar' }>
+    expect(bar.categories).toEqual([`eth0 ${t('storage.network.rxErrors')}`])
+    expect(bar.series[0]?.values).toEqual([3])
+    const clean = withPorts([{ name: 'eth0', rxErrors: 0 }])
+    expect(clean.charts).toEqual([])
+    expect(clean.notes).toContain(t('storage.network.countersClean'))
     const none = withPorts([{ name: 'eth0' }])
     expect(none.charts).toEqual([])
     expect(none.notes).toContain(t('storage.network.countersNone'))
@@ -187,10 +236,19 @@ describe('networkTopologyView', () => {
 })
 
 describe('i18n', () => {
-  it('has no English leakage in other languages', () => {
-    const en = createT('en')
-    const keys = ['storage.trend.none', 'storage.enclosure.none', 'storage.network.none']
-    for (const lang of LANGS.filter((l) => l !== 'en'))
-      for (const k of keys) expect(createT(lang)(k)).not.toBe(en(k))
+  const flat = (o: unknown, p = ''): string[] =>
+    typeof o === 'string'
+      ? [p]
+      : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k))
+  const en = createT('en')
+  const keys = flat(storageEn)
+  it.each(LANGS.filter((l) => l !== 'en'))('%s has every key, translated', (lang) => {
+    const tr = createT(lang)
+    expect(flat(storageJson[lang])).toEqual(keys)
+    // loanwords that legitimately match English
+    const same = keys.filter((k) => tr(`storage.${k}`) === en(`storage.${k}`))
+    expect(
+      same.filter((k) => !/^(network\.col\.(switch|mode|port)|network\.failover)$/.test(k)),
+    ).toEqual([])
   })
 })

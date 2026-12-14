@@ -15,7 +15,8 @@
       "disk": "Disque",
       "enclosure": "N° de série de l'étagère",
       "serial": "N° de série du disque"
-    }
+    },
+    "noCommon": "Aucune date commune aux disques tracés, voir le tableau"
   },
   "enclosure": {
     "title": "Étagères",
@@ -33,7 +34,7 @@
     "none": "Topologie réseau non fournie dans cet export",
     "lldpNone": "LLDP non fourni",
     "failover": "bascule",
-    "countersNone": "Compteurs d'erreurs ethtool non fournis",
+    "countersNone": "Compteurs d'erreurs des ports non fournis",
     "countersClean": "Aucun port ne signale d'erreur ni de perte",
     "unit": "erreurs / pertes",
     "col": {

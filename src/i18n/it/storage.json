@@ -15,7 +15,8 @@
       "disk": "Disco",
       "enclosure": "Seriale dello shelf",
       "serial": "Seriale del disco"
-    }
+    },
+    "noCommon": "Nessuna data comune ai dischi tracciati, vedere la tabella"
   },
   "enclosure": {
     "title": "Shelf",
@@ -33,7 +34,7 @@
     "none": "Topologia di rete non fornita in questo export",
     "lldpNone": "LLDP non fornito",
     "failover": "failover",
-    "countersNone": "Contatori di errori ethtool non forniti",
+    "countersNone": "Contatori di errori delle porte non forniti",
     "countersClean": "Nessuna porta segnala errori o perdite",
     "unit": "errori / perdite",
     "col": {

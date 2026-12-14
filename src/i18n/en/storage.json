@@ -15,7 +15,8 @@
       "disk": "Disk",
       "enclosure": "Enclosure serial",
       "serial": "Disk serial"
-    }
+    },
+    "noCommon": "No common date across the plotted disks, see the table"
   },
   "enclosure": {
     "title": "Enclosures",
@@ -33,7 +34,7 @@
     "none": "Network topology not provided in this export",
     "lldpNone": "LLDP not provided",
     "failover": "failover",
-    "countersNone": "Ethtool error counters not provided",
+    "countersNone": "Port error counters not provided",
     "countersClean": "No port reports errors or drops",
     "unit": "errors / drops",
     "col": {

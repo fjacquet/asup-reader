@@ -19,7 +19,7 @@ describe('Dashboard', () => {
     useAsupStore.getState().reset()
   })
 
-  it('renders the summary and 16 detail sections, no fleet for one system', () => {
+  it('renders the summary and 19 detail sections, no fleet for one system', () => {
     const { container } = render(<Dashboard />)
     expect(container.querySelector('#s0-summary')).not.toBeNull()
     expect(

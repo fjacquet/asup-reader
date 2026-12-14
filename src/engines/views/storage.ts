@@ -12,11 +12,12 @@ const LINE_TONES: Tone[] = ['red', 'orange', 'accent', 'primary', 'muted']
 export const storageTrendView: ViewBuilder = (sys, { t }, i) => {
   const v = detailView(sys, i, 'storageTrend', undefined, t('storage.trend.title'))
   const digests = [...sys.history.digests].sort((a, b) => a.epoch - b.epoch)
-  const points = new Map<string, { date: string; sectors: number }[]>()
+  // disk -> date -> sectors; digests are in epoch order, so the latest of a day wins.
+  const points = new Map<string, Map<string, number>>()
   for (const d of digests)
     for (const r of d.reallocated)
-      points.set(r.disk, [...(points.get(r.disk) ?? []), { date: d.date, sectors: r.sectors }])
-  const last = (p: { sectors: number }[]) => p[p.length - 1]?.sectors ?? 0
+      points.set(r.disk, (points.get(r.disk) ?? new Map<string, number>()).set(d.date, r.sectors))
+  const last = (p: Map<string, number>) => [...p.values()].pop() ?? 0
   const worst = [...points].sort((a, b) => last(b[1]) - last(a[1])).slice(0, WORST_DISKS)
   const failures = [...(sys.analysis.facts.diskFailures ?? [])]
     .sort((a, b) => b.time.localeCompare(a.time))
@@ -33,45 +34,55 @@ export const storageTrendView: ViewBuilder = (sys, { t }, i) => {
       ]
     : []
   if (worst.length === 0) return { ...v, text: [t('storage.trend.none')], tables: failTable }
-  const drawn = worst.filter(([, p]) => p.length > 1)
-  const dates = [...new Set(drawn.flatMap(([, p]) => p.map((x) => x.date)))].sort()
-  const charts: Chart[] = drawn.length
-    ? [
-        {
-          kind: 'line',
-          categories: dates,
-          axis: t('storage.trend.unit'),
-          series: drawn.map(([disk, p], j) => {
-            let prev = p[0]?.sectors ?? 0 // shortcut: a missing date repeats the previous reading
-            return {
+  const drawn = worst.filter(([, p]) => p.size > 1)
+  // Only dates where every drawn disk has a reading: no value is invented.
+  const dates = [...(drawn[0]?.[1].keys() ?? [])]
+    .filter((d) => drawn.every(([, p]) => p.has(d)))
+    .sort()
+  const charts: Chart[] =
+    dates.length > 1
+      ? [
+          {
+            kind: 'line',
+            categories: dates,
+            axis: t('storage.trend.unit'),
+            series: drawn.map(([disk, p], j) => ({
               name: disk,
               tone: LINE_TONES[j] ?? 'muted',
-              values: dates.map((d) => (prev = p.find((x) => x.date === d)?.sectors ?? prev)),
-            }
-          }),
-        },
-      ]
-    : []
+              values: dates.map((d) => p.get(d) ?? 0),
+            })),
+          },
+        ]
+      : []
   return {
     ...v,
     charts,
     tables: [
       {
         headers: ['disk', 'latest', 'points'].map((k) => t(`storage.trend.col.${k}`)),
-        rows: worst.map(([disk, p]) => [disk, String(last(p)), String(p.length)]),
+        rows: worst.map(([disk, p]) => [disk, String(last(p)), String(p.size)]),
         sheet: 'Storage trend',
       },
       ...failTable,
     ],
-    notes: worst
-      .filter(([, p]) => p.length === 1)
-      .map(([disk, p]) => t('storage.trend.single', { disk, sectors: last(p) })),
+    notes: [
+      ...worst
+        .filter(([, p]) => p.size === 1)
+        .map(([disk, p]) => t('storage.trend.single', { disk, sectors: last(p) })),
+      ...(drawn.length && !charts.length ? [t('storage.trend.noCommon')] : []),
+    ],
   }
 }
 
 type Count = { ok: number; total: number } | undefined
 const countTone = (c: Count): Tone =>
-  c === undefined ? 'unknown' : c.ok >= c.total ? 'ok' : c.ok === 0 ? 'red' : 'orange'
+  c === undefined || c.total === 0
+    ? 'unknown'
+    : c.ok >= c.total
+      ? 'ok'
+      : c.ok === 0
+        ? 'red'
+        : 'orange'
 const countText = (c: Count) => (c ? `${c.ok}/${c.total}` : '')
 // Enclosure temperature reuses the disk thresholds: there is no separate enclosure limit.
 const tempTone = (c: number | undefined): Tone =>
@@ -82,8 +93,16 @@ const tempTone = (c: number | undefined): Tone =>
       : c >= THRESHOLDS.tempOrangeC
         ? 'orange'
         : 'ok'
+// Status is free text: only a clear fault is orange, an unrecognised word stays unknown.
+const FAULT = /degrad|fail|fault|error|offline|critical|down/i
 const ctrlTone = (c: Enclosure['controllers']): Tone =>
-  !c?.length ? 'unknown' : c.every((x) => /^ok$/i.test(x.status)) ? 'ok' : 'orange'
+  !c?.length
+    ? 'unknown'
+    : c.some((x) => FAULT.test(x.status))
+      ? 'orange'
+      : c.every((x) => /^ok$/i.test(x.status))
+        ? 'ok'
+        : 'unknown'
 const sasTone = (n: number | undefined): Tone =>
   n === undefined ? 'unknown' : n > 0 ? 'orange' : 'ok'
 
@@ -144,26 +163,30 @@ export const networkTopologyView: ViewBuilder = (sys, { t }, i) => {
     ['txDropped', 'txDropped'],
   ] as const
   const defined = ports.some((p) => counters.some(([, k]) => p[k] !== undefined))
-  const bad = ports.filter((p) => counters.some(([, k]) => (p[k] ?? 0) > 0))
+  // One bar per defined, non-zero counter: an undefined counter is never drawn as 0.
+  const bars = ports.flatMap((p) =>
+    counters.flatMap(([name, k]) => {
+      const n = p[k]
+      return n !== undefined && n > 0 ? [{ port: p.name, name, n }] : []
+    }),
+  )
   const noteCounters = !defined
     ? t('storage.network.countersNone')
-    : bad.length === 0
+    : bars.length === 0
       ? t('storage.network.countersClean')
       : undefined
   return {
     ...v,
-    charts: bad.length
+    charts: bars.length
       ? [
           {
             kind: 'bar',
             horizontal: false,
-            categories: bad.map((p) => p.name),
+            categories: bars.map((b) => `${b.port} ${t(`storage.network.${b.name}`)}`),
             axis: t('storage.network.unit'),
-            series: counters.map(([name, k], j) => ({
-              name: t(`storage.network.${name}`),
-              values: bad.map((p) => p[k] ?? 0),
-              tone: LINE_TONES[j] ?? 'muted',
-            })),
+            series: [
+              { name: t('storage.network.unit'), values: bars.map((b) => b.n), tone: 'orange' },
+            ],
           },
         ]
       : [],

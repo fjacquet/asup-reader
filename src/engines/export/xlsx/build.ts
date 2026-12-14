@@ -261,11 +261,12 @@ function tabRows(
           ],
         ]
       : [],
-    'Network topology': (f.network?.aggregates ?? []).flatMap((a) =>
-      a.members.map((m) => {
-        const n = f.network?.neighbors.find((x) => x.port === m)
-        return [a.name, m, n?.sysName, n?.remotePort]
-      }),
+    'Network topology': [...(f.network?.aggregates ?? []), ...(f.network?.failovers ?? [])].flatMap(
+      (a) =>
+        a.members.map((m) => {
+          const n = f.network?.neighbors.find((x) => x.port === m)
+          return [a.name, m, n?.sysName, n?.remotePort]
+        }),
     ),
     Certificates: f.certificates.map((c) => [c.kind, c.subject, c.validUntil]),
     Attention: findings.map((x) => [
