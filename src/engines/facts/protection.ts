@@ -42,6 +42,11 @@ export function extractImmutability(snap: AsupSnapshot): Immutability | undefine
     if (m?.[1]) out.complianceState = m[1]
   }
   const cloud = findSubsection(snap, 'Cloud Status')
-  if (cloud) out.cloudTier = !cloud.lines.some((l) => /feature is disabled/i.test(l))
+  if (cloud) {
+    const text = cloud.lines.join('\n')
+    // Only an explicit statement counts; any other wording stays unknown.
+    if (/feature is disabled/i.test(text)) out.cloudTier = false
+    else if (/feature is enabled/i.test(text)) out.cloudTier = true
+  }
   return Object.keys(out).length ? out : undefined
 }

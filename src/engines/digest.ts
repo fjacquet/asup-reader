@@ -1,6 +1,7 @@
 import type { AsupSnapshot, SnapshotDigest } from '@/types/asup'
 import { extractFacts } from './facts'
 import { findSubsection } from './facts/lookup'
+import { latestRow } from './facts/replication'
 import { localDay } from './localDay'
 
 // `up 151 days` -> 151; `up 12:03` (under a day) -> 0; anything else is unknown.
@@ -13,11 +14,10 @@ function uptimeDays(text: string | undefined): number | undefined {
 // Small, JSON-friendly summary of one snapshot: lets the raw text be dropped.
 export function digestSnapshot(snap: AsupSnapshot): SnapshotDigest {
   const f = extractFacts(snap)
-  const latestByCtx = new Map<number, { date: string; lagHours?: number }>()
-  for (const r of f.replicationDetail?.rows ?? []) {
-    const prev = latestByCtx.get(r.ctx)
-    if (!prev || r.date >= prev.date) latestByCtx.set(r.ctx, r)
-  }
+  const rows = f.replicationDetail?.rows ?? []
+  const latestByCtx = new Map<number, { lagHours?: number }>()
+  for (const c of new Set(rows.map((r) => r.ctx)))
+    latestByCtx.set(c, latestRow(rows.filter((r) => r.ctx === c)) ?? {})
   const slim = (pts: { date: string; availableGiB: number }[]) =>
     pts.map(({ date, availableGiB }) => ({ date, availableGiB }))
   return {

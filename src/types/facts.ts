@@ -158,10 +158,12 @@ export interface ReplicationContext {
   connection?: string
 }
 export interface ReplicationDetail {
-  throttle?: { scheduled: boolean; limit: string }
+  throttle?: { scheduled?: boolean; limit: string }
   rows: {
     ctx: number
     date: string
+    /** Row time HH:MM, to tell several rows of one day apart. */
+    time?: string
     preCompKB?: number
     networkKB?: number
     syncAsOf?: string

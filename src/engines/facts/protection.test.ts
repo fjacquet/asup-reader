@@ -60,6 +60,20 @@ describe('extractProtection', () => {
   })
 })
 
+describe('cloud tier wording', () => {
+  const cloud = (line: string) => {
+    const snap = load('asup-resilience.txt')
+    const sub = snap.sections.flatMap((x) => x.subsections).find((x) => x.title === 'Cloud Status')
+    if (sub) sub.lines = [line]
+    return extractImmutability(snap)?.cloudTier
+  }
+  it('is true only on an explicit enabled line, false on disabled, else unknown', () => {
+    expect(cloud('Cloud feature is enabled.')).toBe(true)
+    expect(cloud('Cloud feature is disabled.')).toBe(false)
+    expect(cloud('Cloud unit list is empty')).toBeUndefined()
+  })
+})
+
 describe('extractImmutability', () => {
   it('reads lock usage, compliance state and cloud tier', () => {
     expect(extractImmutability(load('asup-resilience.txt'))).toEqual({

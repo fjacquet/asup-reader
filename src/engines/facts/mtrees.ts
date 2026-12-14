@@ -49,7 +49,13 @@ export function extractMtrees(snap: AsupSnapshot): Mtree[] {
       cur.retentionLockEnabled = v[1].startsWith('enabled')
     }
     const mode = /^Retention-lock mode\s{2,}(\S+)/.exec(line)?.[1]?.toLowerCase()
-    if (cur && mode) cur.lockMode = mode === 'governance' || mode === 'compliance' ? mode : 'none'
+    if (cur && mode)
+      cur.lockMode =
+        mode === 'governance' || mode === 'compliance'
+          ? mode
+          : /^(n\/a|none|disabled)$/.test(mode)
+            ? 'none'
+            : undefined
   }
   for (const c of rows('Snapshot List Summary', 'Snapshots Summary:')) {
     const [total, notExpired, expired] = [num(c[1]), num(c[2]), num(c[3])]

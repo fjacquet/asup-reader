@@ -7,6 +7,7 @@ import type {
   Projection,
   ReplicationContext,
 } from '@/types/facts'
+import { latestRow } from '../facts/replication'
 import { RULES, THRESHOLDS as T } from './rules'
 
 const DAY_MS = 86_400_000
@@ -133,10 +134,7 @@ export function evaluateFindings(
 
   for (const c of facts.replication.filter((x) => !isDisabled(x))) {
     const rows = (facts.replicationDetail?.rows ?? []).filter((x) => x.ctx === c.ctx)
-    const latest = rows.reduce<(typeof rows)[number] | undefined>(
-      (best, x) => (best === undefined || x.date >= best.date ? x : best),
-      undefined,
-    )
+    const latest = latestRow(rows)
     const lag = latest?.lagHours
     if (lag !== undefined && lag > T.replLagOrangeH)
       add(
