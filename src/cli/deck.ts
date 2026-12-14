@@ -1,12 +1,13 @@
 import { realpathSync } from 'node:fs'
-import { readFile, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { assembleDeckInput } from '@engines/assemble'
 import { buildDeck } from '@engines/export/pptx/build'
 import { buildWorkbook } from '@engines/export/xlsx/build'
-import { countSystems, ingestAsups } from '@engines/ingest'
+import { countSystems } from '@engines/ingest'
 import { createT } from '@/i18n'
 import { LANGS, type Lang, UNITS, type Units } from '@/types/deck'
+import { ingestPaths } from './ingestPaths'
 
 const USAGE = `usage: asup-deck <file...> [--out deck.pptx] [--xlsx out.xlsx] [--lang ${LANGS.join('|')}] [--units ${UNITS.join('|')}] [--customer "X"] [--no-annex] [--quiet]\n`
 
@@ -67,20 +68,7 @@ export async function runCli(argv: string[]): Promise<number> {
     }
   }
   try {
-    const unreadable: string[] = []
-    const inputs = (
-      await Promise.all(
-        files.map(async (f) => {
-          try {
-            return { name: basename(f), bytes: new Uint8Array(await readFile(f)) }
-          } catch {
-            unreadable.push(f)
-            return undefined
-          }
-        }),
-      )
-    ).filter((i) => i !== undefined)
-    const result = ingestAsups(inputs)
+    const { result, unreadable } = await ingestPaths(files)
     if (!quiet) {
       for (const f of unreadable) process.stderr.write(`skipped ${f}: unreadable\n`)
       for (const f of result.failedFiles) process.stderr.write(`skipped ${f.file}: ${f.reason}\n`)

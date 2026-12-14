@@ -57,6 +57,10 @@ export interface Mtree {
   snapshots?: { total: number; notExpired: number; expired: number }
   comp24h?: CompWindow
   comp7d?: CompWindow
+  quotaSet?: boolean
+  /** true/false when the join is decisive, 'unknown' when it cannot be told, undefined without replication data. */
+  replicated?: boolean | 'unknown'
+  lockMode?: 'governance' | 'compliance' | 'none'
 }
 export interface Alert {
   id: string
@@ -85,6 +89,7 @@ export interface Disk {
   temperatureC?: number
   latencyMs?: number
   busyPct?: number
+  failureCount?: number
 }
 export interface Enclosure {
   id: string
@@ -92,6 +97,34 @@ export interface Enclosure {
   serial: string
   state: string
   capacity: string
+  fans?: { ok: number; total: number }
+  psus?: { ok: number; total: number }
+  maxTempC?: number
+  controllers?: { name: string; status: string }[]
+  sasErrors?: number
+}
+export interface DiskFailure {
+  time: string
+  disk: string
+  encSerial: string
+  diskSerial: string
+}
+export interface NetworkTopology {
+  aggregates: { name: string; members: string[]; mode?: string }[]
+  failovers?: { name: string; members: string[] }[]
+  neighbors: { port: string; sysName?: string; remotePort?: string }[]
+}
+export interface FileAge {
+  totalFiles?: number
+  buckets: { age: string; files: number; spaceGiB: number }[]
+}
+export interface Cleaning {
+  schedule?: string
+  throttlePct?: number
+}
+export interface MemorySummary {
+  totalMiB?: number
+  availableMiB?: number
 }
 export interface Port {
   name: string
@@ -123,6 +156,25 @@ export interface ReplicationContext {
   state?: string
   error?: string
   connection?: string
+}
+export interface ReplicationDetail {
+  throttle?: { scheduled?: boolean; limit: string }
+  rows: {
+    ctx: number
+    date: string
+    /** Row time HH:MM, to tell several rows of one day apart. */
+    time?: string
+    preCompKB?: number
+    networkKB?: number
+    syncAsOf?: string
+    lagHours?: number
+  }[]
+}
+export interface Immutability {
+  governanceMtrees?: number
+  complianceMtrees?: number
+  complianceState?: string
+  cloudTier?: boolean
 }
 export interface PerfSample {
   time: string
@@ -176,10 +228,17 @@ export interface Facts {
   diskStates?: DiskStates
   disks: Disk[]
   enclosures: Enclosure[]
+  diskFailures?: DiskFailure[]
+  network?: NetworkTopology
+  fileAge?: FileAge
+  cleaning?: Cleaning
+  memory?: MemorySummary
   nvram?: Nvram
   ports: Port[]
   routes: Route[]
   replication: ReplicationContext[]
+  replicationDetail?: ReplicationDetail
+  immutability?: Immutability
   perf: PerfSample[]
   certificates: Certificate[]
   security: Security
@@ -188,7 +247,10 @@ export interface Facts {
 }
 export interface CapacityPoint {
   date: string
-  availableGiB: number
+  usedGiB: number
+  sizeGiB: number
+  /** Size read from a real SERVER USAGE snapshot; backfilled rows use the first snapshot's size. */
+  exact: boolean
 }
 export interface Projection {
   sizeGiB: number
@@ -199,6 +261,8 @@ export interface Projection {
   date80?: string
   date90?: string
   dateFull?: string
+  expansions: { date: string; fromGiB: number; toGiB: number }[]
+  windowDays: number
 }
 export type FindingLevel = 'orange' | 'red'
 export type FindingCategory = 'security' | 'configuration' | 'operations'

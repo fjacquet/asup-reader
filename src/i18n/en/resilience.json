@@ -1,0 +1,67 @@
+{
+  "unprotected": "{{n}} of {{m}} MTrees unprotected",
+  "protection": {
+    "title": "Protection",
+    "none": "Protection data not provided in this export",
+    "tile": "Unprotected MTrees",
+    "col": {
+      "lock": "Lock",
+      "replica": "Replica",
+      "snapshot": "Snapshot",
+      "quota": "Quota",
+      "dedup": "Dedup 7d",
+      "path": "MTree"
+    },
+    "empty": "No MTree in this export"
+  },
+  "replication": {
+    "title": "Replication detail",
+    "none": "Replication detail not provided in this export",
+    "lagNone": "No replication lag history in the digests",
+    "network": "Network",
+    "preComp": "Pre-comp",
+    "unit": "GiB",
+    "noReduction": "Context {{ctx}}: network volume equals pre-comp volume, no reduction",
+    "throttle": "Throttle",
+    "throttleValue": "{{limit}} (scheduled: {{scheduled}})",
+    "col": {
+      "ctx": "Context",
+      "date": "Date",
+      "preComp": "Pre-comp (KB)",
+      "network": "Network (KB)",
+      "syncAsOf": "Sync as of",
+      "lag": "Lag (h)"
+    },
+    "unlimited": "unlimited"
+  },
+  "immutability": {
+    "title": "Immutability",
+    "none": "Immutability not provided in this export",
+    "governance": "Governance MTrees",
+    "compliance": "Compliance MTrees",
+    "state": "Compliance state",
+    "cloud": "Cloud tier",
+    "modeGovernance": "Governance",
+    "modeCompliance": "Compliance",
+    "modeNone": "No lock",
+    "modeUnknown": "Unknown",
+    "field": "Field",
+    "value": "Value"
+  },
+  "unprotectedSome": "{{n}} of {{m}} MTrees unprotected, {{u}} unknown",
+  "unprotectedUnknown": "Protection unknown for {{u}} of {{m}} MTrees, none confirmed unprotected",
+  "legend": {
+    "prot": {
+      "ok": "{{lock}}: set, {{replica}}: yes, {{snapshot}}: present, {{quota}}: set, {{dedup}}: above {{cut}}",
+      "orange": "{{lock}}: none, {{replica}}: no, {{snapshot}}: none, {{quota}}: none, {{dedup}}: {{cut}} or below",
+      "red": "Unprotected: no lock, no replica and no snapshot"
+    },
+    "lagUnit": "Cell value: replication lag in hours",
+    "lag": {
+      "ok": "up to {{o}} h",
+      "orange": "above {{o}} h, up to {{r}} h",
+      "red": "above {{r}} h"
+    },
+    "lagUnknown": "no reading (unknown)"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "trend": {
+    "title": "Tendenza di affidabilità dei dischi",
+    "none": "Nessun dato di affidabilità nei digest",
+    "unit": "settori",
+    "single": "{{disk}}: una sola misura ({{sectors}} settori), nessuna tendenza",
+    "col": {
+      "disk": "Disco",
+      "latest": "Settori riallocati",
+      "points": "Misure"
+    },
+    "failures": "Storico dei guasti dei dischi",
+    "failCol": {
+      "time": "Data",
+      "disk": "Disco",
+      "enclosure": "Seriale dello shelf",
+      "serial": "Seriale del disco"
+    },
+    "noCommon": "Nessuna data comune ai dischi tracciati, vedere la tabella"
+  },
+  "enclosure": {
+    "title": "Shelf",
+    "none": "Nessuno shelf in questo export",
+    "col": {
+      "fans": "Ventole",
+      "psu": "Alimentatori",
+      "temp": "Temperatura",
+      "controller": "Controller",
+      "sas": "Errori SAS"
+    }
+  },
+  "network": {
+    "title": "Topologia di rete",
+    "none": "Topologia di rete non fornita in questo export",
+    "lldpNone": "LLDP non fornito",
+    "failover": "failover",
+    "countersNone": "Contatori di errori delle porte non forniti",
+    "countersClean": "Nessuna porta segnala errori o perdite",
+    "unit": "errori / perdite",
+    "col": {
+      "aggregate": "Aggregato",
+      "mode": "Modalità",
+      "port": "Porta",
+      "switch": "Switch",
+      "remote": "Porta dello switch"
+    },
+    "rxErrors": "Errori RX",
+    "txErrors": "Errori TX",
+    "rxDropped": "RX scartati",
+    "txDropped": "TX scartati"
+  }
+}

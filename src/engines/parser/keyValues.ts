@@ -14,8 +14,8 @@ export function splitKeyValues(lines: string[]): { pairs: [string, string][]; re
   let run: [string, string][] = []
   let runLines: string[] = []
   const flush = () => {
-    if (run.length >= 2) pairs.push(...run)
-    else rest.push(...runLines)
+    if (run.length >= 2) for (const p of run) pairs.push(p)
+    else for (const l of runLines) rest.push(l)
     run = []
     runLines = []
   }

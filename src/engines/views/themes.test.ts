@@ -33,8 +33,8 @@ describe('themeTiles', () => {
         "ok",
         "orange",
         "unknown",
-        "ok",
         "unknown",
+        "orange",
       ]
     `)
     expect(tiles.map((x) => x.link)).toEqual(
@@ -42,6 +42,38 @@ describe('themeTiles', () => {
         (k) => `s1-${k}`,
       ),
     )
+  })
+  describe('resilience findings reach their themes', () => {
+    const withFinding = (ruleId: string, extra: object = {}) => {
+      const sys = richSystem()
+      const proto = sys.analysis.findings[0] as (typeof sys.analysis.findings)[number]
+      return {
+        ...sys,
+        analysis: {
+          ...sys.analysis,
+          findings: [{ ...proto, ruleId, level: 'orange' as const }],
+          facts: { ...sys.analysis.facts, ...extra },
+        },
+      }
+    }
+    it.each([
+      ['capacity.cleaningBehind', 0],
+      ['protection.unprotectedMtree', 5],
+      ['immutability.none', 5],
+    ])('%s colours tile %i', (rule, idx) => {
+      expect(themeTiles(withFinding(rule), ctx, 0)[idx]?.tone).toBe('orange')
+    })
+    it('replication is not green when no lag is known', () => {
+      const sys = withFinding('x.other')
+      expect(sys.analysis.facts.replication.length).toBeGreaterThan(0)
+      expect(themeTiles(sys, ctx, 0)[4]?.tone).toBe('unknown')
+    })
+    it('replication is green with a known low lag', () => {
+      const sys = withFinding('x.other', {
+        replicationDetail: { rows: [{ ctx: 1, date: '2026-12-10', lagHours: 1 }] },
+      })
+      expect(themeTiles(sys, ctx, 0)[4]?.tone).toBe('ok')
+    })
   })
   it('fifer: alerts light unknown', () => {
     const alerts = themeTiles(fiferSystem(), ctx, 0)[2]

@@ -167,44 +167,62 @@ const link = (href: string | undefined, child: ReactNode) =>
 
 function Lights({ chart }: { chart: Extract<ChartModel, { kind: 'lights' }> }) {
   return (
-    <div
-      className="grid items-center gap-x-3 gap-y-2 rounded-lg border border-track bg-card p-3 text-sm"
-      style={{ gridTemplateColumns: `max-content repeat(${chart.cols.length}, 1fr)` }}
-    >
-      <span />
-      {chart.cols.map((c, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: columns may repeat
-        <span key={i} className="text-center text-xs text-sub">
-          {c}
-        </span>
-      ))}
-      {chart.rows.map((r, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: rows may repeat
-        <div key={i} className="contents">
-          <span className="font-medium">{link(r.link, r.label)}</span>
-          {r.cells.map((cell, j) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: cells have no identity
-            <span key={j} className="flex justify-center">
-              {link(
-                cell.link ?? r.link,
-                <span className="flex flex-col items-center gap-0.5">
-                  <span
-                    data-disc
-                    role="img"
-                    aria-label={`${chart.cols[j] ?? ''}: ${cell.value}`}
-                    className="inline-block size-4 rounded-full"
-                    style={{ backgroundColor: TONE_VAR[cell.tone] }}
-                  />
-                  <span data-value className="text-xs" style={{ color: 'var(--color-text)' }}>
-                    {cell.value}
-                  </span>
-                </span>,
+    <figure>
+      <div
+        className="grid items-center gap-x-3 gap-y-2 rounded-lg border border-track bg-card p-3 text-sm"
+        style={{ gridTemplateColumns: `max-content repeat(${chart.cols.length}, 1fr)` }}
+      >
+        <span />
+        {chart.cols.map((c, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: columns may repeat
+          <span key={i} className="text-center text-xs text-sub">
+            {c}
+          </span>
+        ))}
+        {chart.rows.map((r, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: rows may repeat
+          <div key={i} className="contents">
+            <span className="font-medium">{link(r.link, r.label)}</span>
+            {r.cells.map((cell, j) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: cells have no identity
+              <span key={j} className="flex justify-center">
+                {link(
+                  cell.link ?? r.link,
+                  <span className="flex flex-col items-center gap-0.5">
+                    <span
+                      data-disc
+                      role="img"
+                      aria-label={`${chart.cols[j] ?? ''}: ${cell.value}`}
+                      className="inline-block size-4 rounded-full"
+                      style={{ backgroundColor: TONE_VAR[cell.tone] }}
+                    />
+                    <span data-value className="text-xs" style={{ color: 'var(--color-text)' }}>
+                      {cell.value}
+                    </span>
+                  </span>,
+                )}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      {chart.legend && chart.legend.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {chart.legend.map((l, k) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: labels may repeat
+            <li key={k} className="flex items-center gap-1.5">
+              {l.tone && (
+                <span
+                  className="inline-block size-3 rounded-sm"
+                  style={{ backgroundColor: TONE_VAR[l.tone] }}
+                />
               )}
-            </span>
+              {l.label}
+            </li>
           ))}
-        </div>
-      ))}
-    </div>
+        </ul>
+      )}
+    </figure>
   )
 }
 
@@ -212,6 +230,13 @@ export function Chart({ chart }: { chart: ChartModel }) {
   if (chart.kind === 'lights') return <Lights chart={chart} />
   const name = label(chart)
   const total = chart.kind === 'doughnut' ? chart.slices.reduce((a, s) => a + s.value, 0) : 0
+  // Colours that vary per point are explained by a key of the categories.
+  const perPoint =
+    chart.kind === 'bar' && chart.series.length === 1 && chart.series[0]?.tones?.length
+      ? new Set(chart.series[0].tones).size > 1
+        ? chart.series[0].tones
+        : undefined
+      : undefined
   const legend =
     chart.kind === 'doughnut'
       ? chart.slices.map((s) => ({
@@ -220,7 +245,14 @@ export function Chart({ chart }: { chart: ChartModel }) {
           note: chart.percent ? '%' : '',
           v: chart.percent ? scale(s.value, total, 100) : s.value,
         }))
-      : chart.series.map((s) => ({ name: s.name, tone: s.tone, note: '', v: undefined }))
+      : perPoint
+        ? chart.categories.map((name, k) => ({
+            name,
+            tone: perPoint[k] ?? 'muted',
+            note: '',
+            v: undefined,
+          }))
+        : chart.series.map((s) => ({ name: s.name, tone: s.tone, note: '', v: undefined }))
   return (
     <figure className="rounded-lg border border-track bg-card p-3">
       {chart.kind !== 'doughnut' && chart.axis && (
@@ -232,7 +264,10 @@ export function Chart({ chart }: { chart: ChartModel }) {
         {chart.kind === 'bar' && <Bars chart={chart} />}
         {chart.kind === 'line' && <Lines chart={chart} />}
       </svg>
-      {(chart.kind === 'doughnut' || chart.kind === 'line' || chart.series.length > 1) && (
+      {(chart.kind === 'doughnut' ||
+        chart.kind === 'line' ||
+        chart.series.length > 1 ||
+        perPoint) && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {legend.map((l, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: names may repeat

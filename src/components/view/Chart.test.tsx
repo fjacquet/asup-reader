@@ -137,6 +137,36 @@ it('lights render a disc per cell with an accessible name, linked ones are ancho
   expect(container.innerHTML).not.toContain('text-white')
 })
 
+it('lights show their colour key under the grid', () => {
+  const chart: ChartModel = {
+    kind: 'lights',
+    cols: ['a'],
+    rows: [{ label: 'R', cells: [{ label: 'a', value: '1', tone: 'ok' }] }],
+    legend: [{ tone: 'ok', label: 'KEY-OK' }, { label: 'KEY-NOTE' }],
+  }
+  const { container } = render(<Chart chart={chart} />)
+  expect([...container.querySelectorAll('li')].map((l) => l.textContent)).toEqual([
+    'KEY-OK',
+    'KEY-NOTE',
+  ])
+})
+
+it('a single-series bar with per-point tones lists its categories in a legend', () => {
+  const coloured: ChartModel = {
+    kind: 'bar',
+    horizontal: false,
+    categories: ['Alpha', 'Beta'],
+    series: [{ name: 's', values: [1, 2], tone: 'accent', tones: ['ok', 'orange'] }],
+  }
+  const { container } = render(<Chart chart={coloured} />)
+  expect([...container.querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Alpha', 'Beta'])
+  cleanup()
+  const plain = render(
+    <Chart chart={{ ...coloured, series: [{ name: 's', values: [1, 2], tone: 'accent' }] }} />,
+  )
+  expect(plain.container.querySelectorAll('li')).toHaveLength(0)
+})
+
 it('a cell link wins over the row link; the label keeps the row link', () => {
   const chart: ChartModel = {
     kind: 'lights',

@@ -1,0 +1,230 @@
+Telemetry-Type: autosupport
+Telemetry-Platform: dd
+Telemetry-Serial: TST00000000003
+Telemetry-Truncated: false
+
+
+==========  GENERAL INFO  ==========
+GENERATED_ON=Mon Dec 14 07:00:00 CET 2026
+GENERATED_EPOCH_TIME=1797228000
+TIME_ZONE=Europe/Zurich
+VERSION=DD OS 8.3.1.20-1208918
+SYSTEM_SERIALNO=TST00000000003
+CHASSIS_SERIALNO=CHS00000000003
+DELL_SERVICETAG=SVC0003
+MODEL_NO=DD9900
+HOSTNAME=host-a
+HA_ENABLED=false
+UPTIME= 07:00:00 up 10 days, 1:00,  0 users,  load average: 1.00, 1.00, 1.00
+
+==========  GENERAL STATUS  ==========
+
+Mtree List
+----------
+Name                    Pre-Comp (GiB)   Status
+---------------------   --------------   ------
+/data/col1/mtree-a              1000.0   RW    
+/data/col1/mtree-b                10.0   RW    
+
+Mtree Retention-lock Status
+---------------------------
+
+Mtree: /data/col1/mtree-a 
+
+Option                                      Value                            
+-----------------------------------------   ---------------------------------
+Retention-lock                              enabled                          
+Retention-lock mode                         governance                       
+
+Mtree: /data/col1/mtree-b 
+
+Option                                      Value                            
+-----------------------------------------   ---------------------------------
+Retention-lock                              disabled (never enabled)         
+Retention-lock mode                         N/A                              
+
+Snapshots Summary: 
+-------------------
+                                                Mtree Name   Total       Not   Expired    Min Expire    Max Expire
+                                                                     Expired             (day:hh:mm)   (day:hh:mm)
+----------------------------------------------------------   -----   -------   -------   -----------   -----------
+                                         /data/col1/mtree-a       3         2         1             -             -
+                                         /data/col1/mtree-b       0         0         0             -             -
+
+Replication Status
+------------------
+CTX:                                        1                                                              
+Mode:                                       source                                                         
+Destination:                                mtree://host-b/data/col1/mtree-a                               
+Enabled:                                    yes                                                            
+Sync'ed-as-of time:                         Sun Dec 13 06:56                                               
+
+Replication Detailed History
+----------------------------
+Date         Time       CTX   Pre-Comp (KB)   Pre-Comp (KB)   Replicated (KB)   Post-synth (KB)   Post-filter (KB)   Post-lowbw (KB)   Post-local (KB)   Network (KB)   Sync-as-of Time
+                              Written         Remaining       Pre-Comp          Optim             Filtering          Optim             Comp              Sent
+----------   --------   ---   -------------   -------------   ---------------   ---------------   ----------------   ---------------   ---------------   ------------   ----------------
+2026-12-13   07:00:00     1       1,200,000          11,111         1,100,000           900,000            800,000           700,000           600,000        400,000   Sun Dec 13 06:56
+                          2         300,000          22,222           290,000           280,000            270,000           260,000           250,000         55,000   Sun Dec 13 05:00
+2026-12-13   08:00:00     1       1,000,000          33,333           990,000           980,000            970,000           960,000           950,000        350,000   Sun Dec 13 07:30
+                          2         200,000          44,444           190,000           180,000            170,000           160,000           150,000         66,000   -
+
+Replication Throttle
+--------------------
+Throttle: Default
+No scheduled throttle times.
+Actual throttle value: unlimited bps
+
+Quota Show All
+--------------
+Mtree                       Pre-Comp (MiB)   Soft-Limit (MiB)   Hard-Limit (MiB)
+-------------------------   --------------   ----------------   ----------------
+/data/col1/mtree-a                 1024000            1000000            2000000
+/data/col1/mtree-b                   10240               none               none
+
+RETENTION LOCK COMPLIANCE USAGE
+-------------------------------
+ Governance:        3
+ Compliance:        0
+
+System Compliance Status
+------------------------
+System configuration state               : not-configured
+
+Cloud Status
+------------
+Cloud feature is disabled.
+
+==========  HARDWARE CONFIGURATION  ==========
+Enclosure Show Summary
+----------------------
+Enclosure   Model No.   Serial No.   State    OEM Name   OEM Value   Capacity
+---------   ---------   ----------   ------   --------   ---------   --------
+1           DD9900      TSTENC0      Online                          4 Slots 
+2           DS60        TSTENC1      Online                          60 Slots
+
+Enclosure Show All
+------------------
+Enclosure 2
+
+        Fans
+                Description          Level    Status
+------------------   ------   ------
+                System Board Fan1    medium   OK
+                System Board Fan2    medium   OK
+                System Board Fan3    medium   Failed
+
+        Temperature
+                Description   C/F      Status
+                -----------   ------   ------
+                CPU1 Temp     40/104   OK
+                CPU2 Temp     47/116   OK
+
+        Power Supply
+                Description      Status
+                --------------   ------
+                Power Supply 1   OK
+                Power Supply 2   Absent
+
+Enclosure Show Stats 2
+----------------------
+Encl 2
+         Controller A
+                        Status                OK
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    0               0                         0                    0
+                        EXP'N port   0               0                         0                    0
+         Controller B
+                        Status                Degraded
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    3               0                         1                    0
+                        EXP'N port   0               2                         0                    0
+
+Enclosure Show Controllers 2
+----------------------------
+Encl 2
+         Controller A
+                        Status                OK
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    0               0                         0                    0
+                        EXP'N port   0               0                         0                    0
+         Controller B
+                        Status                Degraded
+                        HOST port             48.0 Gbps
+                        Device       Invalid DWORD   Running Disparity Error   Loss of DWORD sync   Phy reset problem
+                        ----------   -------------   -----------------------   ------------------   -----------------
+                        HOST port    3               0                         1                    0
+                        EXP'N port   0               2                         0                    0
+
+Enclosure Show Controllers 1
+----------------------------
+Encl 1
+         Controller A
+                        Status                OK
+
+Disk Show Hardware
+------------------
+Disk         Slot   Manufacturer/Model         Firmware   Serial No.   Capacity   Type      Part Number             
+(enc/disk)                                                                                                            
+----------   ----   ------------------------   --------   ----------   --------   -------   ------------------------
+2.1          0      KIOXIA  KPM7XRUG1T92       C10C       TSTDISK1     1.7 TiB    SAS-SSD   PN000000000000000000000 
+2.2          1      KIOXIA  KPM7XRUG1T92       C10C       TSTDISK2     1.7 TiB    SAS-SSD   PN000000000000000000000 
+
+Disk Show Failure History
+-------------------------
+Time (enc/disk)               Enclosure Serial No.   Disk Serial No.
+---------------------------   --------------------   ---------------
+09/29/26 10:17:29   3.3       TSTENC9                TSTDISKX
+10/02/26 08:00:00   2.1       TSTENC1                TSTDISK1
+
+Net Aggregate Show
+------------------
+Ifname   Hardware Address    Aggregation Mode      Configured Interfaces     Up Delay (ms)   Down Delay (ms)
+------   -----------------   -------------------   -----------------------   -------------   ---------------
+veth1    aa:bb:cc:00:00:01   lacp hash xor-L3L4    ethMa, ethMb              29700           29700
+veth2    aa:bb:cc:00:00:02   lacp hash xor-L3L4    eth3a, eth3b, eth3c       29700           29700
+
+Net Failover Show
+-----------------
+No interfaces in failover mode.
+
+LLDP Information
+----------------
+Overview:
+LLDP is enabled.
+
+Local port   Remote system name   Remote port
+----------   ------------------   -----------
+eth3a        switch-a             Ethernet1/48
+eth3b        switch-a             Ethernet1/49
+ethMa        switch-b             Ethernet1/1
+
+File Distribution
+-----------------
+5,000 files in 600 directories
+
+Age         Files   %      cumul%   GiB       %      cumul%
+---------   -----   ----   ------   -------   ----   ------
+1 day       1,000   20.0   20.0     100.5     10.0   10.0
+1 week      1,000   20.0   40.0     100.5     10.0   20.0
+2 weeks     1,000   20.0   60.0     200.0     20.0   40.0
+1 month     1,000   20.0   80.0     300.0     30.0   70.0
+> 1 year    1,000   20.0   100.0    300.0     30.0   100.0
+
+Filesystem Cleaning Configuration
+---------------------------------
+	50 Percent Throttle
+Filesystem cleaning is scheduled to run "Tue" at "0600".
+
+System Memory Summary
+---------------------
+Total memory:       1159566 MiB
+Available memory:   503786 MiB
+
+[EOF]

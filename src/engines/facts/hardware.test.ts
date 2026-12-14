@@ -1,11 +1,19 @@
 import { readFileSync } from 'node:fs'
 import { parseAsup } from '@engines/parser/parseAsup'
 import { describe, expect, it } from 'vitest'
-import { extractDisks, extractEnclosures, extractPorts, extractRoutes } from './hardware'
+import {
+  extractDiskFailures,
+  extractDisks,
+  extractEnclosures,
+  extractPorts,
+  extractRoutes,
+} from './hardware'
 
 const load = (f: string) =>
   parseAsup(f, readFileSync(new URL(`../../test/fixtures/${f}`, import.meta.url), 'utf8'))
 const rich = load('asup-rich.txt')
+const res = load('asup-resilience.txt')
+const old = load('asup-resilience-7x.txt')
 
 describe('hardware facts', () => {
   it('enclosures', () => {
@@ -64,5 +72,38 @@ describe('hardware facts', () => {
     expect(extractDisks(m)).toEqual([])
     expect(extractPorts(m)).toEqual([])
     expect(extractRoutes(m)).toEqual([])
+  })
+  it('enriches enclosures with fans, psus, temperature and shelf controllers', () => {
+    const e = extractEnclosures(res)
+    expect(e[0]?.fans).toBeUndefined()
+    expect(e[0]?.controllers).toEqual([{ name: 'Controller A', status: 'OK' }])
+    // status without an error table: counters unknown, never 0
+    expect(e[0]?.sasErrors).toBeUndefined()
+    expect(e[1]).toMatchObject({
+      id: '2',
+      fans: { ok: 2, total: 3 },
+      psus: { ok: 1, total: 2 },
+      maxTempC: 47,
+      controllers: [
+        { name: 'Controller A', status: 'OK' },
+        { name: 'Controller B', status: 'Degraded' },
+      ],
+      sasErrors: 6, // Stats and Controllers both carry the table: counted once
+    })
+  })
+  it('leaves enrichment undefined without the subsections', () => {
+    expect(extractEnclosures(old)).toEqual([])
+  })
+  it('disk failure history', () => {
+    expect(extractDiskFailures(res)).toEqual([
+      { time: '2026-09-29T10:17:29', disk: '3.3', encSerial: 'TSTENC9', diskSerial: 'TSTDISKX' },
+      { time: '2026-10-02T08:00:00', disk: '2.1', encSerial: 'TSTENC1', diskSerial: 'TSTDISK1' },
+    ])
+    expect(extractDiskFailures(old)).toBeUndefined()
+  })
+  it('failureCount only where a current disk matches by serial', () => {
+    const d = extractDisks(res)
+    expect(d.find((x) => x.id === '2.1')?.failureCount).toBe(1)
+    expect(d.find((x) => x.id === '2.2')?.failureCount).toBeUndefined()
   })
 })

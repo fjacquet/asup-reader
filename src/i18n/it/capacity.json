@@ -9,7 +9,8 @@
   "trendTitle": "{{host}} - Andamento e proiezione della capacità",
   "usedSeries": "Utilizzato ({{unit}})",
   "insufficientHistory": "Storico insufficiente per proiettare la capacità",
-  "slope": "Crescita: {{slope}} {{unit}}/giorno",
+  "slope": "Crescita: {{slope}} {{unit}}/giorno (ultimi {{days}} giorni)",
+  "expansionNote": "Pool ridimensionato il {{date}}: {{from}} a {{to}}",
   "window": "{{points}} punti, dal {{from}} al {{to}}",
   "date80": "80 % raggiunto il: {{date}}",
   "date90": "90 % raggiunto il: {{date}}",
@@ -24,5 +25,50 @@
   "colDisk": "Disco",
   "colType": "Tipo",
   "colLatency": "Latenza (ms)",
-  "colBusy": "Occupazione %"
+  "colBusy": "Occupazione %",
+  "fileAge": {
+    "title": "Età dei file e pulizia",
+    "none": "Distribuzione dell'età dei file non fornita in questo export",
+    "unit": "file",
+    "tileCleanable": "Dati ripulibili",
+    "tileSchedule": "Pianificazione della pulizia",
+    "tileMemory": "Memoria disponibile",
+    "memoryOf": "{{avail}} su {{total}}",
+    "col": {
+      "age": "Età",
+      "files": "File",
+      "space": "Spazio"
+    },
+    "total": "{{n}} file in totale"
+  },
+  "history": {
+    "title": "Storico e tendenze",
+    "event": {
+      "versionChange": "Cambio di versione",
+      "reboot": "Riavvio"
+    },
+    "col": {
+      "date": "Data",
+      "event": "Evento",
+      "detail": "Dettaglio",
+      "mtree": "MTree",
+      "first": "Prima misura",
+      "last": "Ultima misura",
+      "delta": "Crescita",
+      "readings": "Misure"
+    },
+    "uptimeChange": "uptime {{from}} g poi {{to}} g",
+    "timelineNone": "Cronologia non fornita: un solo digest, nessuna variazione osservabile",
+    "timelineQuiet": "Nessun cambio di versione né calo dell'uptime osservato su {{n}} digest",
+    "trendsNone": "Le tendenze richiedono digest di almeno due giorni diversi",
+    "alerts": "Numero di allarmi",
+    "growers": "MTree a crescita più rapida ({{unit}})",
+    "growersNone": "Nessun MTree con due misure e crescita",
+    "drift": "Deriva della compressione (7 giorni, x)",
+    "driftNone": "Nessun MTree con due misure di compressione",
+    "noCommon": "{{what}}: meno di due date comuni a tutte le serie tracciate, grafico omesso",
+    "narrow": "{{what}}: grafico limitato alle {{plotted}} date comuni a tutte le serie tracciate, su {{total}} osservate",
+    "dropped": "{{count}} serie non tracciate: nessuna data in comune con le altre",
+    "alertsNone": "Nessuna sezione allarmi in questi digest"
+  }
 }

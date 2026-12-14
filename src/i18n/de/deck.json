@@ -69,5 +69,12 @@
     "sheet": "Weiter im Excel-Blatt „{{sheet}}“"
   },
   "detailInExcel": "Details: Excel-Blatt {{sheets}}",
-  "moreSystems": "+{{n}} Systeme: Excel-Blatt Systems"
+  "moreSystems": "+{{n}} Systeme: Excel-Blatt Systems",
+  "moreRows": "+{{n}} Zeilen: Excel-Blatt {{sheet}}",
+  "legend": {
+    "ok": "OK",
+    "orange": "Warnung",
+    "red": "Kritisch",
+    "unknown": "Nicht angegeben (unbekannt)"
+  }
 }

@@ -25,19 +25,44 @@ const flat = (o: unknown, p = ''): string[] =>
     ? [p]
     : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k))
 
+describe('every lights chart carries a colour key', () => {
+  it('lists each used tone', () => {
+    const t = createT('en')
+    const views = buildViews(
+      {
+        systems: [richSystem(), minimalSystem()],
+        failedFiles: [],
+        customer: 'X',
+        lang: 'en',
+        annex: false,
+        units: 'binary',
+        now: new Date('2026-12-11T12:00:00'),
+      },
+      t,
+    )
+    const charts = views.flatMap((v) => v.charts).filter((c) => c.kind === 'lights')
+    expect(charts.length).toBeGreaterThan(2)
+    for (const c of charts) {
+      const used = new Set(c.rows.flatMap((r) => r.cells.map((x) => x.tone)))
+      for (const tone of ['ok', 'orange', 'red', 'unknown'] as const)
+        if (used.has(tone)) expect(c.legend?.some((l) => l.tone === tone)).toBe(true)
+    }
+  })
+})
+
 describe('buildViews', () => {
-  it('one system: title + 14 views, no fleet', () => {
+  it('one system: title + 22 views, no fleet', () => {
     const vs = views()
-    expect(vs).toHaveLength(15)
+    expect(vs).toHaveLength(23)
     expect(vs[0]?.id).toBe('title')
     expect(vs.some((v) => v.kind === 'fleet' || v.kind === 'fleetAttention')).toBe(false)
     expect(vs[1]?.id).toBe('s0-summary')
   })
-  it('two systems: fleet views and 2 x 14 system views', () => {
+  it('two systems: fleet views and 2 x 22 system views', () => {
     const vs = views({ systems: [richSystem(), minimalSystem()] })
     expect(ids(vs).slice(0, 3)).toEqual(['title', 'fleet', 'fleetAttention'])
-    expect(vs).toHaveLength(3 + 28)
-    expect(vs.filter((v) => v.id.startsWith('s1-'))).toHaveLength(14)
+    expect(vs).toHaveLength(3 + 44)
+    expect(vs.filter((v) => v.id.startsWith('s1-'))).toHaveLength(22)
   })
   it('fifer system gets fifer, concerns and cve after identity, ASUP systems do not', () => {
     const vs = views({ systems: [fiferSystem(), richSystem()] })

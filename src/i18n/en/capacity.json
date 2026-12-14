@@ -9,7 +9,8 @@
   "trendTitle": "{{host}} - Capacity trend and projection",
   "usedSeries": "Used ({{unit}})",
   "insufficientHistory": "Insufficient history to project capacity",
-  "slope": "Growth: {{slope}} {{unit}}/day",
+  "slope": "Growth: {{slope}} {{unit}}/day (last {{days}} days)",
+  "expansionNote": "Pool resized on {{date}}: {{from}} to {{to}}",
   "window": "{{points}} points, {{from}} to {{to}}",
   "date80": "80% reached: {{date}}",
   "date90": "90% reached: {{date}}",
@@ -24,5 +25,50 @@
   "colDisk": "Disk",
   "colType": "Type",
   "colLatency": "Latency (ms)",
-  "colBusy": "Busy %"
+  "colBusy": "Busy %",
+  "fileAge": {
+    "title": "File age and cleaning",
+    "none": "File age distribution not provided in this export",
+    "unit": "files",
+    "tileCleanable": "Cleanable data",
+    "tileSchedule": "Cleaning schedule",
+    "tileMemory": "Available memory",
+    "memoryOf": "{{avail}} of {{total}}",
+    "col": {
+      "age": "Age",
+      "files": "Files",
+      "space": "Space"
+    },
+    "total": "{{n}} files in total"
+  },
+  "history": {
+    "title": "History and trends",
+    "event": {
+      "versionChange": "Version change",
+      "reboot": "Reboot"
+    },
+    "col": {
+      "date": "Date",
+      "event": "Event",
+      "detail": "Detail",
+      "mtree": "MTree",
+      "first": "First reading",
+      "last": "Last reading",
+      "delta": "Growth",
+      "readings": "Readings"
+    },
+    "uptimeChange": "uptime {{from}} d to {{to}} d",
+    "timelineNone": "Event timeline not provided: a single digest, no change can be observed",
+    "timelineQuiet": "No version change or uptime drop observed across {{n}} digests",
+    "trendsNone": "Trends need digests from at least two different days",
+    "alerts": "Alert count",
+    "growers": "Fastest growing MTrees ({{unit}})",
+    "growersNone": "No MTree with two readings and growth",
+    "drift": "Compression drift (7 days, x)",
+    "driftNone": "No MTree with two compression readings",
+    "noCommon": "{{what}}: fewer than two dates common to every plotted series, chart dropped",
+    "narrow": "{{what}}: chart limited to the {{plotted}} dates shared by every plotted series, out of {{total}} observed",
+    "dropped": "{{count}} series not drawn: no dates shared with the others",
+    "alertsNone": "No alerts section in these digests"
+  }
 }

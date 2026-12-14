@@ -1,0 +1,52 @@
+{
+  "trend": {
+    "title": "Disk reliability trend",
+    "none": "No reliability data in the digests",
+    "unit": "sectors",
+    "single": "{{disk}}: a single measurement ({{sectors}} sectors), no trend",
+    "col": {
+      "disk": "Disk",
+      "latest": "Reallocated sectors",
+      "points": "Measurements"
+    },
+    "failures": "Disk failure history",
+    "failCol": {
+      "time": "Time",
+      "disk": "Disk",
+      "enclosure": "Enclosure serial",
+      "serial": "Disk serial"
+    },
+    "noCommon": "No common date across the plotted disks, see the table"
+  },
+  "enclosure": {
+    "title": "Enclosures",
+    "none": "No enclosure in this export",
+    "col": {
+      "fans": "Fans",
+      "psu": "Power supplies",
+      "temp": "Temperature",
+      "controller": "Controllers",
+      "sas": "SAS errors"
+    }
+  },
+  "network": {
+    "title": "Network topology",
+    "none": "Network topology not provided in this export",
+    "lldpNone": "LLDP not provided",
+    "failover": "failover",
+    "countersNone": "Port error counters not provided",
+    "countersClean": "No port reports errors or drops",
+    "unit": "errors / drops",
+    "col": {
+      "aggregate": "Aggregate",
+      "mode": "Mode",
+      "port": "Port",
+      "switch": "Switch",
+      "remote": "Switch port"
+    },
+    "rxErrors": "RX errors",
+    "txErrors": "TX errors",
+    "rxDropped": "RX dropped",
+    "txDropped": "TX dropped"
+  }
+}

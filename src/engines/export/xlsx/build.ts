@@ -1,5 +1,6 @@
 import { makeFmt } from '@engines/export/format'
 import { findingValue, statusWord, systemLevel } from '@engines/views/helpers'
+import { historyEvents } from '@engines/views/history'
 import * as XLSX from 'xlsx'
 import type { DeckInput, Translate } from '@/types/deck'
 import { type AnnexEntry, freeLines, planAnnex } from '../annex'
@@ -39,7 +40,19 @@ const COLUMNS: Record<string, string[]> = {
     'latencyMs',
     'busyPct',
   ],
-  Enclosures: ['system', 'id', 'model', 'serial', 'state', 'capacity'],
+  Enclosures: [
+    'system',
+    'id',
+    'model',
+    'serial',
+    'state',
+    'capacity',
+    'fans',
+    'psus',
+    'maxTempC',
+    'controllers',
+    'sasErrors',
+  ],
   Ports: [
     'system',
     'name',
@@ -78,6 +91,7 @@ const COLUMNS: Record<string, string[]> = {
     'ovhdGiB',
     'cleanedGiB',
   ],
+  'File age': ['system', 'ageBucket', 'files', 'spaceGiB'],
   Performance: [
     'system',
     'time',
@@ -101,6 +115,12 @@ const COLUMNS: Record<string, string[]> = {
     'error',
     'connection',
   ],
+  Protection: ['system', 'path', 'lockMode', 'replicated', 'snapshots', 'quotaSet', 'factor7d'],
+  'Replication detail': ['system', 'ctx', 'date', 'preCompKB', 'networkKB', 'syncAsOf', 'lagHours'],
+  Immutability: ['system', 'governanceMtrees', 'complianceMtrees', 'complianceState', 'cloudTier'],
+  'Storage trend': ['system', 'date', 'disk', 'sectors'],
+  'Network topology': ['system', 'aggregate', 'member', 'switchName', 'remotePort'],
+  'System history': ['system', 'date', 'event', 'fromValue', 'toValue'],
   Certificates: ['system', 'kind', 'subject', 'validUntil'],
   Attention: ['system', 'level', 'category', 'focus', 'rule', 'subject', 'value', 'source'],
   'Failed files': ['file', 'reason'],
@@ -150,7 +170,18 @@ function tabRows(
       d.latencyMs,
       d.busyPct,
     ]),
-    Enclosures: f.enclosures.map((e) => [e.id, e.model, e.serial, e.state, e.capacity]),
+    Enclosures: f.enclosures.map((e) => [
+      e.id,
+      e.model,
+      e.serial,
+      e.state,
+      e.capacity,
+      e.fans && `${e.fans.ok}/${e.fans.total}`,
+      e.psus && `${e.psus.ok}/${e.psus.total}`,
+      e.maxTempC,
+      e.controllers?.map((c) => `${c.name}: ${c.status}`).join('; '),
+      e.sasErrors,
+    ]),
     Ports: f.ports.map((p) => [
       p.name,
       p.speed,
@@ -186,6 +217,7 @@ function tabRows(
       ...f.consumptionDaily.map(cap('daily')),
       ...f.consumptionWeekly.map(cap('weekly')),
     ],
+    'File age': (f.fileAge?.buckets ?? []).map((b) => [b.age, b.files, b.spaceGiB]),
     Performance: f.perf.map((p) => [
       p.time,
       p.readMBs,
@@ -207,6 +239,39 @@ function tabRows(
       r.error,
       r.connection,
     ]),
+    Protection: f.mtrees.map((m) => [
+      m.path,
+      m.lockMode,
+      m.replicated,
+      m.snapshots?.total,
+      m.quotaSet,
+      m.comp7d?.totalFactor,
+    ]),
+    'Replication detail': (f.replicationDetail?.rows ?? []).map((r) => [
+      r.ctx,
+      r.date,
+      r.preCompKB,
+      r.networkKB,
+      r.syncAsOf,
+      r.lagHours,
+    ]),
+    Immutability: f.immutability
+      ? [
+          [
+            f.immutability.governanceMtrees,
+            f.immutability.complianceMtrees,
+            f.immutability.complianceState,
+            f.immutability.cloudTier,
+          ],
+        ]
+      : [],
+    'Network topology': [...(f.network?.aggregates ?? []), ...(f.network?.failovers ?? [])].flatMap(
+      (a) =>
+        a.members.map((m) => {
+          const n = f.network?.neighbors.find((x) => x.port === m)
+          return [a.name, m, n?.sysName, n?.remotePort]
+        }),
+    ),
     Certificates: f.certificates.map((c) => [c.kind, c.subject, c.validUntil]),
     Attention: findings.map((x) => [
       x.level,
@@ -231,7 +296,7 @@ function tabRows(
 
 /** Max string length per column over the first 200 rows, clamped to 8..60. */
 function colWidths(aoa: Cell[][]): { wch: number }[] {
-  const n = Math.max(0, ...aoa.map((r) => r.length))
+  const n = aoa.reduce((m, r) => Math.max(m, r.length), 0)
   return Array.from({ length: n }, (_, c) => ({
     wch: Math.min(60, Math.max(8, ...aoa.slice(0, 200).map((r) => String(r[c] ?? '').length))),
   }))
@@ -247,6 +312,19 @@ function annexRows(e: AnnexEntry): Cell[][] {
   ])
   return blocks.flatMap((b, i) => (i > 0 ? [[], ...b] : b))
 }
+
+const CELL_MAX = 32_767 // Excel's per-cell character limit
+const CUT = '… [truncated]'
+
+/** Sheet from rows; a string over Excel's cell limit is cut with a visible marker, never dropped. */
+const toSheet = (aoa: Cell[][]) =>
+  XLSX.utils.aoa_to_sheet(
+    aoa.map((r) =>
+      r.map((v) =>
+        typeof v === 'string' && v.length > CELL_MAX ? v.slice(0, CELL_MAX - CUT.length) + CUT : v,
+      ),
+    ),
+  )
 
 /** Convert the `*GiB` columns to the display unit; empty cells stay empty. */
 const toUnit = (cols: (string | undefined)[], rows: Rows, small: (gib: number) => number): Rows =>
@@ -280,8 +358,18 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
         statusWord(t, systemLevel(sys)),
       ],
     ]
+    const trend: Rows = history.digests.flatMap((d) =>
+      d.reallocated.map((r) => [d.date, r.disk, r.sectors]),
+    )
     for (const [tab, rows] of Object.entries({
       Systems: systems,
+      'Storage trend': trend,
+      'System history': historyEvents(history.digests).map((e) => [
+        e.date,
+        t(`capacity.history.event.${e.kind}`),
+        e.from,
+        e.to,
+      ]),
       ...tabRows(
         f,
         analysis.findings.map((x) => ({ ...x, value: findingValue(x, fmt) })),
@@ -289,13 +377,13 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
       ),
     })) {
       // Systems already carries the serial; the others get it so renamed/rebuilt hosts stay distinct.
-      data[tab]?.push(
-        ...rows.map((r) => (tab === 'Systems' ? [host, ...r] : [host, history.serial, ...r])),
-      )
+      // Loop, not push(...rows): thousands of history rows would overflow the call stack.
+      for (const r of rows)
+        data[tab]?.push(tab === 'Systems' ? [host, ...r] : [host, history.serial, ...r])
     }
     for (const e of planAnnex(history.latest, i)) if (e.sheet) raw.push([e.sheet, e])
   })
-  data['Failed files']?.push(...input.failedFiles.map((f) => [f.file, f.reason]))
+  for (const f of input.failedFiles) data['Failed files']?.push([f.file, f.reason])
   const wb = XLSX.utils.book_new()
   const hasFifer = input.systems.some((s) => s.fifer)
   for (const [name, keys] of Object.entries(COLUMNS)) {
@@ -305,14 +393,14 @@ export function buildWorkbook(input: DeckInput, t: Translate): Uint8Array {
       cols.map((k) => t(`xlsx.${k}`, { unit: fmt.unit.small })),
       ...toUnit(cols, data[name] ?? [], fmt.small),
     ]
-    const ws = XLSX.utils.aoa_to_sheet(aoa)
+    const ws = toSheet(aoa)
     ws['!cols'] = colWidths(aoa)
     ws['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(cols.length - 1)}${aoa.length}` }
     XLSX.utils.book_append_sheet(wb, ws, name)
   }
   for (const [name, e] of raw) {
     const rows = annexRows(e)
-    const ws = XLSX.utils.aoa_to_sheet(rows)
+    const ws = toSheet(rows)
     ws['!cols'] = colWidths(rows)
     XLSX.utils.book_append_sheet(wb, ws, name)
   }

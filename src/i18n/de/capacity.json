@@ -9,7 +9,8 @@
   "trendTitle": "{{host}} - Kapazitätstrend und Prognose",
   "usedSeries": "Belegt ({{unit}})",
   "insufficientHistory": "Zu wenig Verlauf für eine Kapazitätsprognose",
-  "slope": "Wachstum: {{slope}} {{unit}}/Tag",
+  "slope": "Wachstum: {{slope}} {{unit}}/Tag (letzte {{days}} Tage)",
+  "expansionNote": "Pool am {{date}} angepasst: {{from}} auf {{to}}",
   "window": "{{points}} Datenpunkte, vom {{from}} bis {{to}}",
   "date80": "80 % erreicht am: {{date}}",
   "date90": "90 % erreicht am: {{date}}",
@@ -24,5 +25,50 @@
   "colDisk": "Disk",
   "colType": "Typ",
   "colLatency": "Latenz (ms)",
-  "colBusy": "Auslastung %"
+  "colBusy": "Auslastung %",
+  "fileAge": {
+    "title": "Dateialter und Bereinigung",
+    "none": "Altersverteilung der Dateien in diesem Export nicht enthalten",
+    "unit": "Dateien",
+    "tileCleanable": "Bereinigbare Daten",
+    "tileSchedule": "Bereinigungsplan",
+    "tileMemory": "Verfügbarer Arbeitsspeicher",
+    "memoryOf": "{{avail}} von {{total}}",
+    "col": {
+      "age": "Alter",
+      "files": "Dateien",
+      "space": "Speicherplatz"
+    },
+    "total": "{{n}} Dateien insgesamt"
+  },
+  "history": {
+    "title": "Verlauf und Trends",
+    "event": {
+      "versionChange": "Versionswechsel",
+      "reboot": "Neustart"
+    },
+    "col": {
+      "date": "Datum",
+      "event": "Ereignis",
+      "detail": "Detail",
+      "mtree": "MTree",
+      "first": "Erste Messung",
+      "last": "Letzte Messung",
+      "delta": "Wachstum",
+      "readings": "Messungen"
+    },
+    "uptimeChange": "Betriebszeit {{from}} T, dann {{to}} T",
+    "timelineNone": "Zeitleiste nicht verfügbar: nur ein Digest, keine Änderung beobachtbar",
+    "timelineQuiet": "Kein Versionswechsel und kein Rückgang der Betriebszeit in {{n}} Digests beobachtet",
+    "trendsNone": "Trends benötigen Digests von mindestens zwei verschiedenen Tagen",
+    "alerts": "Anzahl Alarme",
+    "growers": "Am schnellsten wachsende MTrees ({{unit}})",
+    "growersNone": "Kein MTree mit zwei Messungen und Wachstum",
+    "drift": "Kompressionsdrift (7 Tage, x)",
+    "driftNone": "Kein MTree mit zwei Kompressionsmessungen",
+    "noCommon": "{{what}}: weniger als zwei gemeinsame Daten aller dargestellten Reihen, Diagramm entfällt",
+    "narrow": "{{what}}: Diagramm auf die {{plotted}} gemeinsamen Daten aller dargestellten Reihen beschränkt, von {{total}} beobachteten",
+    "dropped": "{{count}} Reihen nicht dargestellt: keine gemeinsamen Daten mit den anderen",
+    "alertsNone": "Kein Alarmabschnitt in diesen Digests"
+  }
 }

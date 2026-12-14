@@ -1,0 +1,52 @@
+{
+  "trend": {
+    "title": "Tendance de fiabilité des disques",
+    "none": "Aucune donnée de fiabilité dans les synthèses",
+    "unit": "secteurs",
+    "single": "{{disk}} : une seule mesure ({{sectors}} secteurs), pas de tendance",
+    "col": {
+      "disk": "Disque",
+      "latest": "Secteurs réalloués",
+      "points": "Mesures"
+    },
+    "failures": "Historique des pannes de disques",
+    "failCol": {
+      "time": "Date",
+      "disk": "Disque",
+      "enclosure": "N° de série de l'étagère",
+      "serial": "N° de série du disque"
+    },
+    "noCommon": "Aucune date commune aux disques tracés, voir le tableau"
+  },
+  "enclosure": {
+    "title": "Étagères",
+    "none": "Aucune étagère dans cet export",
+    "col": {
+      "fans": "Ventilateurs",
+      "psu": "Alimentations",
+      "temp": "Température",
+      "controller": "Contrôleurs",
+      "sas": "Erreurs SAS"
+    }
+  },
+  "network": {
+    "title": "Topologie réseau",
+    "none": "Topologie réseau non fournie dans cet export",
+    "lldpNone": "LLDP non fourni",
+    "failover": "bascule",
+    "countersNone": "Compteurs d'erreurs des ports non fournis",
+    "countersClean": "Aucun port ne signale d'erreur ni de perte",
+    "unit": "erreurs / pertes",
+    "col": {
+      "aggregate": "Agrégat",
+      "mode": "Mode",
+      "port": "Port",
+      "switch": "Commutateur",
+      "remote": "Port du commutateur"
+    },
+    "rxErrors": "Erreurs RX",
+    "txErrors": "Erreurs TX",
+    "rxDropped": "RX perdus",
+    "txDropped": "TX perdus"
+  }
+}

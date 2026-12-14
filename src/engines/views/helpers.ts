@@ -1,3 +1,4 @@
+import type { SnapshotDigest } from '@/types/asup'
 import type { Fmt, SystemDeckData, Translate } from '@/types/deck'
 import type { Finding, FindingLevel } from '@/types/facts'
 import type { Chart, Level, Tone, View, ViewKind, ViewTable } from './types'
@@ -121,3 +122,37 @@ export const detailView = (
     kind,
     messageTitle(sys.history.latest.identity.hostname, message ?? topic),
   )
+
+/** One digest per day, the latest epoch of the day wins; oldest day first. */
+export const dailyDigests = (digests: SnapshotDigest[]): SnapshotDigest[] => [
+  ...new Map([...digests].sort((a, b) => a.epoch - b.epoch).map((d) => [d.date, d])).values(),
+]
+
+/**
+ * Series in rank order, each kept only while at least two dates stay common to all kept ones;
+ * the others are dropped, so one short-lived series never costs the whole chart.
+ */
+export function overlapping<T extends [string, ReadonlyMap<string, unknown>]>(
+  ranked: T[],
+): { kept: T[]; dates: string[]; dropped: number } {
+  const kept: T[] = []
+  let dates: string[] = []
+  for (const e of ranked) {
+    const next = (kept.length ? dates : [...e[1].keys()]).filter((d) => e[1].has(d))
+    if (next.length >= 2) {
+      kept.push(e)
+      dates = next
+    }
+  }
+  return { kept, dates: dates.sort(), dropped: ranked.length - kept.length }
+}
+
+const KEY_TONES = ['ok', 'orange', 'red', 'unknown'] as const
+
+/** The tones used by cells, in severity-neutral reading order, as key entries. */
+export const usedTones = (cells: { tone: Tone }[]): (typeof KEY_TONES)[number][] =>
+  KEY_TONES.filter((k) => cells.some((c) => c.tone === k))
+
+/** Generic colour key of a lights chart: one entry per used tone. */
+export const toneKey = (t: Translate, cells: { tone: Tone }[]) =>
+  usedTones(cells).map((tone) => ({ tone, label: t(`deck.legend.${tone}`) }))

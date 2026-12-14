@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx'
 import { createT } from '@/i18n'
 import { minimalSystem, richSystem } from '@/test/deck'
 import { fiferSystem } from '@/test/fifer'
-import type { Subsection } from '@/types/asup'
+import type { SnapshotDigest, Subsection } from '@/types/asup'
 import type { DeckInput } from '@/types/deck'
 import { freeLines, planAnnex } from '../annex'
 import { buildWorkbook } from './build'
@@ -19,8 +19,15 @@ const TABS = [
   'Licenses',
   'MTrees',
   'Capacity history',
+  'File age',
   'Performance',
   'Replication',
+  'Protection',
+  'Replication detail',
+  'Immutability',
+  'Storage trend',
+  'Network topology',
+  'System history',
   'Certificates',
   'Attention',
   'Failed files',
@@ -67,13 +74,25 @@ describe('buildWorkbook', () => {
     expect(read([rich]).SheetNames).not.toContain('CVEs')
   })
 
+  it('survives a history with over 100k history rows', () => {
+    const sys = richSystem()
+    const d0 = sys.history.digests[0] as SnapshotDigest
+    const n = 130_000
+    const digest = {
+      ...d0,
+      reallocated: Array.from({ length: n }, (_, k) => ({ disk: `d${k}`, sectors: k })),
+    }
+    const wb = read([{ ...sys, history: { ...sys.history, digests: [digest] } }])
+    expect(aoa(wb, 'Storage trend')).toHaveLength(n + 1)
+  }, 60_000)
+
   it('returns a real Uint8Array', () => {
     expect(buildWorkbook(input([rich]), createT('en'))).toBeInstanceOf(Uint8Array)
   })
 
-  it('has the 13 fixed tabs first, valid unique names', () => {
+  it('has the 20 fixed tabs first, valid unique names', () => {
     const wb = read([rich, minimalSystem()])
-    expect(wb.SheetNames.slice(0, 13)).toEqual(TABS)
+    expect(wb.SheetNames.slice(0, 20)).toEqual(TABS)
     expect(wb.SheetNames.every((n) => n.length <= 31)).toBe(true)
     expect(new Set(wb.SheetNames).size).toBe(wb.SheetNames.length)
   })
@@ -232,6 +251,32 @@ describe('buildWorkbook', () => {
     const [e] = planAnnex(latest, 0)
     const rows = aoa(read([sys]), e?.sheet ?? 'missing')
     expect(rows.some((r) => r[1] === 'x'.repeat(100))).toBe(true)
+  })
+
+  it('truncates cells over the Excel limit visibly, in raw and regular tabs', () => {
+    const big = 'y'.repeat(40_000)
+    const lines = [big]
+    const latest = {
+      ...rich.history.latest,
+      sections: [{ name: 'HUGE', startLine: 0, lines, subsections: splitSubsections(lines) }],
+    }
+    const sys = { ...rich, history: { ...rich.history, latest } }
+    const [e] = planAnnex(latest, 0)
+    const wb = XLSX.read(
+      buildWorkbook(
+        { ...input([sys]), failedFiles: [{ file: big, reason: 'not-asup' }] },
+        createT('en'),
+      ),
+      { type: 'array' },
+    )
+    for (const [tab, row] of [
+      [e?.sheet ?? 'missing', 0],
+      ['Failed files', 1],
+    ] as const) {
+      const cell = String(aoa(wb, tab)[row]?.[0])
+      expect(cell).toHaveLength(32_767)
+      expect(cell.endsWith('[truncated]')).toBe(true)
+    }
   })
 
   describe('units', () => {

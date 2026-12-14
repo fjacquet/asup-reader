@@ -218,6 +218,49 @@ describe('renderView visual', () => {
     expect(c).not.toContain('areaChart')
   })
 
+  it('line chart keeps a legend, dashed reference included', async () => {
+    const chart: Chart = {
+      kind: 'line',
+      categories: ['a', 'b'],
+      series: [
+        { name: 'used', values: [1, 2], tone: 'accent' },
+        { name: 'limit', values: [5, 5], tone: 'red', dashed: true },
+      ],
+    }
+    expect((await render(view({ charts: [chart] }))).charts[0]).toContain('<c:legend>')
+  })
+
+  it('a single-series bar coloured per point is explained by a key, not a series legend', async () => {
+    const chart: Chart = {
+      kind: 'bar',
+      horizontal: false,
+      categories: ['Alpha', 'Beta'],
+      series: [{ name: 's', values: [1, 2], tone: 'accent', tones: ['ok', 'orange'] }],
+    }
+    const r = await render(view({ kind: 'replication', charts: [chart] }))
+    expect(r.xml).toContain('Alpha')
+    expect(r.xml).toContain('Beta')
+    expect(r.charts[0]).not.toContain('<c:legend>')
+  })
+
+  it('a uniform single-series bar has no key', async () => {
+    const r = await render(view({ charts: [bar] }))
+    expect(r.xml).not.toContain('>a<')
+  })
+
+  it('lights with a legend draw its labels inside the body, rows stay above', async () => {
+    const chart = {
+      ...rowsOf(3),
+      legend: [{ tone: 'ok' as const, label: 'LEGEND-OK' }, { label: 'LEGEND-NOTE' }],
+    } as Chart
+    const r = await render(view({ kind: 'protection', charts: [chart] }), () => 2)
+    expect(r.xml).toContain('LEGEND-OK')
+    expect(r.xml).toContain('LEGEND-NOTE')
+    expect(lowest(r.xml)).toBeLessThanOrEqual(BODY_BOTTOM * EMU)
+    const key = blocks(r.xml, '<p:sp>').find((b) => b.includes('LEGEND-OK')) ?? ''
+    expect(Math.max(...discYs(r.xml))).toBeLessThan(offY(key))
+  })
+
   const rowsOf = (n: number): Chart => ({
     kind: 'lights',
     cols: ['C'],
@@ -253,6 +296,14 @@ describe('renderView visual', () => {
         .at(-1) ?? ''
     const h = Number(/<a:ext cx="\d+" cy="(\d+)"/.exec(last)?.[1])
     expect(offY(last) + h).toBeLessThanOrEqual(offY(note))
+  })
+
+  it('lights with a sheet name that tab in the overflow note', async () => {
+    const chart = { ...rowsOf(30), sheet: 'Protection' } as Chart
+    const r = await render(view({ kind: 'protection', charts: [chart] }), () => 2)
+    const shown = discYs(r.xml).length
+    expect(r.xml).toContain(`+${30 - shown} rows: Excel tab Protection`)
+    expect(r.xml).not.toContain('Excel tab Systems')
   })
 
   it('a lights row label links to its slide', async () => {

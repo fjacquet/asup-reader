@@ -33,6 +33,14 @@ VtV Trending report is prior art for the checks; it is a reference only and is n
 - **Not covered** (no ASUP source found): an absent disk, default route on a slower port, DDBoost client
   encryption, FIPS, syslog forwarding, secure boot, SSO beyond the OIDC flag.
 
+## Resilience and health rules
+
+Six rules were added: `protection.unprotectedMtree`, `replication.lag`, `immutability.none`,
+`network.singleSwitchAggregate`, `disk.sectorTrend`, `capacity.cleaningBehind`. Each stays silent
+when its data is absent or partly unknown. The planned `replication.incompressible` rule is
+dropped: `FindingLevel` has only orange and red, and a ratio near 1.0 is information, not a fault.
+It is shown as a chart note instead.
+
 ## Consequences
 
 **Positive**

@@ -16,6 +16,10 @@
     "license": {
       "label": "Kapazitätslizenz",
       "condition": "Nutzbare Kapazität über der aktiven Lizenzstufe (orange)"
+    },
+    "cleaningBehind": {
+      "label": "Cleaning im Rückstand",
+      "condition": "Bereinigbarer Platz über 15 % der belegten Kapazität (orange)"
     }
   },
   "reduction": {
@@ -32,6 +36,10 @@
     "disabled": {
       "label": "Replikation deaktiviert",
       "condition": "Mindestens ein Replikationskontext deaktiviert (orange)"
+    },
+    "lag": {
+      "label": "Replikationsverzug",
+      "condition": "Letzter Verzug eines aktiven Kontexts über 24 h (orange), über 72 h (rot)"
     }
   },
   "alerts": {
@@ -52,6 +60,10 @@
     "temperature": {
       "label": "Disk-Temperatur",
       "condition": "Temperatur ≥ 45 °C (orange), ≥ 55 °C (rot)"
+    },
+    "sectorTrend": {
+      "label": "Neu zugewiesene Sektoren steigen",
+      "condition": "Neu zugewiesene Sektoren über dem Stand zu Beginn der letzten 90 Tage (orange)"
     }
   },
   "stability": {
@@ -86,6 +98,10 @@
     "mtu": {
       "label": "Nicht standardmäßige MTU",
       "condition": "MTU weder 1500 noch 9000 (orange)"
+    },
+    "singleSwitchAggregate": {
+      "label": "Aggregat an einem Switch",
+      "condition": "Aggregat, dessen Mitglieder alle am selben Switch hängen (orange)"
     }
   },
   "time": {
@@ -118,6 +134,18 @@
     "certificate": {
       "label": "Zertifikate",
       "condition": "Ablauf innerhalb von 90 Tagen (orange), innerhalb von 30 Tagen (rot)"
+    }
+  },
+  "protection": {
+    "unprotectedMtree": {
+      "label": "MTree ohne Schutz",
+      "condition": "MTree ohne Retention Lock, ohne Replikation und ohne Snapshot (orange)"
+    }
+  },
+  "immutability": {
+    "none": {
+      "label": "Keine Unveränderbarkeit",
+      "condition": "Kein MTree unter Governance- oder Compliance-Lock (orange)"
     }
   }
 }

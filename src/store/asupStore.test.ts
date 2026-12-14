@@ -35,8 +35,8 @@ describe('asupStore', () => {
   it('dedupes the same file added twice', () => {
     st().addFiles([rich])
     st().addFiles([rich])
-    expect(st().inputs.length).toBe(1)
-    expect(st().result?.systems[0]?.snapshots.length).toBe(1)
+    expect(st().fileCount).toBe(1)
+    expect(st().result?.systems[0]?.digests.length).toBe(1)
     expect(st().result?.failedFiles.length).toBe(0)
   })
   it('keeps two different files with the same name and length', () => {
@@ -44,11 +44,11 @@ describe('asupStore', () => {
     const b = { name: 'a.txt', bytes: strToU8('bbbb') }
     st().addFiles([a])
     st().addFiles([b])
-    expect(st().inputs.length).toBe(2)
+    expect(st().fileCount).toBe(2)
   })
   it('dedupes an identical file twice in one batch', () => {
     st().addFiles([rich, { ...rich }])
-    expect(st().inputs.length).toBe(1)
+    expect(st().fileCount).toBe(1)
   })
   it('keeps a null deck and reports non-ASUP files', () => {
     st().addFiles([{ name: 'x.txt', bytes: strToU8('hello') }])
@@ -58,8 +58,8 @@ describe('asupStore', () => {
   it('merges later drops with earlier ones', () => {
     st().addFiles([minimal])
     st().addFiles([rich])
-    expect(st().inputs.length).toBe(2)
-    const n = st().result?.systems.reduce((a, s) => a + s.snapshots.length, 0)
+    expect(st().fileCount).toBe(2)
+    const n = st().result?.systems.reduce((a, s) => a + s.digests.length, 0)
     expect(n).toBe(2)
   })
   it('setLang updates the deck', () => {
@@ -67,12 +67,12 @@ describe('asupStore', () => {
     st().setLang('en')
     expect(st().deck?.lang).toBe('en')
   })
-  it('setUnits rebuilds the deck and keeps inputs', () => {
+  it('setUnits rebuilds the deck and keeps the ingested result', () => {
     st().addFiles([rich])
-    const inputs = st().inputs
+    const result = st().result
     st().setUnits('decimal')
     expect(st().deck?.units).toBe('decimal')
-    expect(st().inputs).toBe(inputs)
+    expect(st().result).toBe(result)
   })
   it('setLang it rebuilds deck.lang', () => {
     st().addFiles([rich])
@@ -102,7 +102,7 @@ describe('asupStore', () => {
   it('reset clears everything', () => {
     st().addFiles([rich])
     st().reset()
-    expect(st().inputs.length).toBe(0)
+    expect(st().fileCount).toBe(0)
     expect(st().deck).toBeNull()
   })
 

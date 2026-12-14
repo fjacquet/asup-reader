@@ -63,7 +63,7 @@ describe('App', () => {
     await userEvent.upload(screen.getByTestId('drop-input'), fixture('asup-rich.txt'))
     const { systems } = useAsupStore.getState().result ?? { systems: [] }
     expect(systems).toHaveLength(1)
-    expect(systems[0]?.snapshots).toHaveLength(1)
+    expect(systems[0]?.digests).toHaveLength(1)
     expect(document.querySelectorAll('nav a[href="#s0-summary"]')).toHaveLength(1)
   })
 

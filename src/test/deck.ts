@@ -17,6 +17,7 @@ function fromFixture(name: string, now: Date): SystemDeckData {
 }
 
 export const richSystem = (now: Date = DEFAULT_NOW) => fromFixture('asup-rich.txt', now)
+export const resilienceSystem = (now: Date = DEFAULT_NOW) => fromFixture('asup-resilience.txt', now)
 export const minimalSystem = (now: Date = DEFAULT_NOW) => fromFixture('asup-minimal.txt', now)
 
 /** Slide XML strings of a PPTX, ordered by slide number. */

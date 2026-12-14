@@ -1,4 +1,13 @@
-import type { Facts, Finding, FindingLevel, Projection, ReplicationContext } from '@/types/facts'
+import type { SnapshotDigest } from '@/types/asup'
+import type {
+  Facts,
+  Finding,
+  FindingLevel,
+  NetworkTopology,
+  Projection,
+  ReplicationContext,
+} from '@/types/facts'
+import { latestRow } from '../facts/replication'
 import { RULES, THRESHOLDS as T } from './rules'
 
 const DAY_MS = 86_400_000
@@ -9,6 +18,15 @@ const has = (list: readonly (string | number)[], v: string | number) => list.inc
 export const daysUntil = (iso: string, now: Date): number =>
   (new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).getTime() - now.getTime()) / DAY_MS
 
+/** Switch (LLDP sysName) shared by every member of an aggregate of 2+ ports; undefined otherwise. */
+export function singleSwitch(net: NetworkTopology, members: string[]): string | undefined {
+  const names = members.map((m) => net.neighbors.find((n) => n.port === m)?.sysName)
+  const first = names[0]
+  return members.length >= 2 && first !== undefined && names.every((n) => n === first)
+    ? first
+    : undefined
+}
+
 const byDays = (days: number, orange: number, red: number): FindingLevel | undefined =>
   days < red ? 'red' : days < orange ? 'orange' : undefined
 
@@ -16,6 +34,7 @@ export function evaluateFindings(
   facts: Facts,
   projection: Projection | undefined,
   now: Date,
+  history?: { digests: SnapshotDigest[] },
 ): Finding[] {
   const out: Finding[] = []
   const add = (
@@ -71,6 +90,30 @@ export function evaluateFindings(
   }
 
   for (const m of facts.mtrees) {
+    if (m.lockMode === 'none' && m.replicated === false && m.snapshots?.total === 0)
+      add('protection.unprotectedMtree', 'orange', m.path, '0')
+  }
+
+  const imm = facts.immutability
+  if (imm?.governanceMtrees === 0 && imm.complianceMtrees === 0)
+    add('immutability.none', 'orange', 'system', '0')
+
+  const net = facts.network
+  for (const a of net?.aggregates ?? []) {
+    const sw = net && singleSwitch(net, a.members)
+    if (sw !== undefined) add('network.singleSwitchAggregate', 'orange', a.name, sw)
+  }
+
+  if (
+    capacity?.cleanableGiB !== undefined &&
+    capacity.usedGiB > 0 &&
+    (capacity.cleanableGiB / capacity.usedGiB) * 100 > T.cleaningBehindPct
+  ) {
+    const pct = +((capacity.cleanableGiB / capacity.usedGiB) * 100).toFixed(1)
+    add('capacity.cleaningBehind', 'orange', 'system', `${pct}%`)
+  }
+
+  for (const m of facts.mtrees) {
     const f = m.comp7d?.totalFactor
     if (f !== undefined && f < T.minTotalFactor && (m.comp7d?.preCompGiB ?? 0) > 0) {
       add('reduction.mtree', 'orange', m.path, `${f}x`)
@@ -89,6 +132,19 @@ export function evaluateFindings(
   }
   if (disabled > 0) add('replication.disabled', 'orange', 'system', `${disabled} contexts`)
 
+  for (const c of facts.replication.filter((x) => !isDisabled(x))) {
+    const rows = (facts.replicationDetail?.rows ?? []).filter((x) => x.ctx === c.ctx)
+    const latest = latestRow(rows)
+    const lag = latest?.lagHours
+    if (lag !== undefined && lag > T.replLagOrangeH)
+      add(
+        'replication.lag',
+        lag > T.replLagRedH ? 'red' : 'orange',
+        c.destination ?? `ctx ${c.ctx}`,
+        `${lag} h`,
+      )
+  }
+
   for (const a of facts.alerts) {
     const sev = a.severity.toUpperCase()
     const red = has(T.redAlertSeverities, sev)
@@ -99,6 +155,23 @@ export function evaluateFindings(
   for (const d of facts.disks) {
     if ((d.reallocatedSectors ?? 0) > 0)
       add('disk.reallocated', 'orange', d.id, String(d.reallocatedSectors))
+  }
+
+  // Digests inside the window ending at the LAST digest, so old uploads still work.
+  const digests = [...(history?.digests ?? [])].sort((a, b) => a.date.localeCompare(b.date))
+  const last = digests.at(-1)
+  if (last) {
+    const from =
+      new Date(`${last.date.slice(0, 10)}T00:00:00Z`).getTime() - T.sectorTrendWindowDays * DAY_MS
+    const win = digests.filter(
+      (d) => new Date(`${d.date.slice(0, 10)}T00:00:00Z`).getTime() >= from,
+    )
+    for (const { disk, sectors } of last.reallocated) {
+      const seen = win.flatMap((d) => d.reallocated.filter((x) => x.disk === disk))
+      const first = seen[0]
+      if (seen.length >= 2 && first && sectors > first.sectors)
+        add('disk.sectorTrend', 'orange', disk, `${first.sectors} → ${sectors}`)
+    }
   }
 
   if ((facts.diskStates?.failed ?? 0) > 0) {

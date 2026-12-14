@@ -1,0 +1,67 @@
+{
+  "unprotected": "{{n}} von {{m}} MTrees ungeschützt",
+  "protection": {
+    "title": "Schutz",
+    "none": "Schutzdaten in diesem Export nicht enthalten",
+    "tile": "Ungeschützte MTrees",
+    "col": {
+      "lock": "Sperre",
+      "replica": "Replikat",
+      "snapshot": "Snapshot",
+      "quota": "Quota",
+      "dedup": "Dedup 7 T",
+      "path": "MTree"
+    },
+    "empty": "Kein MTree in diesem Export"
+  },
+  "replication": {
+    "title": "Replikationsdetails",
+    "none": "Replikationsdetails in diesem Export nicht enthalten",
+    "lagNone": "Kein Verlauf des Replikationsverzugs in den Digests",
+    "network": "Netzwerk",
+    "preComp": "Vor Kompression",
+    "unit": "GiB",
+    "noReduction": "Kontext {{ctx}}: Netzwerkvolumen entspricht dem Volumen vor Kompression, keine Reduktion",
+    "throttle": "Drosselung",
+    "throttleValue": "{{limit}} (geplant: {{scheduled}})",
+    "col": {
+      "ctx": "Kontext",
+      "date": "Datum",
+      "preComp": "Vor Komp. (KB)",
+      "network": "Netzwerk (KB)",
+      "syncAsOf": "Sync-Stand",
+      "lag": "Verzug (h)"
+    },
+    "unlimited": "unbegrenzt"
+  },
+  "immutability": {
+    "title": "Unveränderlichkeit",
+    "none": "Unveränderlichkeit in diesem Export nicht enthalten",
+    "governance": "Governance-MTrees",
+    "compliance": "Compliance-MTrees",
+    "state": "Compliance-Status",
+    "cloud": "Cloud-Tier",
+    "modeGovernance": "Governance",
+    "modeCompliance": "Compliance",
+    "modeNone": "Keine Sperre",
+    "modeUnknown": "Unbekannt",
+    "field": "Feld",
+    "value": "Wert"
+  },
+  "unprotectedSome": "{{n}} von {{m}} MTrees ungeschützt, {{u}} unbekannt",
+  "unprotectedUnknown": "Schutz unbekannt bei {{u}} von {{m}} MTrees, keiner als ungeschützt bestätigt",
+  "legend": {
+    "prot": {
+      "ok": "{{lock}}: gesetzt, {{replica}}: ja, {{snapshot}}: vorhanden, {{quota}}: gesetzt, {{dedup}}: über {{cut}}",
+      "orange": "{{lock}}: keine, {{replica}}: nein, {{snapshot}}: keiner, {{quota}}: keine, {{dedup}}: {{cut}} oder weniger",
+      "red": "Ungeschützt: keine Sperre, kein Replikat, kein Snapshot"
+    },
+    "lagUnit": "Zellenwert: Replikationsverzug in Stunden",
+    "lag": {
+      "ok": "bis {{o}} h",
+      "orange": "über {{o}} h, bis {{r}} h",
+      "red": "über {{r}} h"
+    },
+    "lagUnknown": "kein Messwert (unbekannt)"
+  }
+}

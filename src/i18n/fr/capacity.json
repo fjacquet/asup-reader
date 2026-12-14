@@ -9,7 +9,8 @@
   "trendTitle": "{{host}} - Tendance et projection de capacité",
   "usedSeries": "Utilisé ({{unit}})",
   "insufficientHistory": "Historique insuffisant pour projeter la capacité",
-  "slope": "Croissance : {{slope}} {{unit}}/jour",
+  "slope": "Croissance : {{slope}} {{unit}}/jour ({{days}} derniers jours)",
+  "expansionNote": "Pool étendu le {{date}} : {{from}} vers {{to}}",
   "window": "{{points}} points, du {{from}} au {{to}}",
   "date80": "80 % atteint le : {{date}}",
   "date90": "90 % atteint le : {{date}}",
@@ -24,5 +25,50 @@
   "colDisk": "Disque",
   "colType": "Type",
   "colLatency": "Latence (ms)",
-  "colBusy": "Occupation %"
+  "colBusy": "Occupation %",
+  "fileAge": {
+    "title": "Âge des fichiers et nettoyage",
+    "none": "Répartition de l'âge des fichiers non fournie dans cet export",
+    "unit": "fichiers",
+    "tileCleanable": "Données nettoyables",
+    "tileSchedule": "Planification du nettoyage",
+    "tileMemory": "Mémoire disponible",
+    "memoryOf": "{{avail}} sur {{total}}",
+    "col": {
+      "age": "Âge",
+      "files": "Fichiers",
+      "space": "Espace"
+    },
+    "total": "{{n}} fichiers au total"
+  },
+  "history": {
+    "title": "Historique et tendances",
+    "event": {
+      "versionChange": "Changement de version",
+      "reboot": "Redémarrage"
+    },
+    "col": {
+      "date": "Date",
+      "event": "Événement",
+      "detail": "Détail",
+      "mtree": "MTree",
+      "first": "Première mesure",
+      "last": "Dernière mesure",
+      "delta": "Croissance",
+      "readings": "Mesures"
+    },
+    "uptimeChange": "disponibilité {{from}} j puis {{to}} j",
+    "timelineNone": "Chronologie non fournie : un seul digest, aucun changement observable",
+    "timelineQuiet": "Aucun changement de version ni baisse de disponibilité observé sur {{n}} digests",
+    "trendsNone": "Les tendances demandent des digests de deux jours différents au moins",
+    "alerts": "Nombre d'alertes",
+    "growers": "MTrees à plus forte croissance ({{unit}})",
+    "growersNone": "Aucun MTree avec deux mesures et une croissance",
+    "drift": "Dérive de compression (7 jours, x)",
+    "driftNone": "Aucun MTree avec deux mesures de compression",
+    "noCommon": "{{what}} : moins de deux dates communes à toutes les séries tracées, graphique supprimé",
+    "narrow": "{{what}} : graphique limité aux {{plotted}} dates communes à toutes les séries tracées, sur {{total}} observées",
+    "dropped": "{{count}} séries non tracées : aucune date en commun avec les autres",
+    "alertsNone": "Aucune section d'alertes dans ces digests"
+  }
 }

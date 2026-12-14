@@ -1,13 +1,16 @@
 import { makeFmt } from '@engines/export/format'
 import type { DeckInput, SlideCtx, Translate } from '@/types/deck'
 import { annexViews } from './annex'
-import { capacityNowView, capacityTrendView, diskPerfView, perfView } from './capacity'
+import { capacityNowView, capacityTrendView, diskPerfView, fileAgeView, perfView } from './capacity'
 import { concernsView, cveView, fiferView } from './fifer'
 import { fleetAttentionView, fleetView, titleView } from './fleet'
 import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
-import { dropEmptyColumns } from './helpers'
+import { dropEmptyColumns, toneKey } from './helpers'
+import { historyView } from './history'
 import { type DetailKey, detailKeys } from './keys'
 import { applyNotProvided } from './notProvided'
+import { immutabilityView, protectionView, replicationDetailView } from './resilience'
+import { enclosureView, networkTopologyView, storageTrendView } from './storage'
 import { summaryView } from './summary'
 import type { View, ViewBuilder } from './types'
 import { cyberView, identityView, mtreeView, valueView } from './value'
@@ -15,16 +18,24 @@ import { cyberView, identityView, mtreeView, valueView } from './value'
 const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   identity: identityView,
   value: valueView,
+  protection: protectionView,
+  replicationDetail: replicationDetailView,
+  immutability: immutabilityView,
   mtree: mtreeView,
   cyber: cyberView,
   capacityNow: capacityNowView,
   capacityTrend: capacityTrendView,
+  fileAge: fileAgeView,
   perf: perfView,
   diskPerf: diskPerfView,
   replication: replicationView,
   errors: errorsView,
   hardware: hardwareView,
+  storageTrend: storageTrendView,
+  enclosure: enclosureView,
+  networkTopology: networkTopologyView,
   security: securityView,
+  history: historyView,
   attention: attentionView,
   fifer: fiferView,
   concerns: concernsView,
@@ -51,6 +62,17 @@ export function buildViews(input: DeckInput, t: Translate): View[] {
   return views.map((v) => ({
     ...v,
     // A tab pointer for a table with no row would send the reader to nothing.
+    charts: v.charts.map((c) =>
+      c.kind === 'lights' && !c.legend
+        ? {
+            ...c,
+            legend: toneKey(
+              t,
+              c.rows.flatMap((r) => r.cells),
+            ),
+          }
+        : c,
+    ),
     tables: v.tables
       .filter((x) => x.rows.length > 0 || !x.sheet)
       .map((x) => dropEmptyColumns(x, t('common.notAvailable'))),

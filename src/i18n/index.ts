@@ -7,7 +7,9 @@ import deDeck from './de/deck.json'
 import deFifer from './de/fifer.json'
 import deFleet from './de/fleet.json'
 import deHealth from './de/health.json'
+import deResilience from './de/resilience.json'
 import deRules from './de/rules.json'
+import deStorage from './de/storage.json'
 import deUi from './de/ui.json'
 import deValue from './de/value.json'
 import deXlsx from './de/xlsx.json'
@@ -18,7 +20,9 @@ import enDeck from './en/deck.json'
 import enFifer from './en/fifer.json'
 import enFleet from './en/fleet.json'
 import enHealth from './en/health.json'
+import enResilience from './en/resilience.json'
 import enRules from './en/rules.json'
+import enStorage from './en/storage.json'
 import enUi from './en/ui.json'
 import enValue from './en/value.json'
 import enXlsx from './en/xlsx.json'
@@ -29,7 +33,9 @@ import frDeck from './fr/deck.json'
 import frFifer from './fr/fifer.json'
 import frFleet from './fr/fleet.json'
 import frHealth from './fr/health.json'
+import frResilience from './fr/resilience.json'
 import frRules from './fr/rules.json'
+import frStorage from './fr/storage.json'
 import frUi from './fr/ui.json'
 import frValue from './fr/value.json'
 import frXlsx from './fr/xlsx.json'
@@ -40,7 +46,9 @@ import itDeck from './it/deck.json'
 import itFifer from './it/fifer.json'
 import itFleet from './it/fleet.json'
 import itHealth from './it/health.json'
+import itResilience from './it/resilience.json'
 import itRules from './it/rules.json'
+import itStorage from './it/storage.json'
 import itUi from './it/ui.json'
 import itValue from './it/value.json'
 import itXlsx from './it/xlsx.json'
@@ -57,6 +65,8 @@ export const resources = {
       capacity: frCapacity,
       health: frHealth,
       annex: frAnnex,
+      resilience: frResilience,
+      storage: frStorage,
       rules: frRules,
       xlsx: frXlsx,
       ui: frUi,
@@ -72,6 +82,8 @@ export const resources = {
       capacity: enCapacity,
       health: enHealth,
       annex: enAnnex,
+      resilience: enResilience,
+      storage: enStorage,
       rules: enRules,
       xlsx: enXlsx,
       ui: enUi,
@@ -87,6 +99,8 @@ export const resources = {
       capacity: deCapacity,
       health: deHealth,
       annex: deAnnex,
+      resilience: deResilience,
+      storage: deStorage,
       rules: deRules,
       xlsx: deXlsx,
       ui: deUi,
@@ -102,6 +116,8 @@ export const resources = {
       capacity: itCapacity,
       health: itHealth,
       annex: itAnnex,
+      resilience: itResilience,
+      storage: itStorage,
       rules: itRules,
       xlsx: itXlsx,
       ui: itUi,

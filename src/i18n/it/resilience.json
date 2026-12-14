@@ -1,0 +1,67 @@
+{
+  "unprotected": "{{n}} MTree su {{m}} non protetti",
+  "protection": {
+    "title": "Protezione",
+    "none": "Dati di protezione non forniti in questo export",
+    "tile": "MTree non protetti",
+    "col": {
+      "lock": "Blocco",
+      "replica": "Replica",
+      "snapshot": "Snapshot",
+      "quota": "Quota",
+      "dedup": "Dedup 7 g",
+      "path": "MTree"
+    },
+    "empty": "Nessun MTree in questo export"
+  },
+  "replication": {
+    "title": "Dettaglio della replica",
+    "none": "Dettaglio della replica non fornito in questo export",
+    "lagNone": "Nessuno storico del ritardo di replica nei digest",
+    "network": "Rete",
+    "preComp": "Pre-compressione",
+    "unit": "GiB",
+    "noReduction": "Contesto {{ctx}}: il volume di rete è pari al volume pre-compressione, nessuna riduzione",
+    "throttle": "Limitazione di banda",
+    "throttleValue": "{{limit}} (pianificata: {{scheduled}})",
+    "col": {
+      "ctx": "Contesto",
+      "date": "Data",
+      "preComp": "Pre-comp. (KB)",
+      "network": "Rete (KB)",
+      "syncAsOf": "Sync al",
+      "lag": "Ritardo (h)"
+    },
+    "unlimited": "illimitato"
+  },
+  "immutability": {
+    "title": "Immutabilità",
+    "none": "Immutabilità non fornita in questo export",
+    "governance": "MTree in governance",
+    "compliance": "MTree in compliance",
+    "state": "Stato compliance",
+    "cloud": "Livello cloud",
+    "modeGovernance": "Governance",
+    "modeCompliance": "Compliance",
+    "modeNone": "Nessun blocco",
+    "modeUnknown": "Sconosciuto",
+    "field": "Campo",
+    "value": "Valore"
+  },
+  "unprotectedSome": "{{n}} MTree su {{m}} non protetti, {{u}} sconosciuti",
+  "unprotectedUnknown": "Protezione sconosciuta per {{u}} MTree su {{m}}, nessuno confermato non protetto",
+  "legend": {
+    "prot": {
+      "ok": "{{lock}}: attivo, {{replica}}: sì, {{snapshot}}: presente, {{quota}}: impostata, {{dedup}}: oltre {{cut}}",
+      "orange": "{{lock}}: nessuno, {{replica}}: no, {{snapshot}}: nessuno, {{quota}}: nessuna, {{dedup}}: {{cut}} o meno",
+      "red": "Non protetto: nessun lock, nessuna replica, nessuno snapshot"
+    },
+    "lagUnit": "Valore della cella: ritardo di replica in ore",
+    "lag": {
+      "ok": "fino a {{o}} h",
+      "orange": "oltre {{o}} h, fino a {{r}} h",
+      "red": "oltre {{r}} h"
+    },
+    "lagUnknown": "nessuna misura (sconosciuto)"
+  }
+}

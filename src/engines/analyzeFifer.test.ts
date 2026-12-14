@@ -9,7 +9,7 @@ describe('analyzeFifer', () => {
   it('synthesizes a one-snapshot history', () => {
     expect(s.history.latest.identity.hostname).toBe('dd-fifer-a')
     expect(s.history.latest.sections).toEqual([])
-    expect(s.history.snapshots).toHaveLength(1)
+    expect(s.history.digests).toHaveLength(1)
     expect(s.fifer).toBeDefined()
   })
   it('computes capacity analysis', () => {
