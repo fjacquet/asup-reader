@@ -89,6 +89,7 @@ export interface Disk {
   temperatureC?: number
   latencyMs?: number
   busyPct?: number
+  failureCount?: number
 }
 export interface Enclosure {
   id: string
@@ -96,6 +97,34 @@ export interface Enclosure {
   serial: string
   state: string
   capacity: string
+  fans?: { ok: number; total: number }
+  psus?: { ok: number; total: number }
+  maxTempC?: number
+  controllers?: { name: string; status: string }[]
+  sasErrors?: number
+}
+export interface DiskFailure {
+  time: string
+  disk: string
+  encSerial: string
+  diskSerial: string
+}
+export interface NetworkTopology {
+  aggregates: { name: string; members: string[]; mode?: string }[]
+  failovers: { name: string; members: string[] }[]
+  neighbors: { port: string; sysName?: string; remotePort?: string }[]
+}
+export interface FileAge {
+  totalFiles?: number
+  buckets: { age: string; files: number; spaceGiB: number }[]
+}
+export interface Cleaning {
+  schedule?: string
+  throttlePct?: number
+}
+export interface MemorySummary {
+  totalMiB?: number
+  availableMiB?: number
 }
 export interface Port {
   name: string
@@ -197,6 +226,11 @@ export interface Facts {
   diskStates?: DiskStates
   disks: Disk[]
   enclosures: Enclosure[]
+  diskFailures?: DiskFailure[]
+  network?: NetworkTopology
+  fileAge?: FileAge
+  cleaning?: Cleaning
+  memory?: MemorySummary
   nvram?: Nvram
   ports: Port[]
   routes: Route[]

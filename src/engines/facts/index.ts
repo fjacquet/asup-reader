@@ -7,8 +7,15 @@ import {
   extractConsumption,
   extractLicenses,
 } from './capacity'
-import { extractDisks, extractEnclosures, extractPorts, extractRoutes } from './hardware'
+import {
+  extractDiskFailures,
+  extractDisks,
+  extractEnclosures,
+  extractPorts,
+  extractRoutes,
+} from './hardware'
 import { extractAlerts, extractDiskStates, extractNvram, extractStability } from './health'
+import { extractCleaning, extractFileAge, extractMemory, extractNetworkTopology } from './network'
 import { extractPerf } from './perf'
 import { extractImmutability, extractProtection } from './protection'
 import { extractReplicationDetail } from './replication'
@@ -29,6 +36,11 @@ export function extractFacts(snap: AsupSnapshot): Facts {
     diskStates: extractDiskStates(snap),
     disks: extractDisks(snap),
     enclosures: extractEnclosures(snap),
+    diskFailures: extractDiskFailures(snap),
+    network: extractNetworkTopology(snap),
+    fileAge: extractFileAge(snap),
+    cleaning: extractCleaning(snap),
+    memory: extractMemory(snap),
     nvram: extractNvram(snap),
     ports: extractPorts(snap),
     routes: extractRoutes(snap),
