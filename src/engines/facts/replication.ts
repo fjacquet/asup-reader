@@ -37,11 +37,11 @@ export function extractReplicationDetail(snap: AsupSnapshot): ReplicationDetail 
     const rest = (first ? first[4] : cont?.[2]) ?? ''
     if (!date || !Number.isInteger(ctx) || (!first && !cont)) continue
     const sync = SYNC_RE.exec(rest)
-    // Columns: Pre-Comp Written, Pre-Comp Remaining, Replicated Pre-Comp, Replicated Post-Comp, Network Sent, ...
+    // Columns: Pre-Comp Written, Pre-Comp Remaining, Replicated Pre-Comp, 4 post-stage columns, Network (8th)
     const n = rest.replace(SYNC_RE, '').trim().split(/\s+/)
     const row: ReplicationDetail['rows'][number] = { ctx, date }
     const pre = num(n[0])
-    const net = num(n[4])
+    const net = num(n[7])
     if (pre !== undefined) row.preCompKB = pre
     if (net !== undefined) row.networkKB = net
     if (sync) {

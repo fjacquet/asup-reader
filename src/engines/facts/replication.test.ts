@@ -18,7 +18,13 @@ describe('extractReplicationDetail', () => {
       syncAsOf: 'Sun Dec 13 06:56',
       lagHours: 0.07,
     })
-    expect(d?.rows[1]).toMatchObject({ ctx: 2, date: '2026-12-13', lagHours: 2 })
+    expect(d?.rows[1]).toMatchObject({
+      ctx: 2,
+      date: '2026-12-13',
+      preCompKB: 300000,
+      networkKB: 55000,
+      lagHours: 2,
+    })
     expect(d?.rows[2]?.lagHours).toBe(0.5)
   })
   it('leaves lag undefined without a parsable sync-as-of', () => {
@@ -31,7 +37,9 @@ describe('extractReplicationDetail', () => {
       .flatMap((s) => s.subsections)
       .find((s) => s.title.startsWith('Replication Detailed'))
     if (sub)
-      sub.lines = ['2026-01-01   00:00:00     1   10   0   10   5   4   0   Wed Dec 31 22:00']
+      sub.lines = [
+        '2026-01-01   00:00:00     1   10   0   10   9   8   7   6   5   Wed Dec 31 22:00',
+      ]
     expect(extractReplicationDetail(snap)?.rows[0]?.lagHours).toBe(2)
   })
   it('reads an unscheduled unlimited throttle', () => {

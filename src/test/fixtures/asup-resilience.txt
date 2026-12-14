@@ -61,13 +61,13 @@ Sync'ed-as-of time:                         Sun Dec 13 06:56
 
 Replication Detailed History
 ----------------------------
-Date         Time       CTX   Pre-Comp (KB)   Pre-Comp (KB)   Replicated (KB)   Replicated (KB)   Network (KB)   Network (KB)   Sync-as-of Time
-                              Written         Remaining       Pre-Comp          Post-Comp         Sent           Received
-----------   --------   ---   -------------   -------------   ---------------   ---------------   ------------   ------------   ----------------
-2026-12-13   07:00:00     1       1,200,000               0         1,100,000           500,000        400,000        100,000   Sun Dec 13 06:56
-                          2         300,000               0           300,000           290,000        280,000              0   Sun Dec 13 05:00
-2026-12-13   08:00:00     1       1,000,000               0         1,000,000           450,000        350,000         90,000   Sun Dec 13 07:30
-                          2         200,000               0           200,000           190,000        180,000              0   -
+Date         Time       CTX   Pre-Comp (KB)   Pre-Comp (KB)   Replicated (KB)   Post-synth (KB)   Post-filter (KB)   Post-lowbw (KB)   Post-local (KB)   Network (KB)   Sync-as-of Time
+                              Written         Remaining       Pre-Comp          Optim             Filtering          Optim             Comp              Sent
+----------   --------   ---   -------------   -------------   ---------------   ---------------   ----------------   ---------------   ---------------   ------------   ----------------
+2026-12-13   07:00:00     1       1,200,000          11,111         1,100,000           900,000            800,000           700,000           600,000        400,000   Sun Dec 13 06:56
+                          2         300,000          22,222           290,000           280,000            270,000           260,000           250,000         55,000   Sun Dec 13 05:00
+2026-12-13   08:00:00     1       1,000,000          33,333           990,000           980,000            970,000           960,000           950,000        350,000   Sun Dec 13 07:30
+                          2         200,000          44,444           190,000           180,000            170,000           160,000           150,000         66,000   -
 
 Replication Throttle
 --------------------
