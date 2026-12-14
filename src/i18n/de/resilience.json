@@ -1,0 +1,50 @@
+{
+  "unprotected": "{{n}} von {{m}} MTrees ungeschützt",
+  "protection": {
+    "title": "Schutz",
+    "none": "Kein MTree in diesem Export",
+    "tile": "Ungeschützte MTrees",
+    "col": {
+      "lock": "Sperre",
+      "replica": "Replikat",
+      "snapshot": "Snapshot",
+      "quota": "Quota",
+      "dedup": "Dedup 7 T",
+      "path": "MTree"
+    }
+  },
+  "replication": {
+    "title": "Replikationsdetails",
+    "none": "Replikationsdetails in diesem Export nicht enthalten",
+    "lag": "Replikationsverzug (Stunden), letzte {{n}} Tage",
+    "efficiency": "Replikationseffizienz",
+    "network": "Netzwerk",
+    "preComp": "Vor Kompression",
+    "unit": "GiB",
+    "noReduction": "Kontext {{ctx}}: Netzwerkvolumen entspricht dem Volumen vor Kompression, keine Reduktion",
+    "throttle": "Drosselung",
+    "throttleValue": "{{limit}} (geplant: {{scheduled}})",
+    "col": {
+      "ctx": "Kontext",
+      "date": "Datum",
+      "preComp": "Vor Komp. (KB)",
+      "network": "Netzwerk (KB)",
+      "syncAsOf": "Sync-Stand",
+      "lag": "Verzug (h)"
+    }
+  },
+  "immutability": {
+    "title": "Unveränderlichkeit",
+    "none": "Unveränderlichkeit in diesem Export nicht enthalten",
+    "governance": "Governance-MTrees",
+    "compliance": "Compliance-MTrees",
+    "state": "Compliance-Status",
+    "cloud": "Cloud-Tier",
+    "modeGovernance": "Governance",
+    "modeCompliance": "Compliance",
+    "modeNone": "Keine Sperre",
+    "modeUnknown": "Unbekannt",
+    "field": "Feld",
+    "value": "Wert"
+  }
+}

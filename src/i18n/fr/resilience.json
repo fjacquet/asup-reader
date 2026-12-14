@@ -1,0 +1,50 @@
+{
+  "unprotected": "{{n}} MTrees sur {{m}} non protégés",
+  "protection": {
+    "title": "Protection",
+    "none": "Aucun MTree dans cet export",
+    "tile": "MTrees non protégés",
+    "col": {
+      "lock": "Verrou",
+      "replica": "Réplica",
+      "snapshot": "Snapshot",
+      "quota": "Quota",
+      "dedup": "Dédup 7 j",
+      "path": "MTree"
+    }
+  },
+  "replication": {
+    "title": "Détail de la réplication",
+    "none": "Détail de la réplication non fourni dans cet export",
+    "lag": "Retard de réplication (heures), {{n}} derniers jours",
+    "efficiency": "Efficacité de la réplication",
+    "network": "Réseau",
+    "preComp": "Pré-compression",
+    "unit": "Gio",
+    "noReduction": "Contexte {{ctx}} : le volume réseau égale le volume pré-compression, aucune réduction",
+    "throttle": "Limitation de débit",
+    "throttleValue": "{{limit}} (planifiée : {{scheduled}})",
+    "col": {
+      "ctx": "Contexte",
+      "date": "Date",
+      "preComp": "Pré-comp. (Ko)",
+      "network": "Réseau (Ko)",
+      "syncAsOf": "Synchro au",
+      "lag": "Retard (h)"
+    }
+  },
+  "immutability": {
+    "title": "Immuabilité",
+    "none": "Immuabilité non fournie dans cet export",
+    "governance": "MTrees en gouvernance",
+    "compliance": "MTrees en conformité",
+    "state": "État de la conformité",
+    "cloud": "Niveau cloud",
+    "modeGovernance": "Gouvernance",
+    "modeCompliance": "Conformité",
+    "modeNone": "Sans verrou",
+    "modeUnknown": "Inconnu",
+    "field": "Champ",
+    "value": "Valeur"
+  }
+}

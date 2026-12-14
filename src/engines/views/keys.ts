@@ -3,6 +3,9 @@ import type { SystemDeckData } from '@/types/deck'
 export const DETAIL_KEYS = [
   'identity',
   'value',
+  'protection',
+  'replicationDetail',
+  'immutability',
   'mtree',
   'cyber',
   'capacityNow',

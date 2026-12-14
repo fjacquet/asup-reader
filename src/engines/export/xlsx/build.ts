@@ -101,6 +101,9 @@ const COLUMNS: Record<string, string[]> = {
     'error',
     'connection',
   ],
+  Protection: ['system', 'path', 'lockMode', 'replicated', 'snapshots', 'quotaSet', 'factor7d'],
+  'Replication detail': ['system', 'ctx', 'date', 'preCompKB', 'networkKB', 'syncAsOf', 'lagHours'],
+  Immutability: ['system', 'governanceMtrees', 'complianceMtrees', 'complianceState', 'cloudTier'],
   Certificates: ['system', 'kind', 'subject', 'validUntil'],
   Attention: ['system', 'level', 'category', 'focus', 'rule', 'subject', 'value', 'source'],
   'Failed files': ['file', 'reason'],
@@ -207,6 +210,32 @@ function tabRows(
       r.error,
       r.connection,
     ]),
+    Protection: f.mtrees.map((m) => [
+      m.path,
+      m.lockMode,
+      m.replicated,
+      m.snapshots?.total,
+      m.quotaSet,
+      m.comp7d?.totalFactor,
+    ]),
+    'Replication detail': (f.replicationDetail?.rows ?? []).map((r) => [
+      r.ctx,
+      r.date,
+      r.preCompKB,
+      r.networkKB,
+      r.syncAsOf,
+      r.lagHours,
+    ]),
+    Immutability: f.immutability
+      ? [
+          [
+            f.immutability.governanceMtrees,
+            f.immutability.complianceMtrees,
+            f.immutability.complianceState,
+            f.immutability.cloudTier,
+          ],
+        ]
+      : [],
     Certificates: f.certificates.map((c) => [c.kind, c.subject, c.validUntil]),
     Attention: findings.map((x) => [
       x.level,

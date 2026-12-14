@@ -91,5 +91,16 @@
   "cvss": "CVSS",
   "published": "Published",
   "summary": "Summary",
-  "url": "URL"
+  "url": "URL",
+  "lockMode": "Lock mode",
+  "replicated": "Replicated",
+  "quotaSet": "Quota set",
+  "preCompKB": "Pre-comp (KB)",
+  "networkKB": "Network (KB)",
+  "syncAsOf": "Sync as of",
+  "lagHours": "Lag (h)",
+  "governanceMtrees": "Governance MTrees",
+  "complianceMtrees": "Compliance MTrees",
+  "complianceState": "Compliance state",
+  "cloudTier": "Cloud tier"
 }

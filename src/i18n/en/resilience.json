@@ -1,0 +1,50 @@
+{
+  "unprotected": "{{n}} of {{m}} MTrees unprotected",
+  "protection": {
+    "title": "Protection",
+    "none": "No MTree in this export",
+    "tile": "Unprotected MTrees",
+    "col": {
+      "lock": "Lock",
+      "replica": "Replica",
+      "snapshot": "Snapshot",
+      "quota": "Quota",
+      "dedup": "Dedup 7d",
+      "path": "MTree"
+    }
+  },
+  "replication": {
+    "title": "Replication detail",
+    "none": "Replication detail not provided in this export",
+    "lag": "Replication lag (hours), last {{n}} days",
+    "efficiency": "Replication efficiency",
+    "network": "Network",
+    "preComp": "Pre-comp",
+    "unit": "GiB",
+    "noReduction": "Context {{ctx}}: network volume equals pre-comp volume, no reduction",
+    "throttle": "Throttle",
+    "throttleValue": "{{limit}} (scheduled: {{scheduled}})",
+    "col": {
+      "ctx": "Context",
+      "date": "Date",
+      "preComp": "Pre-comp (KB)",
+      "network": "Network (KB)",
+      "syncAsOf": "Sync as of",
+      "lag": "Lag (h)"
+    }
+  },
+  "immutability": {
+    "title": "Immutability",
+    "none": "Immutability not provided in this export",
+    "governance": "Governance MTrees",
+    "compliance": "Compliance MTrees",
+    "state": "Compliance state",
+    "cloud": "Cloud tier",
+    "modeGovernance": "Governance",
+    "modeCompliance": "Compliance",
+    "modeNone": "No lock",
+    "modeUnknown": "Unknown",
+    "field": "Field",
+    "value": "Value"
+  }
+}

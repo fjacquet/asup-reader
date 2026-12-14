@@ -8,6 +8,7 @@ import { attentionView, errorsView, hardwareView, replicationView, securityView 
 import { dropEmptyColumns } from './helpers'
 import { type DetailKey, detailKeys } from './keys'
 import { applyNotProvided } from './notProvided'
+import { immutabilityView, protectionView, replicationDetailView } from './resilience'
 import { summaryView } from './summary'
 import type { View, ViewBuilder } from './types'
 import { cyberView, identityView, mtreeView, valueView } from './value'
@@ -15,6 +16,9 @@ import { cyberView, identityView, mtreeView, valueView } from './value'
 const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   identity: identityView,
   value: valueView,
+  protection: protectionView,
+  replicationDetail: replicationDetailView,
+  immutability: immutabilityView,
   mtree: mtreeView,
   cyber: cyberView,
   capacityNow: capacityNowView,

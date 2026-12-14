@@ -21,6 +21,9 @@ const TABS = [
   'Capacity history',
   'Performance',
   'Replication',
+  'Protection',
+  'Replication detail',
+  'Immutability',
   'Certificates',
   'Attention',
   'Failed files',
@@ -71,9 +74,9 @@ describe('buildWorkbook', () => {
     expect(buildWorkbook(input([rich]), createT('en'))).toBeInstanceOf(Uint8Array)
   })
 
-  it('has the 13 fixed tabs first, valid unique names', () => {
+  it('has the 16 fixed tabs first, valid unique names', () => {
     const wb = read([rich, minimalSystem()])
-    expect(wb.SheetNames.slice(0, 13)).toEqual(TABS)
+    expect(wb.SheetNames.slice(0, 16)).toEqual(TABS)
     expect(wb.SheetNames.every((n) => n.length <= 31)).toBe(true)
     expect(new Set(wb.SheetNames).size).toBe(wb.SheetNames.length)
   })
