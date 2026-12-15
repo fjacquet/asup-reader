@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { TONE_VAR } from './tone'
 
 const W = 400
-const H = 240
+const H = 200
 const polar = (cx: number, cy: number, r: number, a: number) =>
   `${cx + r * Math.sin(a)} ${cy - r * Math.cos(a)}`
 
@@ -29,7 +29,7 @@ function Doughnut({ chart }: { chart: Extract<ChartModel, { kind: 'doughnut' }> 
       const end = acc.end + scale(s.value, total, full)
       return {
         end,
-        items: [...acc.items, { d: arcPath(200, 120, 60, 110, acc.end, end), tone: s.tone }],
+        items: [...acc.items, { d: arcPath(200, 100, 48, 92, acc.end, end), tone: s.tone }],
       }
     },
     { end: 0, items: [] },
@@ -107,7 +107,7 @@ function Lines({ chart }: { chart: Extract<ChartModel, { kind: 'line' }> }) {
   const [x0, y0, x1, y1] = [40, 10, W - 10, H - 30]
   const n = categories.length
   const x = (i: number) => (n > 1 ? x0 + (i / (n - 1)) * (x1 - x0) : (x0 + x1) / 2)
-  const step = Math.ceil(n / 12)
+  const step = Math.ceil(n / 5)
   return (
     <>
       <line x1={x0} y1={y1} x2={x1} y2={y1} style={{ stroke: TONE_VAR.muted }} />
@@ -262,7 +262,7 @@ export function Chart({ chart }: { chart: ChartModel }) {
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={name}
-        className="mx-auto h-auto w-full max-w-[420px]"
+        className="mx-auto h-auto w-full max-w-[400px]"
       >
         <title>{name}</title>
         {chart.kind === 'doughnut' && <Doughnut chart={chart} />}

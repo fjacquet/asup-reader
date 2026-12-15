@@ -9,6 +9,10 @@ export function ViewSection({ view, heading }: { view: View; heading?: string })
   const t = useT()
   const annex = view.kind === 'annex'
   const tablesOpen = view.tiles.length === 0 && view.charts.length === 0
+  const paragraphs = view.text.map((p, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs may repeat
+    <p key={i}>{p}</p>
+  ))
   const body = (
     <div className="space-y-3 rounded-b-lg bg-surface p-3 text-xs">
       {heading && <p className="text-sub">{view.title}</p>}
@@ -22,15 +26,15 @@ export function ViewSection({ view, heading }: { view: View; heading?: string })
         </div>
       )}
       {(view.charts.length > 0 || view.facts.length > 0) && (
-        <div className="grid items-start gap-3 lg:grid-cols-2">
+        <div className="flex flex-wrap items-start gap-3">
           {view.charts.map((c, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: charts have no identity
-            <Chart key={i} chart={c} />
+            <div key={i} className={c.kind === 'lights' ? 'max-w-full' : 'w-full md:w-[400px]'}>
+              <Chart chart={c} />
+            </div>
           ))}
           {view.facts.length > 0 && (
-            <dl
-              className={`grid grid-cols-[max-content_1fr] gap-x-6 gap-y-0.5 rounded-lg border border-track bg-card px-3.5 py-3 text-[11.5px] ${view.charts.length === 0 ? 'lg:col-span-2' : ''}`}
-            >
+            <dl className="grid min-w-[280px] flex-1 grid-cols-[max-content_1fr] gap-x-6 gap-y-0.5 rounded-lg border border-track bg-card px-3.5 py-3 text-[11.5px]">
               {view.facts.map((f) => (
                 <div key={f.label} className="contents">
                   <dt className="text-sub">{f.label}</dt>
@@ -44,6 +48,9 @@ export function ViewSection({ view, heading }: { view: View; heading?: string })
               ))}
             </dl>
           )}
+          {view.charts.length > 0 && view.text.length > 0 && (
+            <div className="min-w-[280px] flex-1 space-y-1.5">{paragraphs}</div>
+          )}
         </div>
       )}
       {view.tables.map((tb, i) => (
@@ -55,10 +62,7 @@ export function ViewSection({ view, heading }: { view: View; heading?: string })
           <DataTable table={tb} viewTitle={view.title} />
         </details>
       ))}
-      {view.text.map((p, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs may repeat
-        <p key={i}>{p}</p>
-      ))}
+      {view.charts.length === 0 && paragraphs}
       {view.notes.map((n, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: notes may repeat
         <p key={i} className="text-xs italic text-sub">
