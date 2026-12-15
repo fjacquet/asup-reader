@@ -57,9 +57,19 @@ export function Dashboard() {
               {s.history.latest.identity.hostname}
             </a>
             {groupSystem(views, i).map((g) => (
-              <a key={g.group} href={`#s${i}-g-${g.group}`} className={`${link} pl-3`}>
-                {t(`ui.nav.groups.${g.group}`)}
-              </a>
+              <div key={g.group} className="flex flex-col gap-0.5">
+                <a
+                  href={`#s${i}-g-${g.group}`}
+                  className={`${link} mt-1 text-[10px] font-semibold uppercase tracking-wide`}
+                >
+                  {t(`ui.nav.groups.${g.group}`)}
+                </a>
+                {g.views.map((v) => (
+                  <a key={v.id} href={`#${v.id}`} className={`${link} pl-2`}>
+                    {t(`ui.views.label.${v.kind}`)}
+                  </a>
+                ))}
+              </div>
             ))}
           </div>
         ))}
@@ -84,12 +94,26 @@ export function Dashboard() {
             <div key={id.serial} className="flex flex-col gap-6">
               <header
                 id={`s${i}-head`}
-                className="scroll-mt-4 rounded-xl bg-primary p-5 text-on-primary"
+                className="scroll-mt-4 rounded-lg bg-primary px-5 py-3 text-on-primary"
               >
-                <h2 className="text-2xl font-bold">{id.hostname}</h2>
-                <p className="text-sm opacity-90">
-                  {`${id.model} · ${id.serial} · DDOS ${id.ddosVersion} · ${id.generatedOn}`}
-                </p>
+                <dl className="flex flex-wrap gap-x-8 gap-y-1">
+                  {(
+                    [
+                      ['hostname', id.hostname],
+                      ['model', id.model],
+                      ['serial', id.serial],
+                      ['ddos', id.ddosVersion],
+                      ['generated', id.generatedOn],
+                    ] as const
+                  ).map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="text-[10px] uppercase tracking-wide opacity-75">
+                        {t(`ui.head.${k}`)}
+                      </dt>
+                      <dd className="text-[13px] font-semibold">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
               </header>
               {groupSystem(views, i).map((g) => (
                 <div key={g.group} id={`s${i}-g-${g.group}`} className="scroll-mt-4">

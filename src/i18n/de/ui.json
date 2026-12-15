@@ -85,5 +85,12 @@
       "enclosure": "Gehäuse",
       "networkTopology": "Netzwerk"
     }
+  },
+  "head": {
+    "hostname": "Hostname",
+    "model": "Modell",
+    "serial": "Seriennummer",
+    "ddos": "DDOS",
+    "generated": "Erstellt"
   }
 }

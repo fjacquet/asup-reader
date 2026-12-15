@@ -85,5 +85,12 @@
       "enclosure": "Châssis",
       "networkTopology": "Réseau"
     }
+  },
+  "head": {
+    "hostname": "Hôte",
+    "model": "Modèle",
+    "serial": "N° de série",
+    "ddos": "DDOS",
+    "generated": "Généré le"
   }
 }

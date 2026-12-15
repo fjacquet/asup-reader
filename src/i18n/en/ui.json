@@ -85,5 +85,12 @@
       "enclosure": "Enclosures",
       "networkTopology": "Network"
     }
+  },
+  "head": {
+    "hostname": "Hostname",
+    "model": "Model",
+    "serial": "Serial",
+    "ddos": "DDOS",
+    "generated": "Generated"
   }
 }

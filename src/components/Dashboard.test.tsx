@@ -60,7 +60,7 @@ describe('Dashboard', () => {
     const id = useAsupStore.getState().deck?.systems[0]?.history.latest.identity
     const head = container.querySelector('#s0-head')
     expect(head?.textContent).toContain(id?.hostname)
-    expect(head?.textContent).toContain(`DDOS ${id?.ddosVersion}`)
+    expect(head?.textContent).toContain(id?.ddosVersion)
   })
 
   it('nav lists one link per rendered group', () => {
@@ -69,6 +69,28 @@ describe('Dashboard', () => {
     const links = [...nav.querySelectorAll('a[href^="#s0-g-"]')]
     expect(links.length).toBeGreaterThan(0)
     expect(links.length).toBe(container.querySelectorAll('[id^="s0-g-"]').length)
+  })
+
+  it('header band labels its meta', () => {
+    const { container } = render(<Dashboard />)
+    const id = useAsupStore.getState().deck?.systems[0]?.history.latest.identity
+    const head = container.querySelector('#s0-head')
+    const labels = [...(head?.querySelectorAll('dt') ?? [])].map((d) => d.textContent)
+    expect(labels).toEqual(['Hostname', 'Model', 'Serial', 'DDOS', 'Generated'])
+    expect(head?.textContent).toContain(id?.serial)
+  })
+
+  it('nav has one link per rendered view', () => {
+    const { container } = render(<Dashboard />)
+    const nav = screen.getByRole('navigation', { name: 'Systems' })
+    const hrefs = [...nav.querySelectorAll('a[href^="#s0-"]')]
+      .map((a) => a.getAttribute('href') as string)
+      .filter((h) => h !== '#s0-head' && !h.startsWith('#s0-g-'))
+    const sections = [...container.querySelectorAll('section[id^="s0-"]')].filter(
+      (s) => !s.id.startsWith('s0-annex'),
+    )
+    expect(hrefs.length).toBe(sections.length)
+    for (const h of hrefs) expect(container.querySelector(h)).not.toBeNull()
   })
 
   it('renders no empty group for a minimal system', () => {
