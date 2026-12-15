@@ -104,7 +104,7 @@ function Bars({ chart }: { chart: Extract<ChartModel, { kind: 'bar' }> }) {
 function Lines({ chart }: { chart: Extract<ChartModel, { kind: 'line' }> }) {
   const { categories, series } = chart
   const max = maxOf(series)
-  const [x0, y0, x1, y1] = [40, 10, W - 10, H - 30]
+  const [x0, y0, x1, y1] = [40, 10, W - 30, H - 30]
   const n = categories.length
   const x = (i: number) => (n > 1 ? x0 + (i / (n - 1)) * (x1 - x0) : (x0 + x1) / 2)
   const step = Math.ceil(n / 5)
