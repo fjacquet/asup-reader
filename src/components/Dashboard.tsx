@@ -39,7 +39,7 @@ export function Dashboard() {
     }
   }, [])
   if (!deck) return null
-  const link = 'text-primary hover:underline'
+  const link = 'text-text hover:text-primary hover:underline'
   return (
     <div className="flex gap-4 text-xs">
       <nav
@@ -60,7 +60,7 @@ export function Dashboard() {
               <div key={g.group} className="flex flex-col gap-0.5">
                 <a
                   href={`#s${i}-g-${g.group}`}
-                  className={`${link} mt-1 text-[10px] font-semibold uppercase tracking-wide`}
+                  className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-sub hover:text-primary"
                 >
                   {t(`ui.nav.groups.${g.group}`)}
                 </a>
