@@ -43,6 +43,33 @@ it('a regular section is a details, open by default, with an h2 summary', () => 
   expect(d?.querySelector('summary > h2')?.textContent).toBe('Summary title')
 })
 
+it('with a heading, h2 is the heading and the title becomes a subtitle', () => {
+  const { container } = render(<ViewSection view={view} heading="Health · Errors" />)
+  const h2 = screen.getByRole('heading', { level: 2 })
+  expect(h2.textContent).toBe('Health · Errors')
+  expect(container.querySelector('section')?.textContent).toContain('Summary title')
+  expect(h2.textContent).not.toContain('Summary title')
+})
+
+it('flags the worst tone of its tiles and facts as the section status', () => {
+  const v = {
+    ...view,
+    tiles: [
+      { label: 'A', value: '1', tone: 'orange' as const },
+      { label: 'B', value: '2', tone: 'red' as const },
+    ],
+    facts: [{ label: 'F', value: 'x', tone: 'ok' as const }],
+  }
+  const { container } = render(<ViewSection view={v} />)
+  expect(container.querySelector('section')?.getAttribute('data-status')).toBe('red')
+})
+
+it('has no status when no tile or fact carries a verdict', () => {
+  const v = { ...view, tiles: [], facts: [{ label: 'F', value: 'x' }] }
+  const { container } = render(<ViewSection view={v} />)
+  expect(container.querySelector('section')?.hasAttribute('data-status')).toBe(false)
+})
+
 it('an annex section starts folded', () => {
   const { container } = render(<ViewSection view={{ ...view, id: 's0-annex-1', kind: 'annex' }} />)
   expect(container.querySelector('details')?.open).toBe(false)
@@ -50,15 +77,21 @@ it('an annex section starts folded', () => {
 
 const tableOf = (container: HTMLElement) => container.querySelector('section details details')
 
-it('folds a table under a chart', () => {
-  const chart = {
-    kind: 'doughnut' as const,
-    slices: [{ label: 'A', value: 1, tone: 'ok' as const }],
-  }
+const chart = { kind: 'doughnut' as const, slices: [{ label: 'A', value: 1, tone: 'ok' as const }] }
+const longTable = { headers: ['h'], rows: Array.from({ length: 13 }, (_, i) => [`r${i}`]) }
+
+it('folds a long table under a chart', () => {
+  const { container } = render(
+    <ViewSection view={{ ...view, tiles: [], facts: [], charts: [chart], tables: [longTable] }} />,
+  )
+  expect(tableOf(container)?.hasAttribute('open')).toBe(false)
+})
+
+it('opens a short table even under a chart', () => {
   const { container } = render(
     <ViewSection view={{ ...view, tiles: [], facts: [], charts: [chart] }} />,
   )
-  expect(tableOf(container)?.hasAttribute('open')).toBe(false)
+  expect(tableOf(container)?.hasAttribute('open')).toBe(true)
 })
 
 it('opens a table when there is no tile and no chart', () => {
@@ -71,10 +104,10 @@ it('opens a table when the view has facts but no tile and no chart', () => {
   expect(tableOf(container)?.hasAttribute('open')).toBe(true)
 })
 
-it('folds a table under tiles and titles the summary with the row count', () => {
-  const { container } = render(<ViewSection view={view} />)
+it('folds a long table under tiles and titles the summary with the row count', () => {
+  const { container } = render(<ViewSection view={{ ...view, tables: [longTable] }} />)
   expect(tableOf(container)?.hasAttribute('open')).toBe(false)
   expect(tableOf(container)?.querySelector('summary')?.textContent).toMatch(
-    /^Summary title — 1 (ligne|row)$/,
+    /^Summary title — 13 (lignes|rows)$/,
   )
 })

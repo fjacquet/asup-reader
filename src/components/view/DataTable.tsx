@@ -12,13 +12,13 @@ export function DataTable({ table, viewTitle }: { table: ViewTable; viewTitle: s
       className="rounded-lg border border-track"
       style={{ maxBlockSize: 'min(500px, 80vh)', overflow: 'auto' }}
     >
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-left text-[11.5px]">
         {table.title && <caption className="p-2 text-left font-semibold">{table.title}</caption>}
         <thead className="sticky top-0 bg-primary text-on-primary">
           <tr>
             {table.headers.map((h, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: headers may repeat
-              <th key={i} scope="col" className="px-3 py-2 font-semibold">
+              <th key={i} scope="col" className="px-2 py-1 font-semibold">
                 {h}
               </th>
             ))}
@@ -34,7 +34,7 @@ export function DataTable({ table, viewTitle }: { table: ViewTable; viewTitle: s
                   <td
                     // biome-ignore lint/suspicious/noArrayIndexKey: cells have no identity
                     key={j}
-                    className="whitespace-pre-wrap break-words px-3 py-1.5 align-top"
+                    className="whitespace-pre-wrap break-words px-2 py-0.5 align-top"
                     style={j === 0 && tone ? { backgroundColor: TONE_VAR[tone] } : undefined}
                   >
                     {cell}

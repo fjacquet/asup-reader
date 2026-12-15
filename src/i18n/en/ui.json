@@ -12,7 +12,15 @@
   "nav": {
     "title": "Systems",
     "expandAll": "Expand all",
-    "collapseAll": "Collapse all"
+    "collapseAll": "Collapse all",
+    "groups": {
+      "overview": "Overview",
+      "health": "Health",
+      "capacity": "Capacity",
+      "workloads": "Workloads",
+      "security": "Security and protection",
+      "hardware": "Hardware"
+    }
   },
   "failedReason": {
     "not-asup": "not an ASUP",
@@ -48,5 +56,42 @@
     "units": "Units",
     "unitsBinary": "Binary ({{small}} / {{big}})",
     "unitsDecimal": "Decimal ({{small}} / {{big}})"
+  },
+  "views": {
+    "label": {
+      "summary": "Summary",
+      "identity": "Identity",
+      "fifer": "Fifer score",
+      "concerns": "Concerns",
+      "cve": "CVE",
+      "value": "Value delivered",
+      "attention": "Attention points",
+      "errors": "Errors",
+      "diskPerf": "Disk performance",
+      "history": "History",
+      "replication": "Replication",
+      "replicationDetail": "Replication detail",
+      "capacityNow": "Capacity now",
+      "capacityTrend": "Capacity trend",
+      "storageTrend": "Storage trend",
+      "mtree": "MTrees",
+      "fileAge": "File age",
+      "perf": "Performance",
+      "security": "Security",
+      "cyber": "Cyber recovery",
+      "immutability": "Immutability",
+      "protection": "Protection",
+      "hardware": "Hardware",
+      "enclosure": "Enclosures",
+      "networkTopology": "Network",
+      "ddboost": "DD Boost"
+    }
+  },
+  "head": {
+    "hostname": "Hostname",
+    "model": "Model",
+    "serial": "Serial",
+    "ddos": "DDOS",
+    "generated": "Generated"
   }
 }

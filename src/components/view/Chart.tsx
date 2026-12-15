@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { TONE_VAR } from './tone'
 
 const W = 400
-const H = 240
+const H = 200
 const polar = (cx: number, cy: number, r: number, a: number) =>
   `${cx + r * Math.sin(a)} ${cy - r * Math.cos(a)}`
 
@@ -29,7 +29,7 @@ function Doughnut({ chart }: { chart: Extract<ChartModel, { kind: 'doughnut' }> 
       const end = acc.end + scale(s.value, total, full)
       return {
         end,
-        items: [...acc.items, { d: arcPath(200, 120, 60, 110, acc.end, end), tone: s.tone }],
+        items: [...acc.items, { d: arcPath(200, 100, 48, 92, acc.end, end), tone: s.tone }],
       }
     },
     { end: 0, items: [] },
@@ -104,10 +104,10 @@ function Bars({ chart }: { chart: Extract<ChartModel, { kind: 'bar' }> }) {
 function Lines({ chart }: { chart: Extract<ChartModel, { kind: 'line' }> }) {
   const { categories, series } = chart
   const max = maxOf(series)
-  const [x0, y0, x1, y1] = [40, 10, W - 10, H - 30]
+  const [x0, y0, x1, y1] = [40, 10, W - 30, H - 30]
   const n = categories.length
   const x = (i: number) => (n > 1 ? x0 + (i / (n - 1)) * (x1 - x0) : (x0 + x1) / 2)
-  const step = Math.ceil(n / 12)
+  const step = Math.ceil(n / 5)
   return (
     <>
       <line x1={x0} y1={y1} x2={x1} y2={y1} style={{ stroke: TONE_VAR.muted }} />
@@ -169,7 +169,7 @@ function Lights({ chart }: { chart: Extract<ChartModel, { kind: 'lights' }> }) {
   return (
     <figure>
       <div
-        className="grid items-center gap-x-3 gap-y-2 rounded-lg border border-track bg-card p-3 text-sm"
+        className="grid items-center gap-x-3 gap-y-2 rounded-lg border border-track bg-card p-3 text-xs"
         style={{ gridTemplateColumns: `max-content repeat(${chart.cols.length}, 1fr)` }}
       >
         <span />
@@ -207,7 +207,7 @@ function Lights({ chart }: { chart: Extract<ChartModel, { kind: 'lights' }> }) {
         ))}
       </div>
       {chart.legend && chart.legend.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
           {chart.legend.map((l, k) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: labels may repeat
             <li key={k} className="flex items-center gap-1.5">
@@ -258,7 +258,12 @@ export function Chart({ chart }: { chart: ChartModel }) {
       {chart.kind !== 'doughnut' && chart.axis && (
         <figcaption className="mb-1 text-xs text-sub">{chart.axis}</figcaption>
       )}
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={name} className="h-auto w-full">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={name}
+        className="mx-auto h-auto w-full max-w-[400px]"
+      >
         <title>{name}</title>
         {chart.kind === 'doughnut' && <Doughnut chart={chart} />}
         {chart.kind === 'bar' && <Bars chart={chart} />}
@@ -268,7 +273,7 @@ export function Chart({ chart }: { chart: ChartModel }) {
         chart.kind === 'line' ||
         chart.series.length > 1 ||
         perPoint) && (
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
           {legend.map((l, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: names may repeat
             <li key={i} className="flex items-center gap-1.5">

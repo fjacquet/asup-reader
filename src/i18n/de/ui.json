@@ -12,7 +12,15 @@
   "nav": {
     "title": "Systeme",
     "expandAll": "Alle aufklappen",
-    "collapseAll": "Alle zuklappen"
+    "collapseAll": "Alle zuklappen",
+    "groups": {
+      "overview": "Übersicht",
+      "health": "Zustand",
+      "capacity": "Kapazität",
+      "workloads": "Workloads",
+      "security": "Sicherheit und Schutz",
+      "hardware": "Hardware"
+    }
   },
   "failedReason": {
     "not-asup": "kein ASUP",
@@ -48,5 +56,42 @@
     "units": "Einheiten",
     "unitsBinary": "Binär ({{small}} / {{big}})",
     "unitsDecimal": "Dezimal ({{small}} / {{big}})"
+  },
+  "views": {
+    "label": {
+      "summary": "Zusammenfassung",
+      "identity": "Identität",
+      "fifer": "Fifer-Score",
+      "concerns": "Bedenken",
+      "cve": "CVE",
+      "value": "Mehrwert",
+      "attention": "Handlungsbedarf",
+      "errors": "Fehler",
+      "diskPerf": "Festplattenleistung",
+      "history": "Verlauf",
+      "replication": "Replikation",
+      "replicationDetail": "Replikationsdetails",
+      "capacityNow": "Kapazität aktuell",
+      "capacityTrend": "Kapazitätstrend",
+      "storageTrend": "Speichertrend",
+      "mtree": "MTrees",
+      "fileAge": "Dateialter",
+      "perf": "Leistung",
+      "security": "Sicherheit",
+      "cyber": "Cyber-Recovery",
+      "immutability": "Unveränderlichkeit",
+      "protection": "Schutz",
+      "hardware": "Hardware",
+      "enclosure": "Gehäuse",
+      "networkTopology": "Netzwerk",
+      "ddboost": "DD Boost"
+    }
+  },
+  "head": {
+    "hostname": "Hostname",
+    "model": "Modell",
+    "serial": "Seriennummer",
+    "ddos": "DDOS",
+    "generated": "Erstellt"
   }
 }

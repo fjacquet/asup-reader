@@ -4,21 +4,18 @@ import { TONE_VAR } from './tone'
 export function Tile({ tile }: { tile: TileModel }) {
   const body = (
     <>
-      <div className="text-xs font-medium uppercase tracking-wide text-sub">{tile.label}</div>
-      <div className="mt-1 text-2xl font-bold" style={{ color: TONE_VAR[tile.tone] }}>
+      <div className="text-xl font-semibold leading-tight" style={{ color: TONE_VAR[tile.tone] }}>
         {tile.value}
       </div>
+      <div className="text-[10px] font-medium uppercase tracking-wide text-sub">{tile.label}</div>
     </>
   )
-  const cls = 'block rounded-lg border border-l-4 bg-card p-3 shadow-sm'
-  const style = { borderLeftColor: TONE_VAR[tile.tone] }
+  const cls = 'block rounded-lg border border-track bg-card px-3 py-2'
   return tile.link ? (
-    <a href={`#${tile.link}`} className={`${cls} transition hover:shadow-md`} style={style}>
+    <a href={`#${tile.link}`} className={`${cls} transition hover:shadow-md`}>
       {body}
     </a>
   ) : (
-    <div className={cls} style={style}>
-      {body}
-    </div>
+    <div className={cls}>{body}</div>
   )
 }

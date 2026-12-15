@@ -215,6 +215,20 @@ export interface Nvram {
   errorsLine?: string
   batteryStatuses: string[]
 }
+export interface DdBoost {
+  enabled?: boolean
+  options: { name: string; value: string }[]
+  storageUnits: { name: string; preCompGiB?: number; status?: string; user?: string }[]
+  ifgroups: {
+    name: string
+    status?: string
+    interfaces?: number
+    clients?: number
+    replication?: number
+  }[]
+  clients: { name: string; idle?: number; cpus?: number; memoryMiB?: number; plugin?: string }[]
+  maxConnections?: number
+}
 export interface Facts {
   capacity?: CapacityNow
   compression?: Compression
@@ -244,6 +258,7 @@ export interface Facts {
   security: Security
   ntp?: Ntp
   stability: Stability
+  ddboost?: DdBoost
 }
 export interface CapacityPoint {
   date: string

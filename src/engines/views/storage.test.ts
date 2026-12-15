@@ -210,6 +210,14 @@ describe('networkTopologyView', () => {
     expect(v.tables[0]?.rows[0]?.[3]).toBe(t('storage.network.lldpNone'))
     expect(v.notes).toContain(t('storage.network.lldpNone'))
   })
+  it('lists the routes as a second table', () => {
+    const routes = [{ gateway: '10.0.0.1', source: 'static', interfaceAddress: '10.0.0.5' }]
+    const v = networkTopologyView(withFacts({ network: net([]), routes }), ctx, 0)
+    expect(v.tables[1]?.headers).toEqual(
+      ['gateway', 'source', 'interface'].map((k) => t(`storage.network.route.${k}`)),
+    )
+    expect(v.tables[1]?.rows).toEqual([['10.0.0.1', 'static', '10.0.0.5']])
+  })
   it('without network facts: a note only', () => {
     const v = networkTopologyView(withFacts({ network: undefined }), ctx, 0)
     expect(v.tables).toEqual([])
@@ -248,7 +256,12 @@ describe('i18n', () => {
     // loanwords that legitimately match English
     const same = keys.filter((k) => tr(`storage.${k}`) === en(`storage.${k}`))
     expect(
-      same.filter((k) => !/^(network\.col\.(switch|mode|port)|network\.failover)$/.test(k)),
+      same.filter(
+        (k) =>
+          !/^(network\.col\.(switch|mode|port)|network\.route\.(gateway|source|interface)|network\.failover|ddboost\.(title|tile\.status|col\.(interfaces|clients|plugin|option|status|name))|ddboost\.table\.(clients|options)|ddboost\.col\.cpus)$/.test(
+            k,
+          ),
+      ),
     ).toEqual([])
   })
 })

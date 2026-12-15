@@ -47,6 +47,47 @@
     "rxErrors": "RX-Fehler",
     "txErrors": "TX-Fehler",
     "rxDropped": "RX verworfen",
-    "txDropped": "TX verworfen"
+    "txDropped": "TX verworfen",
+    "route": {
+      "gateway": "Gateway",
+      "source": "Quelle",
+      "interface": "Schnittstelle"
+    }
+  },
+  "ddboost": {
+    "title": "DD Boost",
+    "none": "DD Boost in diesem Export nicht enthalten",
+    "tile": {
+      "status": "DD Boost",
+      "units": "Storage Units",
+      "clients": "Verbundene Clients",
+      "groups": "Schnittstellengruppen"
+    },
+    "state": {
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert"
+    },
+    "maxConnections": "Maximale Client-Verbindungen",
+    "table": {
+      "units": "Storage Units",
+      "groups": "Schnittstellengruppen",
+      "clients": "Clients",
+      "options": "Optionen"
+    },
+    "col": {
+      "name": "Name",
+      "preComp": "Vor Kompression",
+      "status": "Status",
+      "user": "Benutzer",
+      "interfaces": "Schnittstellen",
+      "clients": "Clients",
+      "replication": "Replikation",
+      "idle": "Inaktiv",
+      "cpus": "CPUs",
+      "memory": "Speicher",
+      "plugin": "Plug-in",
+      "option": "Option",
+      "value": "Wert"
+    }
   }
 }

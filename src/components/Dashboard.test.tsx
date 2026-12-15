@@ -19,14 +19,14 @@ describe('Dashboard', () => {
     useAsupStore.getState().reset()
   })
 
-  it('renders the summary and 22 detail sections, no fleet for one system', () => {
+  it('renders the summary and 23 detail sections, no fleet for one system', () => {
     const { container } = render(<Dashboard />)
     expect(container.querySelector('#s0-summary')).not.toBeNull()
     expect(
       [...container.querySelectorAll('section[id^="s0-"]')].filter(
         (s) => !s.id.startsWith('s0-annex'),
       ).length,
-    ).toBe(22)
+    ).toBe(23)
     expect(container.querySelector('#fleet')).toBeNull()
   })
 
@@ -39,6 +39,78 @@ describe('Dashboard', () => {
     for (const a of links) {
       expect(container.querySelector(a.getAttribute('href') as string)).not.toBeNull()
     }
+  })
+
+  it('groups views under foldable groups', () => {
+    const { container } = render(<Dashboard />)
+    const overview = container.querySelector('#s0-g-overview > details')
+    expect(overview?.querySelector('#s0-summary')).not.toBeNull()
+    for (const g of ['health', 'capacity', 'hardware'])
+      expect(container.querySelector(`#s0-g-${g}`)).not.toBeNull()
+  })
+
+  it('section headings read Group · Label', () => {
+    const { container } = render(<Dashboard />)
+    expect(container.querySelector('#s0-errors h2')?.textContent).toBe('Health · Errors')
+    expect(container.querySelector('#s0-summary h2')?.textContent).toBe('Overview · Summary')
+  })
+
+  it('header band shows the identity', () => {
+    const { container } = render(<Dashboard />)
+    const id = useAsupStore.getState().deck?.systems[0]?.history.latest.identity
+    const head = container.querySelector('#s0-head')
+    expect(head?.textContent).toContain(id?.hostname)
+    expect(head?.textContent).toContain(id?.ddosVersion)
+  })
+
+  it('nav lists one link per rendered group', () => {
+    const { container } = render(<Dashboard />)
+    const nav = screen.getByRole('navigation', { name: 'Systems' })
+    const links = [...nav.querySelectorAll('a[href^="#s0-g-"]')]
+    expect(links.length).toBeGreaterThan(0)
+    expect(links.length).toBe(container.querySelectorAll('[id^="s0-g-"]').length)
+  })
+
+  it('header band labels its meta', () => {
+    const { container } = render(<Dashboard />)
+    const id = useAsupStore.getState().deck?.systems[0]?.history.latest.identity
+    const head = container.querySelector('#s0-head')
+    const labels = [...(head?.querySelectorAll('dt') ?? [])].map((d) => d.textContent)
+    expect(labels).toEqual(['Hostname', 'Model', 'Serial', 'DDOS', 'Generated'])
+    expect(head?.textContent).toContain(id?.serial)
+  })
+
+  it('nav has one link per rendered view', () => {
+    const { container } = render(<Dashboard />)
+    const nav = screen.getByRole('navigation', { name: 'Systems' })
+    const hrefs = [...nav.querySelectorAll('a[href^="#s0-"]')]
+      .map((a) => a.getAttribute('href') as string)
+      .filter((h) => h !== '#s0-head' && !h.startsWith('#s0-g-'))
+    const sections = [...container.querySelectorAll('section[id^="s0-"]')].filter(
+      (s) => !s.id.startsWith('s0-annex'),
+    )
+    expect(hrefs.length).toBe(sections.length)
+    for (const h of hrefs) expect(container.querySelector(h)).not.toBeNull()
+  })
+
+  it('renders no empty group for a minimal system', () => {
+    useAsupStore.getState().addFiles([{ name: 'b.txt', bytes: bytes('asup-minimal.txt') }])
+    const { container } = render(<Dashboard />)
+    const groups = container.querySelectorAll('[id^="s1-g-"]')
+    expect(groups.length).toBeGreaterThan(0)
+    for (const g of groups) expect(g.querySelector('section')).not.toBeNull()
+    const nav = screen.getByRole('navigation', { name: 'Systems' })
+    for (const a of nav.querySelectorAll('a[href^="#s1-g-"]'))
+      expect(container.querySelector(a.getAttribute('href') as string)).not.toBeNull()
+  })
+
+  it('opens the group and the section when the hash points inside a folded group', () => {
+    const { container } = render(<Dashboard />)
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }))
+    window.location.hash = '#s0-errors'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    expect(container.querySelector<HTMLDetailsElement>('#s0-g-health > details')?.open).toBe(true)
+    expect(container.querySelector<HTMLDetailsElement>('#s0-errors > details')?.open).toBe(true)
   })
 
   it('export panel is hidden in print and has named buttons and a labelled input', () => {

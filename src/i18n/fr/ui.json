@@ -12,7 +12,15 @@
   "nav": {
     "title": "Systèmes",
     "expandAll": "Tout déplier",
-    "collapseAll": "Tout replier"
+    "collapseAll": "Tout replier",
+    "groups": {
+      "overview": "Vue d'ensemble",
+      "health": "Santé",
+      "capacity": "Capacité",
+      "workloads": "Charges de travail",
+      "security": "Sécurité et protection",
+      "hardware": "Matériel"
+    }
   },
   "failedReason": {
     "not-asup": "pas un ASUP",
@@ -48,5 +56,42 @@
     "units": "Unités",
     "unitsBinary": "Binaire ({{small}} / {{big}})",
     "unitsDecimal": "Décimal ({{small}} / {{big}})"
+  },
+  "views": {
+    "label": {
+      "summary": "Synthèse",
+      "identity": "Identité",
+      "fifer": "Score Fifer",
+      "concerns": "Préoccupations",
+      "cve": "CVE",
+      "value": "Valeur apportée",
+      "attention": "Points d'attention",
+      "errors": "Erreurs",
+      "diskPerf": "Performance disques",
+      "history": "Historique",
+      "replication": "Réplication",
+      "replicationDetail": "Détail réplication",
+      "capacityNow": "Capacité actuelle",
+      "capacityTrend": "Tendance capacité",
+      "storageTrend": "Tendance stockage",
+      "mtree": "MTrees",
+      "fileAge": "Âge des fichiers",
+      "perf": "Performance",
+      "security": "Sécurité",
+      "cyber": "Cyber-récupération",
+      "immutability": "Immutabilité",
+      "protection": "Protection",
+      "hardware": "Matériel",
+      "enclosure": "Châssis",
+      "networkTopology": "Réseau",
+      "ddboost": "DD Boost"
+    }
+  },
+  "head": {
+    "hostname": "Hôte",
+    "model": "Modèle",
+    "serial": "N° de série",
+    "ddos": "DDOS",
+    "generated": "Généré le"
   }
 }
