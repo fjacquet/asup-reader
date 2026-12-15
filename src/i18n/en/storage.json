@@ -47,6 +47,11 @@
     "rxErrors": "RX errors",
     "txErrors": "TX errors",
     "rxDropped": "RX dropped",
-    "txDropped": "TX dropped"
+    "txDropped": "TX dropped",
+    "route": {
+      "gateway": "Gateway",
+      "source": "Source",
+      "interface": "Interface"
+    }
   }
 }

@@ -47,6 +47,11 @@
     "rxErrors": "RX-Fehler",
     "txErrors": "TX-Fehler",
     "rxDropped": "RX verworfen",
-    "txDropped": "TX verworfen"
+    "txDropped": "TX verworfen",
+    "route": {
+      "gateway": "Gateway",
+      "source": "Quelle",
+      "interface": "Schnittstelle"
+    }
   }
 }

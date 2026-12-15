@@ -47,6 +47,11 @@
     "rxErrors": "Errori RX",
     "txErrors": "Errori TX",
     "rxDropped": "RX scartati",
-    "txDropped": "TX scartati"
+    "txDropped": "TX scartati",
+    "route": {
+      "gateway": "Gateway",
+      "source": "Origine",
+      "interface": "Interfaccia"
+    }
   }
 }

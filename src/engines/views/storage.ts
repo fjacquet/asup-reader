@@ -202,6 +202,16 @@ export const networkTopologyView: ViewBuilder = (sys, { t }, i) => {
         tones: members.map(({ g }) => (g.flagged ? 'orange' : undefined)),
         sheet: 'Network topology',
       },
+      ...(sys.analysis.facts.routes.length > 0
+        ? [
+            {
+              headers: ['gateway', 'source', 'interface'].map((k) =>
+                t(`storage.network.route.${k}`),
+              ),
+              rows: sys.analysis.facts.routes.map((r) => [r.gateway, r.source, r.interfaceAddress]),
+            },
+          ]
+        : []),
     ],
     notes: [...(lldp ? [] : [lldpNone]), ...(noteCounters ? [noteCounters] : [])],
   }

@@ -47,6 +47,11 @@
     "rxErrors": "Erreurs RX",
     "txErrors": "Erreurs TX",
     "rxDropped": "RX perdus",
-    "txDropped": "TX perdus"
+    "txDropped": "TX perdus",
+    "route": {
+      "gateway": "Passerelle",
+      "source": "Source",
+      "interface": "Interface"
+    }
   }
 }
