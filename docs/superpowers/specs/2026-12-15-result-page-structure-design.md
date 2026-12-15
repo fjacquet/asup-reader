@@ -59,6 +59,35 @@ result page of the app.
 - Component test: nav links match rendered groups; hash jump into a folded group opens it.
 - Visual check in the browser with a synthetic fixture; no file from `private/`.
 
+## Revision 2 (after seeing the first result): compact, detailed and global
+
+Owner feedback on the shipped grouping: "small font, compact look, detailed and global view".
+Grouping alone did not change how dense the page is. Reference (the colleague's report) measures:
+body 12.5-13 px, labels 9-11 px, section title 15 px, card padding 12x14 px, 14 px between cards,
+tables 12.5 px, one card per section with the rows inside.
+
+Added goals (still UI only, still the same `View` model):
+- **Compact but readable type and spacing** (owner: "compact, readable but compact"; the 13 px
+  first try felt big). Compactness comes from spacing and layout, not from going below a 11 px
+  floor. Scale, checked on screen: root 12 px; section title 13 px; facts and tables 11.5 px; nav
+  12 px; tile captions 9.5 px (uppercase) and tile values 16 px; group titles in the nav 10 px
+  small caps. Card padding 12x14 px, 12 px between cards, 2 px between fact rows.
+- **Charts keep readable text.** A height cap on a scaled SVG shrinks its labels (seen at about 7 px),
+  so it is not allowed. Charts get a fixed pixel height with text that does not scale, and sit
+  beside their facts when a view has both, instead of half a row of empty space.
+- **Global view.** Full-width header band with labelled meta (HOSTNAME, MODEL, SERIAL, DDOS,
+  GENERATED). Nav shows each group as a small-caps title followed by one link per view, so the
+  whole report is visible and reachable at once.
+- **Short section labels.** Every section heading reads `Group · Label` (e.g. `Capacity · Tiers`).
+  The long message title stays, small, as the subtitle (my call: it says what the view concludes).
+  New i18n key per view: `views.label.<DetailKey|summary>` in fr/en/de/it.
+
+Non-goals unchanged: no new facts or sections, no peers/CVE-by-version/notes, exports untouched.
+The PPTX keeps the long message titles.
+
+Verification adds: label key exists for every `DetailKey` and `summary` in all four locales
+(existing i18n test); screenshot check in light and dark at 1440 px wide.
+
 ## Left to the builder
 
 Header band styling, group icons or none, exact i18n wording, whether `title` view folds into
