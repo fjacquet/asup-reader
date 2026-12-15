@@ -19,6 +19,7 @@ export const DETAIL_KEYS = [
   'storageTrend',
   'enclosure',
   'networkTopology',
+  'ddboost',
   'security',
   'history',
   'attention',

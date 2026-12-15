@@ -258,7 +258,7 @@ describe('i18n', () => {
     expect(
       same.filter(
         (k) =>
-          !/^(network\.col\.(switch|mode|port)|network\.route\.(gateway|source|interface)|network\.failover)$/.test(
+          !/^(network\.col\.(switch|mode|port)|network\.route\.(gateway|source|interface)|network\.failover|ddboost\.(title|tile\.status|col\.(interfaces|clients|plugin|option|status|name))|ddboost\.table\.(clients|options)|ddboost\.col\.cpus)$/.test(
             k,
           ),
       ),

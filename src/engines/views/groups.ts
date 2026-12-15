@@ -37,6 +37,7 @@ export const groupOf: Record<DetailKey, Group> = {
   hardware: 'hardware',
   enclosure: 'hardware',
   networkTopology: 'hardware',
+  ddboost: 'workloads',
 }
 
 const OUT = new Set(['title', 'fleet', 'fleetAttention', 'annex'])

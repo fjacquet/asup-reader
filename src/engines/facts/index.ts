@@ -7,6 +7,7 @@ import {
   extractConsumption,
   extractLicenses,
 } from './capacity'
+import { extractDdBoost } from './ddboost'
 import {
   extractDiskFailures,
   extractDisks,
@@ -52,5 +53,8 @@ export function extractFacts(snap: AsupSnapshot): Facts {
     security: extractSecurity(snap),
     ntp: extractNtp(snap),
     stability: extractStability(snap),
+    ...opt(extractDdBoost(snap)),
   }
 }
+
+const opt = (ddboost: Facts['ddboost']) => (ddboost ? { ddboost } : {})

@@ -51,18 +51,18 @@ describe('every lights chart carries a colour key', () => {
 })
 
 describe('buildViews', () => {
-  it('one system: title + 22 views, no fleet', () => {
+  it('one system: title + 23 views, no fleet', () => {
     const vs = views()
-    expect(vs).toHaveLength(23)
+    expect(vs).toHaveLength(24)
     expect(vs[0]?.id).toBe('title')
     expect(vs.some((v) => v.kind === 'fleet' || v.kind === 'fleetAttention')).toBe(false)
     expect(vs[1]?.id).toBe('s0-summary')
   })
-  it('two systems: fleet views and 2 x 22 system views', () => {
+  it('two systems: fleet views and 2 x 23 system views', () => {
     const vs = views({ systems: [richSystem(), minimalSystem()] })
     expect(ids(vs).slice(0, 3)).toEqual(['title', 'fleet', 'fleetAttention'])
-    expect(vs).toHaveLength(3 + 44)
-    expect(vs.filter((v) => v.id.startsWith('s1-'))).toHaveLength(22)
+    expect(vs).toHaveLength(3 + 46)
+    expect(vs.filter((v) => v.id.startsWith('s1-'))).toHaveLength(23)
   })
   it('fifer system gets fifer, concerns and cve after identity, ASUP systems do not', () => {
     const vs = views({ systems: [fiferSystem(), richSystem()] })

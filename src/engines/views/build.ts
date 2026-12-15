@@ -2,6 +2,7 @@ import { makeFmt } from '@engines/export/format'
 import type { DeckInput, SlideCtx, Translate } from '@/types/deck'
 import { annexViews } from './annex'
 import { capacityNowView, capacityTrendView, diskPerfView, fileAgeView, perfView } from './capacity'
+import { ddboostView } from './ddboost'
 import { concernsView, cveView, fiferView } from './fifer'
 import { fleetAttentionView, fleetView, titleView } from './fleet'
 import { attentionView, errorsView, hardwareView, replicationView, securityView } from './health'
@@ -34,6 +35,7 @@ const DETAIL_VIEWS: Record<DetailKey, ViewBuilder> = {
   storageTrend: storageTrendView,
   enclosure: enclosureView,
   networkTopology: networkTopologyView,
+  ddboost: ddboostView,
   security: securityView,
   history: historyView,
   attention: attentionView,

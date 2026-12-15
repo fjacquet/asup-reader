@@ -1,0 +1,61 @@
+Telemetry-Type: autosupport
+Telemetry-Platform: dd
+Telemetry-Serial: TST0000000001
+Telemetry-Truncated: false
+
+
+==========  GENERAL INFO  ==========
+GENERATED_ON=Fri Dec 11 06:46:39 CET 2026
+GENERATED_EPOCH_TIME=1796967999
+TIME_ZONE=Europe/Zurich
+VERSION=DD OS 8.3.1.20-1208918
+SYSTEM_SERIALNO=TST0000000001
+CHASSIS_SERIALNO=CHS0000000001
+DELL_SERVICETAG=SVC0001
+MODEL_NO=DD9900
+HOSTNAME=dd-test-a
+HA_ENABLED=false
+UPTIME= 06:46:46 up 148 days, 20:54,  0 users,  load average: 51.13, 48.95, 45.04
+
+
+==========  DDBOOST INFORMATION  ==========
+GENERATED: 2026-12-11 06:44:50 CET
+
+DDBOOST Status
+--------------
+DD Boost status: enabled
+
+DDBOOST Option Show
+-------------------
+Option                            Value
+-------------------------------   ------------
+distributed-segment-processing    enabled
+virtual-synthetics                enabled
+fc                                disabled
+-------------------------------   ------------
+
+Ifgroup Show Config
+-------------------
+Group-name   Status     Interface   Clients   Replication
+----------   --------   ---------   -------   -----------
+IG-A         enabled            2         3             0
+IG-B         disabled           1         0             1
+----------   --------   ---------   -------   -----------
+
+DDBOOST Connections Detailed with-fips-mode
+-------------------------------------------
+Client                        Idle   CPUs   Memory(MiB)   Plugin Version
+---------------------------   ----   ----   -----------   --------------
+client-one.example.test          2     16         64000   7.13.0.0
+client-two.example.test          0      8         32000   7.10.1.0
+---------------------------   ----   ----   -----------   --------------
+
+Max Client Connections: 1885
+
+DDBOOST Storage-Unit Show Type BoostFS
+--------------------------------------
+Name           Pre-Comp (GiB)   Status   User
+------------   --------------   ------   ------
+SU-ALPHA               1250.5   RW       svc-alpha
+SU-BETA                   0.0   RO       svc-beta
+------------   --------------   ------   ------

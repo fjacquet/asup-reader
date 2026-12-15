@@ -83,7 +83,8 @@
       "protection": "Protection",
       "hardware": "Hardware",
       "enclosure": "Enclosures",
-      "networkTopology": "Network"
+      "networkTopology": "Network",
+      "ddboost": "DD Boost"
     }
   },
   "head": {

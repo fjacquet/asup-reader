@@ -53,5 +53,41 @@
       "source": "Source",
       "interface": "Interface"
     }
+  },
+  "ddboost": {
+    "title": "DD Boost",
+    "none": "DD Boost non fourni dans cet export",
+    "tile": {
+      "status": "DD Boost",
+      "units": "Unités de stockage",
+      "clients": "Clients connectés",
+      "groups": "Groupes d'interfaces"
+    },
+    "state": {
+      "enabled": "Activé",
+      "disabled": "Désactivé"
+    },
+    "maxConnections": "Connexions clientes maximum",
+    "table": {
+      "units": "Unités de stockage",
+      "groups": "Groupes d'interfaces",
+      "clients": "Clients",
+      "options": "Options"
+    },
+    "col": {
+      "name": "Nom",
+      "preComp": "Pré-compression",
+      "status": "Statut",
+      "user": "Utilisateur",
+      "interfaces": "Interfaces",
+      "clients": "Clients",
+      "replication": "Réplication",
+      "idle": "Inactives",
+      "cpus": "CPU",
+      "memory": "Mémoire",
+      "plugin": "Plugin",
+      "option": "Option",
+      "value": "Valeur"
+    }
   }
 }
