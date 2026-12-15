@@ -49,6 +49,12 @@ describe('Dashboard', () => {
       expect(container.querySelector(`#s0-g-${g}`)).not.toBeNull()
   })
 
+  it('section headings read Group · Label', () => {
+    const { container } = render(<Dashboard />)
+    expect(container.querySelector('#s0-errors h2')?.textContent).toBe('Health · Errors')
+    expect(container.querySelector('#s0-summary h2')?.textContent).toBe('Overview · Summary')
+  })
+
   it('header band shows the identity', () => {
     const { container } = render(<Dashboard />)
     const id = useAsupStore.getState().deck?.systems[0]?.history.latest.identity

@@ -43,6 +43,14 @@ it('a regular section is a details, open by default, with an h2 summary', () => 
   expect(d?.querySelector('summary > h2')?.textContent).toBe('Summary title')
 })
 
+it('with a heading, h2 is the heading and the title becomes a subtitle', () => {
+  const { container } = render(<ViewSection view={view} heading="Health · Errors" />)
+  const h2 = screen.getByRole('heading', { level: 2 })
+  expect(h2.textContent).toBe('Health · Errors')
+  expect(container.querySelector('section')?.textContent).toContain('Summary title')
+  expect(h2.textContent).not.toContain('Summary title')
+})
+
 it('an annex section starts folded', () => {
   const { container } = render(<ViewSection view={{ ...view, id: 's0-annex-1', kind: 'annex' }} />)
   expect(container.querySelector('details')?.open).toBe(false)

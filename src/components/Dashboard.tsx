@@ -99,7 +99,11 @@ export function Dashboard() {
                     </summary>
                     <div className="flex flex-col gap-6">
                       {g.views.map((v) => (
-                        <ViewSection key={v.id} view={v} />
+                        <ViewSection
+                          key={v.id}
+                          view={v}
+                          heading={`${t(`ui.nav.groups.${g.group}`)} · ${t(`ui.views.label.${v.kind}`)}`}
+                        />
                       ))}
                     </div>
                   </details>

@@ -56,5 +56,34 @@
     "units": "Unités",
     "unitsBinary": "Binaire ({{small}} / {{big}})",
     "unitsDecimal": "Décimal ({{small}} / {{big}})"
+  },
+  "views": {
+    "label": {
+      "summary": "Synthèse",
+      "identity": "Identité",
+      "fifer": "Score Fifer",
+      "concerns": "Préoccupations",
+      "cve": "CVE",
+      "value": "Valeur apportée",
+      "attention": "Points d'attention",
+      "errors": "Erreurs",
+      "diskPerf": "Performance disques",
+      "history": "Historique",
+      "replication": "Réplication",
+      "replicationDetail": "Détail réplication",
+      "capacityNow": "Capacité actuelle",
+      "capacityTrend": "Tendance capacité",
+      "storageTrend": "Tendance stockage",
+      "mtree": "MTrees",
+      "fileAge": "Âge des fichiers",
+      "perf": "Performance",
+      "security": "Sécurité",
+      "cyber": "Cyber-récupération",
+      "immutability": "Immutabilité",
+      "protection": "Protection",
+      "hardware": "Matériel",
+      "enclosure": "Châssis",
+      "networkTopology": "Réseau"
+    }
   }
 }
