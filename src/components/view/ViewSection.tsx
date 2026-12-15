@@ -9,6 +9,12 @@ export function ViewSection({ view, heading }: { view: View; heading?: string })
   const t = useT()
   const annex = view.kind === 'annex'
   const tablesOpen = view.tiles.length === 0 && view.charts.length === 0
+  const verdicts = [...view.tiles, ...view.facts].map((x) => x.tone)
+  const status = verdicts.includes('red')
+    ? 'red'
+    : verdicts.includes('orange')
+      ? 'orange'
+      : undefined
   const paragraphs = view.text.map((p, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs may repeat
     <p key={i}>{p}</p>
@@ -74,6 +80,8 @@ export function ViewSection({ view, heading }: { view: View; heading?: string })
   return (
     <section
       id={view.id}
+      data-status={status}
+      style={status ? { borderLeft: `4px solid ${TONE_VAR[status]}` } : undefined}
       className="break-inside-avoid scroll-mt-4 rounded-lg border border-track bg-card"
     >
       <details open={!annex}>

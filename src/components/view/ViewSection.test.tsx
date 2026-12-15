@@ -51,6 +51,25 @@ it('with a heading, h2 is the heading and the title becomes a subtitle', () => {
   expect(h2.textContent).not.toContain('Summary title')
 })
 
+it('flags the worst tone of its tiles and facts as the section status', () => {
+  const v = {
+    ...view,
+    tiles: [
+      { label: 'A', value: '1', tone: 'orange' as const },
+      { label: 'B', value: '2', tone: 'red' as const },
+    ],
+    facts: [{ label: 'F', value: 'x', tone: 'ok' as const }],
+  }
+  const { container } = render(<ViewSection view={v} />)
+  expect(container.querySelector('section')?.getAttribute('data-status')).toBe('red')
+})
+
+it('has no status when no tile or fact carries a verdict', () => {
+  const v = { ...view, tiles: [], facts: [{ label: 'F', value: 'x' }] }
+  const { container } = render(<ViewSection view={v} />)
+  expect(container.querySelector('section')?.hasAttribute('data-status')).toBe(false)
+})
+
 it('an annex section starts folded', () => {
   const { container } = render(<ViewSection view={{ ...view, id: 's0-annex-1', kind: 'annex' }} />)
   expect(container.querySelector('details')?.open).toBe(false)
