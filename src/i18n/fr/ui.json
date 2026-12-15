@@ -12,7 +12,15 @@
   "nav": {
     "title": "Systèmes",
     "expandAll": "Tout déplier",
-    "collapseAll": "Tout replier"
+    "collapseAll": "Tout replier",
+    "groups": {
+      "overview": "Vue d'ensemble",
+      "health": "Santé",
+      "capacity": "Capacité",
+      "workloads": "Charges de travail",
+      "security": "Sécurité et protection",
+      "hardware": "Matériel"
+    }
   },
   "failedReason": {
     "not-asup": "pas un ASUP",

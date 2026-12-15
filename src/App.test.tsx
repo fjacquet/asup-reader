@@ -64,7 +64,7 @@ describe('App', () => {
     const { systems } = useAsupStore.getState().result ?? { systems: [] }
     expect(systems).toHaveLength(1)
     expect(systems[0]?.digests).toHaveLength(1)
-    expect(document.querySelectorAll('nav a[href="#s0-summary"]')).toHaveLength(1)
+    expect(document.querySelectorAll('nav a[href="#s0-head"]')).toHaveLength(1)
   })
 
   it('merges a distinct second file into the dashboard', async () => {

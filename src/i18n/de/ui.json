@@ -12,7 +12,15 @@
   "nav": {
     "title": "Systeme",
     "expandAll": "Alle aufklappen",
-    "collapseAll": "Alle zuklappen"
+    "collapseAll": "Alle zuklappen",
+    "groups": {
+      "overview": "Übersicht",
+      "health": "Zustand",
+      "capacity": "Kapazität",
+      "workloads": "Workloads",
+      "security": "Sicherheit und Schutz",
+      "hardware": "Hardware"
+    }
   },
   "failedReason": {
     "not-asup": "kein ASUP",

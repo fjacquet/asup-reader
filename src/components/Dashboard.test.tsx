@@ -41,6 +41,50 @@ describe('Dashboard', () => {
     }
   })
 
+  it('groups views under foldable groups', () => {
+    const { container } = render(<Dashboard />)
+    const overview = container.querySelector('#s0-g-overview > details')
+    expect(overview?.querySelector('#s0-summary')).not.toBeNull()
+    for (const g of ['health', 'capacity', 'hardware'])
+      expect(container.querySelector(`#s0-g-${g}`)).not.toBeNull()
+  })
+
+  it('header band shows the identity', () => {
+    const { container } = render(<Dashboard />)
+    const id = useAsupStore.getState().deck?.systems[0]?.history.latest.identity
+    const head = container.querySelector('#s0-head')
+    expect(head?.textContent).toContain(id?.hostname)
+    expect(head?.textContent).toContain(`DDOS ${id?.ddosVersion}`)
+  })
+
+  it('nav lists one link per rendered group', () => {
+    const { container } = render(<Dashboard />)
+    const nav = screen.getByRole('navigation', { name: 'Systems' })
+    const links = [...nav.querySelectorAll('a[href^="#s0-g-"]')]
+    expect(links.length).toBeGreaterThan(0)
+    expect(links.length).toBe(container.querySelectorAll('[id^="s0-g-"]').length)
+  })
+
+  it('renders no empty group for a minimal system', () => {
+    useAsupStore.getState().addFiles([{ name: 'b.txt', bytes: bytes('asup-minimal.txt') }])
+    const { container } = render(<Dashboard />)
+    const groups = container.querySelectorAll('[id^="s1-g-"]')
+    expect(groups.length).toBeGreaterThan(0)
+    for (const g of groups) expect(g.querySelector('section')).not.toBeNull()
+    const nav = screen.getByRole('navigation', { name: 'Systems' })
+    for (const a of nav.querySelectorAll('a[href^="#s1-g-"]'))
+      expect(container.querySelector(a.getAttribute('href') as string)).not.toBeNull()
+  })
+
+  it('opens the group and the section when the hash points inside a folded group', () => {
+    const { container } = render(<Dashboard />)
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }))
+    window.location.hash = '#s0-errors'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    expect(container.querySelector<HTMLDetailsElement>('#s0-g-health > details')?.open).toBe(true)
+    expect(container.querySelector<HTMLDetailsElement>('#s0-errors > details')?.open).toBe(true)
+  })
+
   it('export panel is hidden in print and has named buttons and a labelled input', () => {
     render(<Dashboard />)
     const pptx = screen.getByRole('button', { name: 'Download PPTX' })
