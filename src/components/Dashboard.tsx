@@ -41,10 +41,10 @@ export function Dashboard() {
   if (!deck) return null
   const link = 'text-primary hover:underline'
   return (
-    <div className="flex gap-6">
+    <div className="flex gap-4 text-xs">
       <nav
         aria-label={t('ui.nav.title')}
-        className="sticky top-4 flex h-fit w-44 shrink-0 flex-col gap-2 text-sm print:hidden"
+        className="sticky top-4 flex h-fit w-44 shrink-0 flex-col gap-1.5 text-xs print:hidden"
       >
         {views.some((v) => v.id === 'fleet') && (
           <a href="#fleet" className={link}>
@@ -82,7 +82,7 @@ export function Dashboard() {
           </button>
         </div>
       </nav>
-      <div ref={main} className="flex min-w-0 flex-1 flex-col gap-6">
+      <div ref={main} className="flex min-w-0 flex-1 flex-col gap-3">
         {views
           .filter((v) => ['title', 'fleet', 'fleetAttention'].includes(v.kind))
           .map((v) => (
@@ -91,7 +91,7 @@ export function Dashboard() {
         {deck.systems.map((s, i) => {
           const id = s.history.latest.identity
           return (
-            <div key={id.serial} className="flex flex-col gap-6">
+            <div key={id.serial} className="flex flex-col gap-3">
               <header
                 id={`s${i}-head`}
                 className="scroll-mt-4 rounded-lg bg-primary px-5 py-3 text-on-primary"
@@ -118,10 +118,10 @@ export function Dashboard() {
               {groupSystem(views, i).map((g) => (
                 <div key={g.group} id={`s${i}-g-${g.group}`} className="scroll-mt-4">
                   <details open>
-                    <summary className="mb-3 cursor-pointer text-lg font-semibold text-primary">
+                    <summary className="mb-2 cursor-pointer text-[10.5px] font-semibold uppercase tracking-wide text-sub">
                       {t(`ui.nav.groups.${g.group}`)}
                     </summary>
-                    <div className="flex flex-col gap-6">
+                    <div className="flex flex-col gap-3">
                       {g.views.map((v) => (
                         <ViewSection
                           key={v.id}
