@@ -5,10 +5,13 @@ import { DataTable } from './DataTable'
 import { Tile } from './Tile'
 import { TONE_VAR } from './tone'
 
+/** A table this short is shown open even next to tiles or charts. */
+const SHORT_TABLE = 12
+
 export function ViewSection({ view, heading }: { view: View; heading?: string }) {
   const t = useT()
   const annex = view.kind === 'annex'
-  const tablesOpen = view.tiles.length === 0 && view.charts.length === 0
+  const alone = view.tiles.length === 0 && view.charts.length === 0
   const verdicts = [...view.tiles, ...view.facts].map((x) => x.tone)
   const status = verdicts.includes('red')
     ? 'red'
@@ -61,7 +64,7 @@ export function ViewSection({ view, heading }: { view: View; heading?: string })
       )}
       {view.tables.map((tb, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: tables have no identity
-        <details key={i} open={tablesOpen}>
+        <details key={i} open={alone || tb.rows.length <= SHORT_TABLE}>
           <summary className="cursor-pointer text-xs font-semibold">
             {`${tb.title ?? view.title} — ${t('ui.table.rows', { count: tb.rows.length })}`}
           </summary>
