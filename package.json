@@ -1,7 +1,7 @@
 {
   "name": "asup-reader",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "description": "Dell Data Domain ASUP files to a customer deck. 100% client-side.",
   "bin": {
