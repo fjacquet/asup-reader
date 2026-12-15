@@ -44,7 +44,7 @@ export function Dashboard() {
     <div className="flex gap-4 text-xs">
       <nav
         aria-label={t('ui.nav.title')}
-        className="sticky top-4 flex h-fit w-44 shrink-0 flex-col gap-1.5 text-xs print:hidden"
+        className="sticky top-4 flex h-fit max-h-[calc(100vh-2rem)] w-44 overflow-y-auto shrink-0 flex-col gap-1.5 text-xs print:hidden"
       >
         {views.some((v) => v.id === 'fleet') && (
           <a href="#fleet" className={link}>
