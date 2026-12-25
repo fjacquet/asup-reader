@@ -1,12 +1,16 @@
 import { ANNEX } from '@engines/export/annex'
-import type PptxGenJS from 'pptxgenjs'
+import type PptxGenJS from 'pptxgenjs-plus'
 import { FONT, SLIDE_H, SLIDE_W, THEME, ZEBRA } from './theme'
 
 /** Long cells are cut so a row stays at about 3 lines; the workbook holds the full text. */
 export const clip = (s: string) =>
   s.length > ANNEX.cellMax ? `${s.slice(0, ANNEX.cellMax - 1)}…` : s
 
-export function addTitledSlide(pptx: PptxGenJS, title: string, subtitle?: string): PptxGenJS.Slide {
+export function addTitledSlide(
+  pptx: PptxGenJS,
+  title: string,
+  subtitle?: string,
+): PptxGenJS.PresSlide {
   const slide = pptx.addSlide()
   slide.background = { color: THEME.surface }
   slide.addShape('rect', { x: 0, y: 0, w: SLIDE_W, h: 1.0, fill: { color: THEME.primary } })
@@ -37,7 +41,7 @@ export const NOTE_H = 0.4
 
 /** Italic grey note line, used for truncation notes. */
 export function addNote(
-  slide: PptxGenJS.Slide,
+  slide: PptxGenJS.PresSlide,
   text: string,
   box: { x: number; y: number; w: number },
 ): void {
@@ -52,7 +56,7 @@ export function addNote(
 }
 
 export function addTable(
-  slide: PptxGenJS.Slide,
+  slide: PptxGenJS.PresSlide,
   columns: string[],
   rows: string[][],
   opts: {
