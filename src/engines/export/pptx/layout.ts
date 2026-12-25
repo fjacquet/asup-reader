@@ -1,4 +1,4 @@
-import type PptxGenJS from 'pptxgenjs'
+import type PptxGenJS from 'pptxgenjs-plus'
 import { FONT, THEME } from './theme'
 
 export const LAYOUT_B = {
@@ -12,7 +12,7 @@ export const fitFontSize = (longest: number, wIn: number, max: number, min = 9):
   Math.max(min, Math.min(max, Math.floor((wIn * 72) / (Math.max(longest, 1) * 0.58))))
 
 export function addStatusTile(
-  slide: PptxGenJS.Slide,
+  slide: PptxGenJS.PresSlide,
   o: {
     x: number
     y: number
@@ -59,7 +59,7 @@ export function addStatusTile(
   })
 }
 
-export function addFootnote(slide: PptxGenJS.Slide, text: string): void {
+export function addFootnote(slide: PptxGenJS.PresSlide, text: string): void {
   slide.addText(text, {
     x: 0.5,
     y: LAYOUT_B.footnoteY,

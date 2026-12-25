@@ -1,6 +1,6 @@
 import { CHAR_W, rowHeights, SLIDE_BODY } from '@engines/export/annex'
 import type { Chart, Fact, Tile, View, ViewTable } from '@engines/views/types'
-import type PptxGenJS from 'pptxgenjs'
+import type PptxGenJS from 'pptxgenjs-plus'
 import type { Translate } from '@/types/deck'
 import { addFootnote, addStatusTile, fitFontSize, LAYOUT_B } from './layout'
 import { addNote, addTable, addTitledSlide, clip, NOTE_H } from './primitives'
@@ -22,7 +22,7 @@ function tileRows(tiles: Tile[]): Tile[][] {
 }
 
 function addTiles(
-  slide: PptxGenJS.Slide,
+  slide: PptxGenJS.PresSlide,
   tiles: Tile[],
   top: number,
   slideOf: (id: string) => number | undefined,
@@ -51,7 +51,7 @@ const KEY_MAX = 8
 type KeyEntry = { color?: string; label: string }
 
 /** One row of colour swatches with their meaning, at the bottom of `box`; entries share the width. */
-function addKey(slide: PptxGenJS.Slide, entries: KeyEntry[], box: Box): void {
+function addKey(slide: PptxGenJS.PresSlide, entries: KeyEntry[], box: Box): void {
   const shown = entries.slice(0, KEY_MAX)
   if (shown.length === 0) return
   const w = box.w / shown.length
@@ -88,7 +88,7 @@ const MIN_ROW_H = 0.3
 
 /** Traffic-light grid: a disc per cell with its value under it, column labels above the first row. */
 function addLights(
-  slide: PptxGenJS.Slide,
+  slide: PptxGenJS.PresSlide,
   c: Extract<Chart, { kind: 'lights' }>,
   box: Box,
   slideOf: (id: string) => number | undefined,
@@ -180,7 +180,7 @@ function addLights(
 /** pptx draws the first category of a horizontal bar chart at the bottom. */
 function addChart(
   pptx: PptxGenJS,
-  slide: PptxGenJS.Slide,
+  slide: PptxGenJS.PresSlide,
   c: Chart,
   box: Box,
   slideOf: (id: string) => number | undefined,
@@ -205,7 +205,7 @@ function addChart(
       [
         {
           name: '',
-          labels: c.slices.map((s) => s.label),
+          labels: [c.slices.map((s) => s.label)],
           values: c.slices.map((s) => s.value),
         },
       ],
@@ -238,7 +238,11 @@ function addChart(
       )
     slide.addChart(
       pptx.ChartType.bar,
-      c.series.map((s) => ({ name: s.name, labels: order(c.categories), values: order(s.values) })),
+      c.series.map((s) => ({
+        name: s.name,
+        labels: [order(c.categories)],
+        values: order(s.values),
+      })),
       {
         ...base,
         ...area,
@@ -257,15 +261,15 @@ function addChart(
     const ss = c.series.filter((s) => !!s.dashed === dashed)
     return {
       type: pptx.ChartType.line,
-      data: ss.map((s) => ({ name: s.name, labels: c.categories, values: s.values })),
+      data: ss.map((s) => ({ name: s.name, labels: [c.categories], values: s.values })),
       options: {
         chartColors: ss.map((s) => TONE_COLOR[s.tone]),
         ...(dashed ? { lineDash: 'dash', lineDataSymbol: 'none' } : {}),
       },
     }
   }
-  // lineDash is chart-wide in pptxgenjs, so dashed references are a second line group.
-  // For multi-type charts pptxgenjs reads the options from the 2nd argument, typed any[].
+  // lineDash is chart-wide in pptxgenjs-plus, so dashed references are a second line group.
+  // For multi-type charts pptxgenjs-plus reads the options from the 2nd argument, typed as data.
   slide.addChart(
     [group(false), group(true)].filter((g) => g.data.length > 0) as PptxGenJS.IChartMulti[],
     {
@@ -273,7 +277,7 @@ function addChart(
       ...AXIS,
       ...axis,
       catAxisLabelFrequency: String(Math.max(1, Math.ceil(c.categories.length / 12))),
-    } as unknown as unknown[], // typed any[] upstream, read as an object
+    } as unknown as Parameters<typeof slide.addChart>[1], // typed as data, read as options
   )
 }
 
@@ -293,7 +297,7 @@ function rowsFit(heights: number[], room: number): number {
 const MIN_ROWS = 2
 
 function addViewTable(
-  slide: PptxGenJS.Slide,
+  slide: PptxGenJS.PresSlide,
   tb: ViewTable,
   y: number,
   col: { x: number; w: number },
@@ -335,7 +339,12 @@ function addViewTable(
 }
 
 /** Two columns, no header: label bold. */
-function addFacts(slide: PptxGenJS.Slide, facts: Fact[], y: number, col: { x: number; w: number }) {
+function addFacts(
+  slide: PptxGenJS.PresSlide,
+  facts: Fact[],
+  y: number,
+  col: { x: number; w: number },
+) {
   const cell = (text: string, o: PptxGenJS.TableCellProps = {}): PptxGenJS.TableCell => ({
     text: clip(text),
     options: { fontFace: FONT, fontSize: 11, color: THEME.text, ...o },

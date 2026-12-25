@@ -1,5 +1,5 @@
 import { buildViews, slideOf } from '@engines/views/build'
-import PptxGenJS from 'pptxgenjs'
+import PptxGenJS from 'pptxgenjs-plus'
 import type { DeckInput, Translate } from '@/types/deck'
 import { renderView } from './render'
 

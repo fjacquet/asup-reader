@@ -1,5 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate'
-import PptxGenJS from 'pptxgenjs'
+import PptxGenJS from 'pptxgenjs-plus'
 import { describe, expect, it } from 'vitest'
 import { slideXml } from '../../../test/deck'
 import { addStatusTile, fitFontSize } from './layout'
