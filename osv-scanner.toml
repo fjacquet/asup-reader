@@ -1,0 +1,9 @@
+[[IgnoredVulns]]
+id = "GHSA-4r6h-8v6p-xvw6"
+ignoreUntil = 2027-03-30
+reason = "SheetJS prototype pollution, fixed in 0.19.3. We ship 0.20.3 from the SheetJS CDN, past the fix; the OSV record has no fixed version, so it matches every release. Checked 2026-12-30: 0.20.3 is still the newest."
+
+[[IgnoredVulns]]
+id = "GHSA-5pgg-2g8v-p4x9"
+ignoreUntil = 2027-03-30
+reason = "SheetJS ReDoS, fixed in 0.20.2. Same OSV record gap; 0.20.3 is past the fix."
